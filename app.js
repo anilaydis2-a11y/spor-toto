@@ -253,7 +253,6 @@ function budgetView(){
  const input=$('funds'),result=$('plan'),err=$('fundsError')
  const number=n=>n.toLocaleString('tr-TR')
  const money=n=>number(n)+' TL'
- const percent=p=>p>0&&p<.000001?'%0,0001 altı':p<1&&p>.999999?'%99,9999 üzeri':'%'+(p*100).toLocaleString('tr-TR',{maximumFractionDigits:4})
  function clear(){
   serial++
   result.hidden=true
@@ -279,9 +278,7 @@ function budgetView(){
   $('leftover').textContent=money(plan.remaining)
   $('colCount').textContent=number(plan.columns)
   $('comboTypes').textContent=['tekli','çiftli','üçlü'].map((name,i)=>plan.rows.filter(r=>r.size===i+1).length+' '+name).join(' · ')
-  $('coverage').textContent=percent(plan.coverage)
-  $('miss').textContent=percent(1-plan.coverage)
-  const notes=['Model tahmini, maçların bağımsız olduğu varsayımına dayanır. Kâr garantisi yoktur.']
+  const notes=[]
   if(budget>10*3**(15-min))notes.unshift('Bu ayarda en yüksek tam kombinasyon bedeli '+money(10*3**(15-min))+'.')
   if(week.games.some(g=>g.cached))notes.unshift('Bazı maçlarda son geçerli hesap kullanıldı.')
   if(Date.now()>=Date.parse(week.close))notes.unshift('Kapanmış program · Yalnızca örnek hesap.')
@@ -297,9 +294,13 @@ function budgetView(){
    add(teams,'span',g.home,'team');add(teams,'span',' – ','sep');add(teams,'span',g.away,'team')
    add(teams,'span','Kapsama '+pct(weight),'info')
    const signs=add(row,'div','','signs')
-   signs.setAttribute('role','img')
+   signs.setAttribute('role','group')
    signs.setAttribute('aria-label','Seçimler '+marks.split('').join(', '))
-   for(const k of '1X2')add(signs,'span',k,marks.includes(k)?'marked':'')
+   Array.from('1X2').forEach((k,j)=>{
+    const outcome=add(signs,'div','','outcome')
+    add(outcome,'span',k,marks.includes(k)?'marked':'')
+    add(outcome,'small',pct(g.p[j]))
+   })
    add(row,'span',kind,'kind kind'+size)
    lines.push((i+1)+'. '+name+' · '+marks.split('').join('/')+' · '+kind)
   })
@@ -317,3 +318,5 @@ function budgetView(){
 }
 const useBudgetWeek=budgetView()
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
+
+document.documentElement.dataset.totoVersion='3.3.2'
