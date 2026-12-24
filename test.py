@@ -1,22 +1,225 @@
-import update as u, tempfile,json
-from unittest.mock import patch
+"""Offline checks, independent of the current match week. Run with python3 test.py."""
+import copy
+import json
+import re
+import subprocess
+import tempfile
+import unittest
+from datetime import date, datetime, timedelta
 from pathlib import Path
-state=json.loads(u.path.read_text())
-w=state[0]
-assert len(w['games'])==15
-assert all(not g['p'] or abs(sum(g['p'])-1)<.001 for g in w['games'])
-with tempfile.TemporaryDirectory() as d:
-    u.path=Path(d)/'test.json'
-    u.path.write_text(json.dumps(state))
-    with patch.object(u,'api',return_value=[dict(id=w['id'],name=w['name'],roundCloseDate=w['close'],isPublished=True)]),patch.object(u,'matches',return_value=[dict(g,result='X') for g in w['games']]),patch.object(u,'datetime') as clock,patch.object(u,'model',side_effect=AssertionError):
-        from datetime import datetime
-        clock.fromisoformat=datetime.fromisoformat
-        clock.now.return_value=datetime.fromisoformat(w['close'])
-        u.update()
-        new=json.loads(u.path.read_text())[0]['games']
-        assert all(a['p']==b['p'] and b['result']=='X' for a,b in zip(w['games'],new))
-with patch.object(u,'api',return_value=[]):
-    try: u.matches(5)
-    except ValueError: pass
-    else: raise AssertionError
-print('OK')
+from unittest.mock import patch
+import toto_engine as e
+import update as u
+
+def fixture():
+    return dict(id=7,home='Hull City',away='Liverpool',time='2026-12-26T15:30:00+03:00',
+                homeId=3,awayId=4,feed='round',tournament=43,**u.outcome({}))
+
+class Data(unittest.TestCase):
+    def test_tournaments(self):
+        self.assertEqual(e.league_code(dict(feed='round',tournament=45)),'D1')
+        for feed in ['legacy',None]:
+            self.assertIsNone(e.league_code(dict(feed=feed,tournament=45)))
+        self.assertEqual(e.league_code(dict(feed='legacy',tournament=36)),'E0')
+    def test_result(self):
+        for x,y,v in [(1,1,0),(2,0,1),(0,2,2)]:
+            r=u.outcome(dict(fullTimeWin=v,score=dict(homeRegular=x,awayRegular=y)))
+            self.assertEqual(r['result'],['X','1','2'][v])
+            self.assertEqual(r['resultKind'],'regular')
+    def test_special(self):
+        r=u.outcome(dict(fullTimeWin=2,noterWin=1))
+        self.assertIsNone(r['result'])
+        self.assertEqual((r['resultKind'],r['decisionCode']),('special','2'))
+    def test_empty_score(self):
+        for v in (0,1,2,None,False,'1'):
+            self.assertIsNone(u.outcome(dict(fullTimeWin=v))['result'])
+    def test_conflict(self):
+        self.assertEqual(u.outcome(dict(fullTimeWin=2,score=dict(homeRegular=1,awayRegular=1)))['resultKind'],'conflict')
+    def test_identity(self):
+        g=fixture()
+        self.assertTrue(u.same_game(g,g))
+        for k,v in dict(homeId=12,awayId=3,tournament=45,id=5,feed='legacy',time='2026-12-26T11:00:00+03:00',home='Liverpool').items():
+            self.assertFalse(u.same_game(g,dict(g,**{k:v})))
+    def test_duplicate_game(self):
+        with self.assertRaises(ValueError):u.check_games([fixture()]*15)
+    def test_empty_game(self):
+        with patch.object(u,'api',return_value=[]),self.assertRaises(ValueError):u.matches(7)
+    def test_daily_source(self):
+        rec=dict(fixture=dict(date='2026-12-26',home='Hull',away='Liverpool',league_code='E0'),
+                 prediction={'1x2':{'1':.2,'X':.3,'2':.5}})
+        for items,want in [([rec],[.2,.3,.5]),([rec,rec],None),([dict(rec,fixture=dict(rec['fixture'],league_code='D1'))],None),
+                           ([dict(fixture='bad'),rec],[.2,.3,.5]),([dict(rec,prediction='bad')],None)]:
+            with patch.object(u,'daily',return_value=items):self.assertEqual(u.model(fixture()),want)
+    def test_cache(self):
+        g=fixture()
+        for engine in ('daily',u.ENGINE):
+            prev=dict(g,engine=engine,league='E0',p=[.3,.3,.4])
+            for original,ok in [(prev,True),(dict(prev,tournament=1),False),(dict(prev,league='D1'),False)]:
+                x=fixture()
+                with patch.object(u,'model',return_value=None):u.predict(x,original,{},datetime.now(u.TZ))
+                self.assertEqual(bool(x.get('cached')),ok)
+    def test_invalid_probs(self):
+        for v in ([True,0,0],[.8,.2,-.1],[.4,.4,.4],[0,float('nan'),1],[],None):
+            self.assertFalse(u.valid(v))
+    def test_alias(self):
+        for a,b in [('Çaykur Rizespor','Rizespor'),('KAA Gent','Gent'),('Nottingham Forest',"Nott'm Forest")]:
+            self.assertEqual(e.key(a),e.key(b))
+    def test_poisson(self):
+        for x,y in [(.15,3.5),(1.5,.2),(1,1)]:
+            self.assertTrue(u.valid(e.poisson(x,y)))
+            self.assertAlmostEqual(e.poisson(x,y)[0],e.poisson(y,x)[2])
+    def test_duplicate_score(self):
+        d=date.today()
+        self.assertFalse(e.clean([(d,'a','b',1,0),(d,'a','b',2,0)]))
+
+class Lifecycle(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        for attr,name in [('path','program.json'),('STATUS','status.json')]:
+            p=patch.object(u,attr,Path(tmp.name)/name)
+            p.start()
+            self.addCleanup(p.stop)
+        self.games=[dict(fixture(),id=i,home='Home'+str(i),homeId=100+i,away='Away'+str(i),awayId=300+i) for i in range(1,16)]
+        self.close='2026-12-26T15:25:00+03:00'
+        self.rd=dict(id=99,name='Sınama programı',isPublished=True,roundCloseDate=self.close)
+        for attr,ret in [('api',[self.rd]),('matches',self.games),('leagues',{}),('daily',[])]:
+            p=patch.object(u,attr,return_value=ret)
+            setattr(self,attr,p.start())
+            self.addCleanup(p.stop)
+        p=patch.object(u,'datetime')
+        self.clock=p.start()
+        self.addCleanup(p.stop)
+        self.clock.fromisoformat=datetime.fromisoformat
+        self.clock.now.return_value=datetime.fromisoformat(self.close)-timedelta(hours=1)
+    def seed(self):
+        self.matches.return_value=copy.deepcopy(self.games)
+        with patch.object(u,'model',return_value=[.4,.35,.25]):return u.update()
+    def test_empty(self):
+        self.assertEqual(u.update()['mode'],'empty')
+    def test_partial(self):
+        with patch.object(u,'model',side_effect=[None]+[[.4,.3,.3]]*14):
+            self.assertEqual(u.update()['missing'],[1])
+    def test_outage(self):
+        self.seed()
+        old=u.path.read_bytes()
+        self.api.side_effect=ValueError('test')
+        with patch.dict(u.os.environ,{'GITHUB_STEP_SUMMARY':''}),patch('builtins.print'):
+            self.assertEqual(u.run()['mode'],'offline')
+        self.assertEqual(old,u.path.read_bytes())
+    def test_unchanged(self):
+        self.seed()
+        old=u.path.read_bytes()
+        self.clock.now.return_value+=timedelta(minutes=15)
+        self.seed()
+        self.assertEqual(old,u.path.read_bytes())
+    def test_close(self):
+        self.seed()
+        self.clock.now.return_value=datetime.fromisoformat(self.close)
+        self.matches.return_value=[dict(g,**u.outcome(dict(fullTimeWin=0,score=dict(homeRegular=1,awayRegular=1)))) for g in self.games]
+        with patch.object(u,'predict',side_effect=AssertionError):self.assertEqual(u.update()['mode'],'archive')
+        for g in u.read_state()[0]['games']:
+            self.assertEqual(g['p'],[.4,.35,.25])
+            self.assertEqual(g['result'],'X')
+    def test_early_result(self):
+        self.games[0].update(u.outcome(dict(fullTimeWin=1,noterWin=1)))
+        with self.assertRaises(ValueError):u.update()
+    def test_deadline_during_work(self):
+        self.clock.now.side_effect=[self.clock.now.return_value,datetime.fromisoformat(self.close)]
+        with self.assertRaises(ValueError):u.update()
+        self.assertFalse(u.path.exists())
+    def test_late_results(self):
+        self.seed()
+        w=u.read_state()[0]
+        state=[dict(copy.deepcopy(w),id=300+i) for i in range(6)]
+        self.matches.return_value=[dict(g,**u.outcome(dict(fullTimeWin=1,noterWin=1))) for g in self.games]
+        u.settle(state,datetime.fromisoformat(self.close)+timedelta(days=35))
+        self.assertEqual(state[-1]['games'][0]['resultKind'],'special')
+        self.assertIsNone(state[-1]['games'][0]['result'])
+    def test_archived_prediction(self):
+        self.seed()
+        old=u.read_state()
+        old[0]['games'][0]['computedAt']=self.close
+        with self.assertRaises(ValueError):u.validate(old)
+
+class Interface(unittest.TestCase):
+    def test_versions(self):
+        h=Path('index.html').read_text()
+        j=Path('app.js').read_text()
+        self.assertIn('app.js?v='+u.VERSION,h)
+        self.assertIn("dataset.totoVersion='"+u.VERSION+"'",j)
+        self.assertIn('V'+u.VERSION+'</small>',h)
+        self.assertNotIn('riskLine',h)
+        for el in re.findall(r"\$\('([^']+)'\)",j):
+            self.assertIn('id="'+el+'"',h)
+    def test_js(self):
+        subprocess.run(['node','--check','app.js'],check=True)
+        subprocess.run(['node','-e',"""
+const src=require('fs').readFileSync('app.js','utf8'),assert=require('assert/strict')
+const f=Function(src.slice(src.indexOf('const validP='),src.indexOf('const resultText='))+
+src.slice(src.indexOf('function couponPrice'),src.indexOf('function initCoupon'))+
+src.slice(src.indexOf('function planCoupon'),src.indexOf('function budgetView'))+
+'return {couponPrice,planCoupon,readFunds}')()
+for(let s=5;s<=15;s++)for(let d=0;d<=15-s;d++){
+ const t=15-s-d
+ assert.equal(f.couponPrice(s,d,t).total,10*2**d*3**t)
+}
+for(const v of ['9','-3','12,5','1.2.3','1.000.000.000'])assert.equal(f.readFunds(v),null)
+assert.equal(f.readFunds('999.999.999 TL'),999999999)
+const g=Array.from({length:15},()=>({p:[.6,.3,.1]}))
+for(const [b,c] of [[10,10],[19,10],[20,20],[999999999,590490]])assert.equal(f.planCoupon(g,b).cost,c)
+assert.equal(f.planCoupon(g,999999999,0).cost,143489070)
+g[0].p=null
+assert.throws(()=>f.planCoupon(g,10))
+const r=f.planCoupon(g,30,5,{0:'X'})
+assert.equal(r.rows[0].weight,null)
+assert.equal(r.rows[0].marks,'X')
+assert(r.cost<=30)
+"""],check=True)
+class Test31(unittest.TestCase):
+    def setUp(self):
+        self.now=date(2026,12,24)
+        self.rows=[(self.now-timedelta(days=i),'a','b',i%3,i%2) for i in range(200,10,-1)]
+        self.row=(self.now-timedelta(days=1),'a','b',1,0)
+    def supplement(self,r):
+        return u.supplement(self.rows,self.rows+r,self.now)
+    def test_new(self):
+        self.assertEqual(self.supplement([self.row]),([self.row],'extended'))
+    def test_incomplete(self):
+        self.assertEqual(u.supplement(self.rows,self.rows[1:]+[self.row],self.now),([], 'conflict'))
+    def test_future(self):
+        self.assertEqual(self.supplement([(self.now,'a','b',0,0)]),([], 'same'))
+    def test_conflicting_score(self):
+        self.assertEqual(self.supplement([self.rows[0][:3]+(9,9)]),([], 'conflict'))
+    def test_unknown(self):
+        self.assertEqual(self.supplement([self.row[:2]+('c',0,0)]),([], 'conflict'))
+    def test_duplicate(self):
+        self.assertEqual(self.supplement([self.row]*2),([], 'conflict'))
+    def test_dc(self):
+        for x,y in [(3.8,3.5),(.15,3.5),(1.,1.)]:
+            p=e.poisson(x,y)
+            self.assertEqual(p,e.dc_adjust(p,x,y,0))
+            q=e.dc_adjust(p,x,y,-.1)
+            self.assertTrue(u.valid(q))
+            self.assertGreater(q[1],p[1])
+    def test_variants(self):
+        a=e.League(self.rows,self.now)
+        b=e.League(self.rows+[(self.now,'a','b',0,8)],self.now)
+        choices=e.variants(a,'a','b')
+        self.assertEqual(choices,e.variants(b,'a','b'))
+        self.assertEqual(len(choices),6)
+        self.assertTrue(all(u.valid(v) for v in choices.values()))
+        self.assertEqual(a.candidates('a','b')['Poisson'],choices['V3'])
+    def test_freshness(self):
+        fit=e.League(self.rows,self.now)
+        fit.audit={}
+        g=dict(fixture(),home="A",away="B",tournament=148)
+        prev=dict(g,league="B1",engine='V3-AD180-R8',p=[.4,.4,.2],dataThrough='2026-12-20')
+        u.predict(g,prev,{"B1":fit},datetime.now(u.TZ))
+        self.assertTrue(g['cached'])
+        self.assertEqual(g['p'],prev['p'])
+    def test_multiple_leagues(self):
+        with patch.object(u,'history',return_value=self.rows),patch.object(u,'read',return_value=''):
+            fits=u.leagues([dict(feed="round",tournament=148),dict(feed="round",tournament=43)],self.now)
+            self.assertEqual(set(fits),{'B1','E0'})
+if __name__=='__main__': unittest.main()

@@ -6,8 +6,15 @@ from datetime import datetime
 from itertools import groupby
 from collections import defaultdict, Counter
 
-TOURNAMENT={70:'T1',1:'T1',36:'E0',43:'E0',80:'B1',148:'B1',6:'D1',45:'D1',
-            44:'SP1',56:'I1',143:'I1',26:'F1',381:'F1'}
+# The two Sportoto response formats do not share a tournament ID space.
+LEAGUES = {
+    'legacy': {70:'T1',36:'E0',80:'B1',6:'D1',44:'SP1',56:'I1',26:'F1'},
+    'round': {1:'T1',43:'E0',148:'B1',45:'D1',143:'I1',381:'F1'},
+}
+
+def league_code(game):
+    return LEAGUES.get(game.get('feed'), {}).get(game.get('tournament'))
+
 ALIASES=dict(
  leedsunited='leeds',ipswichtown='ipswich',hullcity='hull',newcastleunited='newcastle',
  manchesterunited='manunited',manchestercity='mancity',nottinghamforest='nottmforest',

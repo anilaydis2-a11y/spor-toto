@@ -1,17 +1,26 @@
-"""V3.1 — GitHub Actions entry point. Only the active coupon can receive forecasts."""
+"""Spor Toto V3.4. Forecasts freeze at sales close."""
 import json
+import os
+import csv
+import sys
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from toto_engine import ALIASES, TOURNAMENT, League, clean, filename, key, parse, season, variants
+from toto_engine import ALIASES, league_code, League, clean, filename, key, parse, season, variants
 
 API = 'https://webapi.sportoto.gov.tr/api/'
 SRC = 'https://raw.githubusercontent.com/anilaydis2-a11y/tahminler/main/'
 TZ = ZoneInfo('Europe/Istanbul')
-path = Path('docs/program.json') if Path('docs/program.json').exists() else Path('program.json')
+# Also work with the previous workflow during the two-step installation.
+path = Path('program.json') if os.getenv('TOTO_ROOT')=='1' or not Path('docs/program.json').exists() else Path('docs/program.json')
+STATUS = Path('status.json')
+VERSION = '3.4'
+ENGINE = 'V3-AD180-R8'
+DATA_ERRORS = (ValueError, TypeError, KeyError, AttributeError, subprocess.CalledProcessError, csv.Error)
+
 if Path('aliases.json').is_file():
     ALIASES.update(json.loads(Path('aliases.json').read_text(encoding='utf-8-sig')))
 
@@ -29,19 +38,66 @@ def api(route):
     if not data['isSucceed'] or not data['object']: raise ValueError(route)
     return data['object']
 
+def outcome(m):
+    raw=m.get('fullTimeWin')
+    code={0:'X',1:'1',2:'2'}.get(raw) if type(raw) is int else None
+    flag=m.get('noterWin')
+    score=m.get('score') or {}
+    x,y=(score.get(k) for k in ('homeRegular','awayRegular')) if isinstance(score,dict) else (None,None)
+    fields=dict(result=None, decisionCode=code, noterFlag=flag, score=None)
+    if flag not in (None,0):
+        return dict(fields,resultKind='special')
+    if type(x) is int and type(y) is int and min(x,y)>=0:
+        fields['score']=[x,y]
+        derived='1' if x>y else '2' if y>x else 'X'
+        if code and derived==code:
+            fields['result']=code
+            return dict(fields,resultKind='regular')
+        if code:
+            return dict(fields,resultKind='conflict')
+    return dict(fields,resultKind='unverified' if raw is not None else 'pending')
+
+def positive(n):
+    return type(n) is int and n>0
+
 def matches(i):
     rows=api('GameMatch/GetGameMatches/?gameRoundId='+str(i))
     games=[]
     for r in rows:
         m=r['match']
-        if r.get('gameRoundId') not in (0,i) or not m: raise ValueError('Program uyuşmuyor')
-        h,a=m['homeTeam']['name'],m['awayTeam']['name']
-        if not h or not a or key(h)==key(a) or not m['externalMatchId']: raise ValueError('Eksik takım veya kimlik')
-        games.append(dict(home=h,away=a,time=stamp(m['date']).isoformat(),id=m['externalMatchId'],
-                          tournament=m.get('tournamentId'),result={0:'X',1:'1',2:'2'}.get(m.get('fullTimeWin'))))
-    if len(games)!=15 or len({g['id'] for g in games})!=15 or len({(g['home'],g['away']) for g in games})!=15:
-        raise ValueError('15 farklı maç gerekli')
+        rid=r.get('gameRoundId')
+        if type(rid) is not int or rid not in (0,i) or not m: raise ValueError('Program uyuşmuyor')
+        h,a=m['homeTeam'],m['awayTeam']
+        names=[t['name'].strip() for t in (h,a)]
+        club=[t.get('externalTeamId') for t in (h,a)]
+        if not all(map(key,names)) or key(names[0])==key(names[1]) or not positive(m['externalMatchId']):
+            raise ValueError('Eksik takım veya kimlik')
+        if all(map(positive,club)) and club[0]==club[1]: raise ValueError('Takım kimlikleri aynı')
+        games.append(dict(home=names[0],away=names[1],time=stamp(m['date']).isoformat(),
+                          id=m['externalMatchId'],feed='round' if rid else 'legacy',
+                          homeId=club[0] if positive(club[0]) else None,
+                          awayId=club[1] if positive(club[1]) else None,
+                          tournament=m.get('tournamentId') if positive(m.get('tournamentId')) else None,
+                          **outcome(m)))
+    check_games(games)
     return games
+
+def check_games(games):
+    if len(games)!=15 or len({g['id'] for g in games})!=15 or len({(key(g['home']),key(g['away'])) for g in games})!=15:
+        raise ValueError('15 farklı maç gerekli')
+    for g in games:
+        if not positive(g['id']) or not key(g['home']) or not key(g['away']) or key(g['home'])==key(g['away']):
+            raise ValueError('Geçersiz karşılaşma')
+        stamp(g['time'])
+
+def same_game(old,g):
+    if not old or not positive(g.get('tournament')): return False
+    if old['id']!=g['id'] or stamp(old['time'])!=stamp(g['time']): return False
+    if any(key(old[k])!=key(g[k]) for k in ('home','away')): return False
+    if old.get('tournament')!=g['tournament']: return False
+    if old.get('feed') and old['feed']!=g['feed']: return False
+    if not old.get('feed') and g['tournament']==45 and not league_code(g): return False
+    return all(not old.get(k) or old[k]==g.get(k) for k in ('homeId','awayId'))
 
 def valid(p):
     return (isinstance(p,list) and len(p)==3 and all(type(x) in (int,float) and 0<=x<=1 for x in p)
@@ -57,15 +113,19 @@ def daily(day):
         return []
 
 def model(g):
+    code=league_code(g)
+    if not code: return None
     day=g['time'][:10]
     found=[]
     for r in daily(day):
         if not isinstance(r,dict): continue
-        f=r.get('fixture') or {}
-        if f.get('date')!=day or not all(key(f.get(k) or '')==key(g[k]) for k in ('home','away')): continue
-        prob=(r.get('prediction') or {}).get('1x2') or {}
+        f=r.get('fixture')
+        if not isinstance(f,dict) or f.get('date')!=day or f.get('league_code')!=code: continue
+        if not all(isinstance(f.get(k),str) and key(f[k])==key(g[k]) for k in ('home','away')): continue
+        pred=r.get('prediction')
+        prob=pred.get('1x2') if isinstance(pred,dict) else None
         p=[prob.get(k) for k in '1X2'] if isinstance(prob,dict) else []
-        if valid(p): found.append(p)
+        found.append(p if valid(p) else None)
     return found[0] if len(found)==1 else None
 
 def history(item):
@@ -75,7 +135,7 @@ def history(item):
         rows=list(parse(read(SRC+'data/'+name),c))
         if not rows: raise ValueError('CSV boş')
         return rows
-    except (ValueError,subprocess.CalledProcessError) as e:
+    except DATA_ERRORS as e:
         print('Geçmiş dosyası okunamadı',name,str(e))
         return []
 
@@ -97,7 +157,7 @@ def supplement(primary, extra, day):
     return add, 'extended' if add else 'same'
 
 def leagues(games,day):
-    codes=sorted({TOURNAMENT[g['tournament']] for g in games if g['tournament'] in TOURNAMENT})
+    codes=sorted({league_code(g) for g in games} - {None})
     parts=[(c,y) for c in codes for y in range(season(day)-2,season(day)+1)]
     with ThreadPoolExecutor(max_workers=4) as pool:
         rows=dict(zip(parts,pool.map(history,parts)))
@@ -113,77 +173,171 @@ def leagues(games,day):
                 try:
                     text=read(f'https://www.football-data.co.uk/mmz4281/{tag}/B1.csv')
                     extra,status=supplement(blocks[-1],list(parse(text,c)),day)
-                except (ValueError,subprocess.CalledProcessError):
+                except DATA_ERRORS:
                     status='offline'
             merged=clean([r for block in blocks for r in block]+extra)
+            if not merged: continue
             result[c]=League(merged,day)
             result[c].audit=dict(primaryThrough=end.isoformat(),added=len(extra),status=status)
             print(c,'ana veri',end,'ek skor',len(extra),'durum',status)
     return result
 
-def predict(g,prev,fits):
-    c=TOURNAMENT.get(g['tournament'])
-    h,a=key(g['home']),key(g['away'])
+def predict(g,prev,fits,now):
+    c=league_code(g)
+    g.update(p=None,source='Veri yetersiz',engine='none')
+    if not c:
+        g['reason']='Turnuva ve lig eşleşmesi doğrulanamadı.'
+        return
+    if not same_game(prev,g) or prev.get('league')!=c or not valid(prev.get('p')):
+        prev={}
     fit=fits.get(c)
-    options=variants(fit,h,a) if fit else {}
+    h,a=key(g['home']),key(g['away'])
+    try:
+        options=variants(fit,h,a) if fit and fit.rows and fit.current else {}
+    except (ValueError,ArithmeticError):
+        options={}
     p=options.get('V3')
-    cached=prev.get('engine')=='V3-AD180-R8' and valid(prev.get('p'))
-    if cached and (not valid(p) or (prev.get('dataThrough') or '')>str(fit.rows[-1][0])):
-        for k in ('p','engine','league','dataThrough','sample','models','audit','computedDay'):
-            if k in prev:g[k]=prev[k]
-        g['source']='V3.1 · Son geçerli hesap'
-        g['cached']=True
-    elif valid(p):
-        g.update(p=p,source='V3.1 · Hücum / savunma',engine='V3-AD180-R8',league=c,
-                 dataThrough=str(fit.rows[-1][0]),sample=[fit.names[h],fit.names[a]],
+    through=str(fit.rows[-1][0]) if fit and fit.rows else ''
+    cached=prev.get('engine')==ENGINE and (not valid(p) or (prev.get('dataThrough') or '')>through)
+    if valid(p) and not cached:
+        g.update(p=p,source='V3 · Hücum / savunma',engine=ENGINE,league=c,
+                 dataThrough=through,sample=[fit.names[h],fit.names[a]],
                  models={k:v for k,v in options.items() if k!='V3' and valid(v)},
                  audit=fit.audit,computedDay=fit.day.isoformat())
-    else:
-        fallback=model(g)
-        if valid(fallback):
-            g.update(p=fallback,source='Günlük model',engine='daily')
-        elif valid(prev.get('p')):
-            g.update(p=prev['p'],source='Önceki kayıt · '+prev.get('engine','V2'),engine=prev.get('engine','V2'))
+    elif not cached:
+        q=model(g)
+        if valid(q):
+            g.update(p=q,source='Günlük model',engine='daily',league=c,computedDay=now.date().isoformat())
+        elif prev.get('engine')=='daily':
+            cached=True
         else:
-            g.update(p=None,source='Veri yetersiz',engine='none')
-    g['result']=None
+            g['reason']='Lig verisi veya eşleşen günlük tahmin bulunamadı.'
+    if cached:
+        for k in ('p','engine','league','dataThrough','sample','models','audit','computedDay','computedAt'):
+            if k in prev:g[k]=prev[k]
+        g.update(source='Son geçerli hesap · '+('V3' if prev['engine']==ENGINE else 'Günlük'),cached=True)
+    elif g['p']:
+        unchanged=all(g.get(k)==prev.get(k) for k in ('p','engine','dataThrough','computedDay','models','sample'))
+        g['computedAt']=(prev.get('computedAt') if unchanged else None) or now.isoformat(timespec='seconds')
+
+def validate(state):
+    if not isinstance(state,list) or not state: raise ValueError('Program arşivi boş')
+    if len({w['id'] for w in state})!=len(state): raise ValueError('Yinelenen hafta')
+    for w in state:
+        if not positive(w['id']) or not isinstance(w['name'],str) or not w['name'].strip():raise ValueError('Program kimliği')
+        close=stamp(w['close'])
+        check_games(w['games'])
+        for g in w['games']:
+            if 'p' not in g or (g['p'] is not None and not valid(g['p'])):raise ValueError('Geçersiz olasılık')
+            if g.get('models') and (not g['p'] or not all(valid(v) for v in g['models'].values())): raise ValueError('Model hatası')
+            if g.get('result') not in (None,'1','X','2'): raise ValueError('Sonuç kodu')
+            if g.get('resultKind')=='regular':
+                sc=g.get('score')
+                if not isinstance(sc,list) or len(sc)!=2 or any(type(i) is not int or i<0 for i in sc):
+                    raise ValueError('Normal skor eksik')
+                code='1' if sc[0]>sc[1] else '2' if sc[0]<sc[1] else 'X'
+                if g.get('result')!=code or g.get('noterFlag'):raise ValueError('Skor uyumsuz')
+            elif g.get('resultKind') and g.get('result'):raise ValueError('Özel karar normal sonuç olamaz')
+            if g.get('computedAt') and stamp(g['computedAt'])>=close:raise ValueError('Kapanış sonrası tahmin')
+    return state
+
+def read_state():
+    return validate(json.loads(path.read_text(encoding='utf-8-sig'))) if path.exists() else []
+
+def write_json(dest,data):
+    tmp=dest.with_suffix('.tmp')
+    tmp.write_text(json.dumps(data,ensure_ascii=False,indent=1,allow_nan=False)+'\n',encoding='utf8')
+    tmp.replace(dest)
+
+RESULT_KEYS=('result','resultKind','score','noterFlag','decisionCode')
+
+def settle(state,now):
+    closed=[w for w in state if now>=stamp(w['close'])]
+    extra=[w for w in closed[5:] if any(g.get('resultKind') not in ('special','regular') for g in w['games'])]
+    # Rotate through older unresolved rounds, even after long interruptions.
+    if extra:
+        i=int(now.timestamp()//1800)%len(extra)
+        extra=extra[i:i+1]
+    late=[]
+    for w in closed[:5]+extra:
+        try:
+            current={g['id']:g for g in matches(w['id'])}
+        except DATA_ERRORS as exc:
+            print('Sonuç bekleniyor',w['id'],type(exc).__name__)
+            late.append(w['id'])
+            continue
+        for g in w['games']:
+            r=current.get(g['id'])
+            if not r or not same_game(g,r):
+                if w['id'] not in late:late.append(w['id'])
+                continue
+            if r['resultKind']=='pending' and g.get('resultKind') in ('regular','special'):continue
+            for k in RESULT_KEYS:g[k]=r[k]
+    return late
 
 def update():
-    state=json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else []
+    daily.cache_clear()
+    state=read_state()
+    now=datetime.now(TZ)
     rounds=[r for r in api('GameRound') if r.get('isPublished') and r.get('roundCloseDate')
             and ('program' in r['name'].lower() or 'hafta' in r['name'].lower())]
-    now=datetime.now(TZ)
     rounds.sort(key=lambda r:stamp(r['roundCloseDate']))
     current=next((r for r in rounds if stamp(r['roundCloseDate'])>now),None)
     if current:
         i=current['id']
         close=stamp(current['roundCloseDate'])
         old=next((r for r in state if r['id']==i),None)
-        if state and not old and close<stamp(state[0]['close']): raise ValueError('Eski program')
-        if not old or now<stamp(old['close']):
-            games=matches(i)
-            if any(not close<=stamp(g['time']) or (stamp(g['time'])-close).days>14 or g['result'] for g in games):
-                raise ValueError('Geçersiz maç tarihi veya kapanış öncesi sonuç')
-            fits=leagues(games,now.date())
-            for g in games:
-                prev=next((v for v in (old or {}).get('games',[]) if all(g[k]==v[k] for k in ('id','home','away','time'))),{})
-                predict(g,prev,fits)
-            if datetime.now(TZ)>=close: raise ValueError('Kapanış geçti')
-            state=[dict(id=i,name=current['name'],close=close.isoformat(),games=games)]+[r for r in state if r['id']!=i]
-    for week in state[:5]:
-        if now<stamp(week['close']) or (now-stamp(week['close'])).days>21: continue
-        try: results={g['id']:g for g in matches(week['id'])}
-        except Exception as e:
-            print('Sonuç bekleniyor',e)
-            continue
-        for g in week['games']:
-            r=results.get(g['id'])
-            if r and r['result'] and all(r[k]==g[k] for k in ('home','away')): g['result']=r['result']
-    if not state: raise ValueError('Açık program bulunamadı')
-    tmp=path.with_suffix('.tmp')
-    tmp.write_text(json.dumps(state,ensure_ascii=False,indent=1)+'\n',encoding='utf8')
-    tmp.replace(path)
-    print(state[0]['name'],sum(bool(g.get('p')) for g in state[0]['games']),'tahmin')
-    print('V3.1 motoru:',sum(g.get('engine')=='V3-AD180-R8' for g in state[0]['games']),'/ 15')
+        if old and now>=stamp(old['close']):raise ValueError('Kapanmış program tekrar açılmadı')
+        if state and not old and close<stamp(state[0]['close']):raise ValueError('Eski program')
+        games=matches(i)
+        if old and any(g.get('result') or g.get('resultKind') in ('special','regular') for g in old['games']):
+            raise ValueError('Sonuçlu program yenilenemez')
+        if any(not close<=stamp(g['time'])<=close+timedelta(days=14) or g['resultKind']!='pending' or g['score'] is not None for g in games):
+            raise ValueError('Geçersiz maç tarihi veya erken sonuç')
+        fits=leagues(games,now.date())
+        previous={g['id']:g for g in (old or {}).get('games',[])}
+        for g in games: predict(g,previous.get(g['id'],{}),fits,now)
+        week=dict(id=i,name=current['name'],close=close.isoformat(),games=games)
+        state=[week]+[r for r in state if r['id']!=i]
+    elif state and now<stamp(state[0]['close']):
+        raise ValueError('Açık program kaynaktan doğrulanamadı')
+    late=settle(state,now)
+    validate(state)
+    end=datetime.now(TZ)
+    if current and end>=close:raise ValueError('Kapanış geçti')
+    if current and old and end>=stamp(old['close']):raise ValueError('Önceki kapanış geçti')
+    active=state[0]
+    missing=[i for i,g in enumerate(active['games'],1) if g['p'] is None]
+    cached=[i for i,g in enumerate(active['games'],1) if g.get('cached')]
+    mode=('archive' if not current else 'empty' if len(missing)==15 else
+          'partial' if missing else 'cached' if cached else 'ok')
+    write_json(path,state)
+    return dict(mode=mode,checkedAt=end.isoformat(timespec='seconds'),missing=missing,
+                cached=cached,resultDelays=late,roundId=active['id'],version=VERSION)
+
+def run():
+    try:
+        info=update()
+    except DATA_ERRORS as exc:
+        state=read_state()
+        if not state:raise
+        print('::warning::Program doğrulanamadı, son kayıt korunuyor.',type(exc).__name__,str(exc)[:200].replace('\n',' '))
+        info=dict(mode='offline',checkedAt=None,attemptedAt=datetime.now(TZ).isoformat(timespec='seconds'),
+                  roundId=state[0]['id'],version=VERSION)
+    write_json(STATUS,info)
+    if path.parent==Path('docs'):write_json(path.parent/'status.json',info)
+    count=sum(g['p'] is not None for g in read_state()[0]['games'])
+    print('V3.4',info['mode'],count,'/ 15',info)
+    if info['mode'] in ('empty','offline','partial','cached') or info.get('resultDelays'):
+        print('::warning::Veri kontrolü gerekli. Durum',info['mode'],'Eksik maçlar',info.get('missing',[]))
+    if os.getenv('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as f:
+            f.write(f"### Spor Toto V3.4 · {info['mode']}\n\n{count}/15 tahmin · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
+    return info
+
 if __name__=='__main__':
-    update()
+    if '--check' in sys.argv:
+        state=read_state()
+        info=json.loads(STATUS.read_text())
+        if not state or info['version']!=VERSION or state[0]['id']!=info['roundId'] or info['mode'] not in {'empty','partial','offline','archive','ok','cached'}:raise ValueError('Durum ve program farklı')
+    else:run()

@@ -8,7 +8,40 @@ const day=s=>s.split('-').reverse().join('.')
 const pct=v=>'%'+(100*v).toFixed(1).replace('.',',')
 const pick=p=>p&&p.filter(v=>v===Math.max(...p)).length===1?'1X2'[p.indexOf(Math.max(...p))]:null
 const names={main:'Ana seçim',DC:'Dixon–Coles',X:'X modeli',Lig:'Lig kalibrasyonu',Elo:'Elo',Mix:'Elo + Poisson'}
-let timer
+let timer,health=null
+const regular=g=>g.resultKind==='regular' && g.result && !g.noterFlag && Array.isArray(g.score)
+const validP=p=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&Math.abs(p[0]+p[1]+p[2]-1)<.001
+const resultText=g=>{
+ if(regular(g))return g.score.join('–')+' · Sonuç '+g.result
+ if(g.resultKind==='special')return 'Özel karar'+(g.decisionCode?' · Kod '+g.decisionCode:'')
+ if(g.resultKind==='conflict')return 'Skor uyuşmazlığı'
+ if(g.resultKind==='unverified'||g.result)return 'Sonuç doğrulanmadı'
+ return ''
+}
+function statusLine(w){
+ const el=$('health')
+ el.replaceChildren()
+ const missing=[],cached=[]
+ w.games.forEach((g,i)=>{if(!validP(g.p))missing.push(i+1);if(g.cached)cached.push(i+1)})
+ const active=health?.roundId===w.id
+ const problems=[]
+ if(!health||health.version!=='3.4')problems.push('Kontrol bilgisi yok')
+ else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
+ else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
+ if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
+ if(missing.length)problems.push('Eksik tahmin · '+missing.join(', '))
+ if(cached.length)problems.push('Son geçerli hesap · '+cached.join(', '))
+ const special=w.games.filter(g=>g.resultKind==='special').length
+ if(special)problems.push(special+' özel karar isabete dahil edilmedi')
+ const stamp=health?.checkedAt
+ if(problems.length)add(el,'strong',problems.join(' · '),'caution')
+ else add(el,'strong',active&&Date.now()<Date.parse(w.close)?'Program doğrulandı':'Arşiv')
+ if(stamp)add(el,'span','Son program kontrolü · '+fmt(stamp))
+ const at=w.games.map(g=>g.computedAt).filter(Boolean).sort().at(-1)
+ if(at)add(el,'span','Son hesap · '+fmt(at))
+ else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().at(-1)))
+}
+const offline=()=>!health||health.version!=='3.4'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
@@ -17,11 +50,11 @@ function table(parent,cols){
 function performance(data){
  const groups=[]
  for(const w of data)for(const g of w.games){
-  if(Date.now()>=Date.parse(w.close)&&g.result&&g.p&&g.models&&Object.keys(names).slice(1).every(k=>g.models[k]))groups.push(g)
+  if(Date.now()>=Date.parse(w.close)&&regular(g)&&pick(g.p)&&g.models&&Object.keys(names).slice(1).every(k=>pick(g.models[k])))groups.push(g)
  }
  const panel=$('audit')
- if(!groups.length){add(panel,'p','Henüz sonuçlanmış ortak maç yok. Bu tablonun verileri V3.1 kurulumuyla birikmeye başlar.');return}
- add(panel,'p',groups.length+' sonuçlanmış ortak maç · Tüm V3.1 programları')
+ if(!groups.length){add(panel,'p','Henüz sonuçlanmış ortak maç yok. Normal skorlar doğrulandığında karşılaştırma burada görünür.');return}
+ add(panel,'p',groups.length+' sonuçlanmış ortak maç · Doğrulanan normal skorlar')
  const tr=table(panel,['Model','Doğru','İsabet','X doğru / seçim'])
  for(const [id,label] of Object.entries(names)){
   let hit=0,x=0,xhit=0
@@ -32,7 +65,7 @@ function performance(data){
   }
   tr([label,hit,pct(hit/groups.length),xhit+' / '+x])
  }
- add(panel,'p','Karşılaştırmaya yalnızca altı tahmini ve normal süre sonucu bulunan maçlar katılır. Özel kararlar farklı olabilir.')
+ add(panel,'p','Karşılaştırmaya yalnızca altı modelin de tek tercihi ve normal süre skoru doğrulanan maçlar katılır. Özel kararlar hariçtir.')
 }
 const viewTabs=[$('allTab'),$('couponTab'),$('budgetTab')]
 function selectView(active){
@@ -54,6 +87,7 @@ for(const tab of viewTabs){
  }
 }
 function show(w){
+ statusLine(w)
  setCouponWeek(w)
  useBudgetWeek(w)
  clearInterval(timer)
@@ -76,12 +110,12 @@ function show(w){
  add(r,'span',String(i+1).padStart(2,'0'),'num')
  const teams=add(r,'div','','teams')
  add(teams,'span',g.home,'team');add(teams,'span',' – ','sep');add(teams,'span',g.away,'team')
- add(teams,'span',fmt(g.time)+(g.result?' · Sonuç '+g.result:'')+' · '+(g.source||'Seçim yok'),'info')
+ add(teams,'span',fmt(g.time)+(resultText(g)?' · '+resultText(g):'')+' · '+(g.source||'Seçim yok'),'info')
  if(c){
    const band=ordered[0]>=.6?'Yüksek':ordered[0]>=.45?'Orta':'Düşük'
    add(teams,'span',band+' güven','flag')
    if(near)add(teams,'span','Yakın seçim','flag warn')
-   if(g.result){scored++;correct+=Number(c===g.result)}
+   if(regular(g)){scored++;correct+=Number(c===g.result)}
  }
  if(warning)add(teams,'span','Veriyi kontrol edin','flag warn')
  Array.from('1X2').forEach((k,j)=>add(r,'span',p?pct(p[j]):'—',c===k?'pill on':'pill'))
@@ -89,6 +123,9 @@ function show(w){
  const body=add(match,'div','','inside')
  if(c)add(body,'strong','Seçim '+c+' · Sürpriz riski '+pct(1-ordered[0])+' · İlk iki seçenek arası '+((ordered[0]-ordered[1])*100).toFixed(1).replace('.',',')+' puan')
  else add(body,'strong',p?'Eşit olasılık, tek seçim yok.':'Bu maç için yeterli veri bulunamadı.')
+ if(g.reason)add(body,'p',g.reason,'warn')
+ if(g.computedAt)add(body,'p','Tahmin zamanı · '+fmt(g.computedAt))
+ if(g.resultKind==='special')add(body,'p','Özel karar kodu normal süre sonucu sayılmaz.')
  if(g.models){
    const tr=table(body,['Model','1','X','2','Seçim'])
    for(const [id,label] of Object.entries(names)){
@@ -109,15 +146,27 @@ function show(w){
  $('summary').textContent=n+' / 15 tahmin'+(scored?' · '+correct+' / '+scored+' doğru':'')
  const btn=$('copy')
  btn.textContent='15 tahmini kopyala'
+ let shownClosed=false,shownStale=false
  function tick(){
- const s=Math.floor((Date.parse(w.close)-Date.now())/1000)
+ const s=Math.ceil((Date.parse(w.close)-Date.now())/1000)
  $('clock').textContent=s<=0?'Program kapandı · Tahminler sabitlendi':'Kalan süre · '+Math.floor(s/3600)+' sa '+Math.floor(s%3600/60)+' dk '+s%60+' sn'
- btn.disabled=s<=0||n!==15
+ btn.disabled=s<=0||n!==15||offline()
+ if(s<=0&&window.updateClosedPlan)window.updateClosedPlan()
+ if(s<=0&&!shownClosed){shownClosed=true;statusLine(w)}
+ if(health?.checkedAt&&Date.now()-Date.parse(health.checkedAt)>7200000&&!shownStale){shownStale=true;statusLine(w)}
  }
  tick();timer=setInterval(tick,1000)
- btn.onclick=async()=>{try{await navigator.clipboard.writeText(picks.join(' '));btn.textContent='Kopyalandı ✓'}catch{prompt('Tahminler',picks.join(' '))}}
+ btn.onclick=async()=>{if(Date.now()>=Date.parse(w.close)||offline())return;try{await navigator.clipboard.writeText(picks.join(' '));btn.textContent='Kopyalandı ✓'}catch{prompt('Tahminler',picks.join(' '))}}
 }
-fetch('program.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{
+async function loadJson(name){
+ const res=await fetch(name,{cache:'no-store'})
+ if(!res.ok)throw Error('Yükleme hatası')
+ return res.json()
+}
+Promise.all([loadJson('program.json'),loadJson('status.json').catch(()=>null)]).then(([data,info])=>{
+ if(!Array.isArray(data)||!data.length||data.some(w=>w.games?.length!==15))throw Error('Geçersiz program')
+ health=info?.roundId===data[0].id?info:null
+ for(const w of data)for(const g of w.games)if(!validP(g.p)){g.p=null;g.models=null}
  data.forEach((w,i)=>add($('weeks'),'option',w.name+' · '+fmt(w.close).split(' ')[0]).value=i)
  $('weeks').onchange=()=>show(data[$('weeks').value])
  show(data[0]);performance(data)
@@ -210,13 +259,16 @@ const setCouponWeek=initCoupon()
 
 // A fixed choice count is best served by the highest-probability outcomes.
 // For each price, keep the best prefix. Future factors do not depend on its marks.
-function planCoupon(games,budget,minSingles=5){
+function planCoupon(games,budget,minSingles=5,manual={}){
  if(!Number.isSafeInteger(budget)||budget<10||budget>999999999)throw Error('Geçersiz bütçe.')
  if(!Array.isArray(games)||games.length!==15)throw Error('Hesaplama için 15 maçlık program gerekli.')
  let states=new Map([[1,{columns:1,multi:0,coverage:1,rows:[]}]])
  games.forEach(({p},i)=>{
-  if(!Array.isArray(p)||p.length!==3||p.some(n=>!Number.isFinite(n)||n<0||n>1)||Math.abs(p[0]+p[1]+p[2]-1)>.001)
-   throw Error((i+1)+'. maç için geçerli olasılık yok. Kupon hesaplanamadı.')
+  if(!validP(p)){
+   if(!['1','X','2'].includes(manual[i]))throw Error((i+1)+'. maç için tekli seçim gerekli.')
+   for(const state of states.values())state.rows.push({size:1,marks:manual[i],manual:true,weight:null})
+   return
+  }
   const sum=p[0]+p[1]+p[2]
   const order=[0,1,2].sort((a,b)=>p[b]-p[a]||a-b)
   const next=new Map()
@@ -249,7 +301,7 @@ function readFunds(raw){
  return Number.isSafeInteger(n)&&n>=10&&n<=999999999?n:null
 }
 function budgetView(){
- let week=null,serial=0
+ let week=null,serial=0,manual={},needs=[]
  const input=$('funds'),result=$('plan'),err=$('fundsError')
  const number=n=>n.toLocaleString('tr-TR')
  const money=n=>number(n)+' TL'
@@ -259,6 +311,30 @@ function budgetView(){
   err.textContent=''
   $('planCopy').textContent='Listeyi kopyala'
   input.removeAttribute('aria-invalid')
+ }
+ function configure(w){
+  week=w;manual={};needs=[];clear()
+  const el=$('manualData')
+  el.replaceChildren()
+  w.games.forEach((g,i)=>{if(!validP(g.p))needs.push(i)})
+  if(needs.length===15){
+   add(el,'strong','Hiçbir maçın tahmini doğrulanamadı. Otomatik kupon beklemede. Maliyet için Kupon Hesapla sekmesini kullanın.')
+  }else if(needs.length){
+   add(el,'strong','Bu maçlarda tahmin yok. Devam etmek için her birine sabit bir tekli seçin.')
+   for(const i of needs){
+    const g=w.games[i],label=add(el,'label','')
+    add(label,'span',(i+1)+'. '+g.home+' – '+g.away)
+    const sel=add(label,'select','')
+    for(const v of ['','1','X','2'])sel.add(new Option(v||'Seçin',v))
+    sel.onchange=()=>{manual[i]=sel.value;clear()}
+   }
+  }
+ }
+ function closed(){return !!week&&Date.now()>=Date.parse(week.close)}
+ window.updateClosedPlan=()=>{
+  if(result.hidden||!closed())return
+  if(!$('budgetMessage').textContent.includes('Kapanmış program'))$('budgetMessage').textContent='Kapanmış program · Yalnızca örnek hesap. '+$('budgetMessage').textContent
+  $('planCopy').textContent='Arşivi kopyala'
  }
  function run(){
   clear()
@@ -271,7 +347,10 @@ function budgetView(){
   if(!week){err.textContent='Maç programı yüklenemedi. Sayfayı yenileyin.';return}
   const min=$('keepFive').checked?5:0
   let plan
-  try{plan=planCoupon(week.games,budget,min)}
+  if(needs.length===15){err.textContent='Tahminler bekleniyor.';return}
+  const absent=needs.filter(i=>!manual[i])
+  if(absent.length){err.textContent=absent.map(i=>(i+1)+'. maç').join(', ')+' için tekli seçim gerekli.';return}
+  try{plan=planCoupon(week.games,budget,min,manual)}
   catch(e){err.textContent=e.message;return}
   input.value=number(budget)
   $('spend').textContent=money(plan.cost)
@@ -279,6 +358,9 @@ function budgetView(){
   $('colCount').textContent=number(plan.columns)
   $('comboTypes').textContent=['tekli','çiftli','üçlü'].map((name,i)=>plan.rows.filter(r=>r.size===i+1).length+' '+name).join(' · ')
   const notes=[]
+  if(offline())notes.push('Program doğrulanamadı. Bu liste yalnızca örnektir.')
+  if(needs.length)notes.push(needs.length+' seçim size ait. Bu maçların olasılıkları bilinmiyor.')
+  if(week.games.some(g=>g.p&&!pick(g.p)))notes.push('Eşit ilk tercihlerde 1, X, 2 sırası kullanıldı.')
   if(budget>10*3**(15-min))notes.unshift('Bu ayarda en yüksek tam kombinasyon bedeli '+money(10*3**(15-min))+'.')
   if(week.games.some(g=>g.cached))notes.unshift('Bazı maçlarda son geçerli hesap kullanıldı.')
   if(Date.now()>=Date.parse(week.close))notes.unshift('Kapanmış program · Yalnızca örnek hesap.')
@@ -292,31 +374,32 @@ function budgetView(){
    add(row,'span',String(i+1).padStart(2,'0'),'num')
    const teams=add(row,'div','','teams')
    add(teams,'span',g.home,'team');add(teams,'span',' – ','sep');add(teams,'span',g.away,'team')
-   add(teams,'span','Kapsama '+pct(weight),'info')
+   add(teams,'span',weight===null?'Sizin seçiminiz':'Kapsama '+pct(weight),'info')
    const signs=add(row,'div','','signs')
    signs.setAttribute('role','group')
    signs.setAttribute('aria-label','Seçimler '+marks.split('').join(', '))
    Array.from('1X2').forEach((k,j)=>{
     const outcome=add(signs,'div','','outcome')
     add(outcome,'span',k,marks.includes(k)?'marked':'')
-    add(outcome,'small',pct(g.p[j]))
+    add(outcome,'small',weight===null?'—':pct(g.p[j]))
    })
    add(row,'span',kind,'kind kind'+size)
-   lines.push((i+1)+'. '+name+' · '+marks.split('').join('/')+' · '+kind)
+   lines.push((i+1)+'. '+name+' · '+marks.split('').join('/')+' · '+kind+(weight===null?' (manuel)':''))
   })
   const id=serial
   $('planCopy').onclick=async()=>{
-   try{await navigator.clipboard.writeText(lines.join('\n'));if(id===serial)$('planCopy').textContent='Kopyalandı ✓'}
-   catch{prompt('Listeyi kopyalayın',lines.join('\n'))}
+   const copyText=(closed()?'ARŞİV · ':offline()?'ÖRNEK · ':'')+lines.join('\n')
+   try{await navigator.clipboard.writeText(copyText);if(id===serial)$('planCopy').textContent='Kopyalandı ✓'}
+   catch{prompt('Listeyi kopyalayın',copyText)}
   }
-  result.hidden=false
+  result.hidden=false;window.updateClosedPlan()
  }
  $('budgetForm').onsubmit=e=>{e.preventDefault();run()}
  input.oninput=clear
  $('keepFive').onchange=()=>{if(!result.hidden)run()}
- return w=>{week=w;clear()}
+ return configure
 }
 const useBudgetWeek=budgetView()
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='3.3.2'
+document.documentElement.dataset.totoVersion='3.4'

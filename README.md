@@ -1,25 +1,37 @@
-# On Beş • Spor Toto V2
+# On Beş · Spor Toto V3.4
 
-## İlk kurulum veya V1 yükseltmesi
+Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları üretir. Bahis göndermez ve ödeme almaz. Geçmiş performans gelecekteki sonuçları garanti etmez.
 
-1. ZIP’i bilgisayarda açın. GitHub’da anilaydis2-a11y/spor-toto deposunu açın veya [yeni bir Public depo](https://github.com/new) oluşturun. Varsayılan dal main olmalı. Ana tahminler deposunu değiştirmeyin.
-2. Add file → Upload files ile docs klasörünü, update.py, test.py, aliases.json ve README.md dosyalarını köke yükleyin. Üst klasörü yüklemeyin. Commit changes ile kaydedin. V1 dosyaları kökte kalabilir. Yeni yayın yalnızca docs klasörünü kullanır.
-3. Settings → Pages → Build and deployment → Source alanını **GitHub Actions** yapın. Actions kapalıysa Settings → Actions → General içinden GitHub eylemlerini etkinleştirin.
-4. Depoda Add file → Create new file seçin. Adına tam olarak .github/workflows/toto.yml yazın. ZIP’teki TOTO-YML.txt içeriğini eksiksiz yapıştırıp main dalına kaydedin. Bu metin dosyası gizli klasördeki iş akışının aynısıdır. .github/workflows/toto.yml zaten yüklendiyse bu adımı atlayın.
-5. Actions → Spor Toto V2 bölümünde ilk çalışmayı kontrol edin. Gerekirse Run workflow → main → Run workflow ile elle başlatın. Yeşil onaydan sonra Settings → Pages → Visit site bağlantısını açın. Beklenen adres https://anilaydis2-a11y.github.io/spor-toto/
-6. Resmî listeyle maç sırasını ve kapanış saatini karşılaştırın. Program seçicisi daha sonraki haftalarda arşivi de gösterir. Haftalık CSV veya API anahtarı gerekmez.
+## Kurulum ve günlük kullanım
 
-## Nasıl çalışır?
+- Mevcut V3.3.2 deposunda ana dizindeki dosyaları güncelleyin. program.json ve aliases.json korunmalıdır. .github/workflows/toto.yml, TOTO-YML.txt ile aynı olmalıdır. GitHub Pages kaynağı GitHub Actions olmalıdır.
+- Actions → Spor Toto V3.4 → Run workflow ile elle çalıştırılabilir. main dalına her gönderimde ve her saatin 11. ve 41. dakikalarında kontrol planlanır. GitHub zamanlamayı geciktirebilir.
+- test.py çevrimdışı 35 test çalıştırır. update.py kökteki program.json arşivini günceller. Güncel doğrulama bilgisi status.json olarak üretilir. Her kontrolde saati yeniden yayımlamak için _site dizini sıfırdan kurulur. Yalnız değişen program.json depoya kaydedilir.
+- Pages için index.html, app.js, program.json ve status.json birlikte kullanılır. status.json ve _site dizinini ana dala eklemeniz gerekmez. Önceki sürümden kalan editor.html, editor.js, ayarlar.json, program.csv ve ornek.csv bu akışta kullanılmaz.
+- Çalışma özetinde eksik veya önbellekten gelen maçların numaraları ve bekleyen programlar görülür. Veri sorunu çözüldüğünde iş akışını baştan çalıştırın. Sadece health görevini tekrarlamak aynı uyarıyı verir. GitHub Actions yetkisi ya da dal koruma sorunu varsa update günlüğünde git push adımını inceleyin.
 
-- Saatin 11 ve 41. dakikalarında GitHub Actions kontrol planlar. GitHub gecikme uygulayabilir. Açık sekmeyi yenileyin. Public depolarda uzun hareketsizlikten sonra zamanlama devre dışı kalabilir.
-- https://webapi.sportoto.gov.tr/api/GameRound üzerinden yayımlanmış ve kapanışı en yakın gelecek program seçilir. GameMatch/GetGameMatches/?gameRoundId=... yanıtındaki 15 maç kaynak sırasıyla alınır. Saat dilimi verilmeyen tarihler Türkiye saati kabul edilir. Geçersiz yanıt güncellemeyi durdurur ve son yayın korunur. API değişirse update.py uyarlanmalıdır.
-- Öncelik tahminler/main/predictions/YYYY-MM-DD.json içindeki prediction.1x2 değerlerindedir. Tarih, ev ve deplasman eşleşmelidir. aliases.json küçük harfli, aksansız ve boşluksuz takım eşleştirmelerini içerir.
-- Günlük veri yoksa tahminler/main/data lig CSV dosyalarından sezonun bugünden önceki sonuçları kullanılır. Ev sahibinin iç saha ve rakibin dış saha maçlarında iki tarafın golleri lig ortalamasına doğru düzeltilir ve bağımsız Poisson modeliyle 1/X/2 hesaplanır. En az dörder maç gerekir. Bu ayrı ön modelin başarı oranı doğrulanmadı. Kapsam E0, B1, T1, D1, I1, SP1, F1, N1, P1, E1, D2 ve SC0 ile sınırlı. Veri bulunamazsa seçim boş kalır.
-- Kapanış sonrası son kayıt sabit kalır. Önceki haftaları korumak için docs/program.json dosyasını sonraki kurulumlarda ezmeyin. Son beş program içinde 21 günü geçmeyenler için match.fullTimeWin kontrol edilir. Bu gösterge normal maç sonucu esaslıdır. Özel kararlar ve noter sonuçları farklı olabilir. İsabet yalnızca seçimi ve sonucu olan maçlardan hesaplanır.
-- Paket 24. programın ilk ön tahminlerini içerir. GitHub yayını ve zamanlama ancak kurulumdan sonra başlar. Tahminler kesin sonuç garantisi vermez.
+## Veri ve sonuç politikası
 
-## Sorun giderme
+- Kaynak webapi.sportoto.gov.tr üzerindeki GameRound ve GameMatch/GetGameMatches servisleridir. Kapanışı en yakın açık programdan sıra korunarak 15 farklı maç alınır. Kaynakta saat dilimi belirtilmemişse Türkiye saati kullanılır.
+- tournamentId tek başına güvenilir değildir. gameRoundId sıfırsa eski biçim, istenen program numarasıysa yeni biçim kullanılır. Örneğin 45 yalnız yeni biçimde Almanya ile eşleştirilir. LEAGUES tablosunda doğrulanmamış liglere otomatik tahmin üretilmez. Bu yaklaşım yeni turnuvalarda kapsama oranını düşürebilir. Lig ve takım eşleştirmeleri doğrulandıktan sonra tabloya eklenmelidir.
+- Ana motor V3-AD180-R8, tahminler/main/data dizininde önceki iki sezon ve mevcut sezonun hesap gününden önceki skorlarını kullanır. Belçika B1 için en az yedi günlük gecikmede Football-Data ek skorları geçmişle karşılaştırılır. Örtüşme veya takım kontrolü geçmezse ek skorlar reddedilir. Motorun ağırlıkları V3.3.2 ile aynıdır.
+- Aynı maç için doğrulanmış V3 son hesabı korunabilir. Günlük yedek için tahminler/main/predictions/YYYY-MM-DD.json içinde fixture.league_code, tarih ve iki takım tekil eşleşmelidir. Karşılaştırma modelleri ana seçimleri değiştirmez. Son hesap saati kaydedilen tahmin sürümüne, kontrol saati yayınlanan son program kontrolüne aittir. İki saati aşan kontroller için uyarı görünür.
+- Kapanıştan sonra tahminler değiştirilmez. Son beş kapanmış program ve varsa daha eski bekleyen bir program dönüşümlü denetlenir. Maç kimliği, turnuva, saat, normalize edilmiş takım adları ve mevcut kulüp kimlikleri doğrulanır. Değişen kimlikler elle incelenene kadar sonuç bağlanmaz. Eski kayıtların doğrulanmamış sonuçları başarıya katılmaz.
+- Yalnız normal skor ile fullTimeWin uyumluysa ve özel karar işareti yoksa sonuç isabete girer. noterWin işaretinde görünen kod ayrı tutulur. Kesin kupon sonucu için resmî ilanı kontrol edin. Model karşılaştırmasına tüm modellerin tekil tercih yaptığı ortak maçlar girer. Eşit olasılıklar ana seçimde boş bırakılır. Bütçe hesabında eşitlik sırası 1, X, 2’dir.
 
-- git push reddedilirse Settings → Actions → General → Workflow permissions ile depo kurallarını kontrol edin. İş akışı program arşivini main dalına yazabilmelidir. Korumalı ana dal zorunluysa ayrı bir yayın deposu kullanın.
-- Pages 404 verirse Source ayarını ve Actions günlüğünü kontrol edin. Ardından elle çalıştırın. Kaynak erişim hatasında son yayın korunur.
-- Yerel kontrol için Python 3.11+, curl ve saat dilimi verisi gerekir. Proje kökünde python3 test.py, ardından python3 update.py ve python3 -m http.server 8000 --directory docs çalıştırın. http://localhost:8000 adresini açın.
+## Eksik veri
+
+- partial eksik olasılık, cached korunan tahmin, ok tamamlanan program, archive açık program bulunmaması anlamına gelir. empty sıfır tahminli yeni program, offline kaynağın doğrulanamaması anlamına gelir. Son iki durumda uyarılı yayın ardından health adımı bilerek hata verir. Sağlam arşiv yoksa ya da testler geçmezse yayın yapılmaz.
+- Eksik tahminde kullanıcı sabit tekli seçebilir. Bu seçimlere yapay olasılık verilmez. Kalan maçlar bağımsızlık varsayımıyla en yüksek toplam kapsama için değerlendirilir. Tüm maçlar eksikse otomatik öneri kapalıdır. Kolon bedeli 10 TL ve varsayılan tekli alt sınırı beştir. Bu hesap kârlılığı ölçmez.
+- Programın ilk açılışta yüklenmesi gerekir. Yeni tahminler yayımlandığında açık sayfayı yenileyin. Kaynak erişimi kesildiğinde son kayıt güncelmiş gibi yorumlanmamalıdır.
+
+## Yerel sınama
+
+Python 3.11+, Node.js 20+, curl ve Europe/Istanbul saat dilimi verisi gerekir. Testler ek Python paketi istemez. Çalışmayı ayrı bir kopyada yapın. update.py gerçek kaynakları okur ve yerel program.json dosyasını günceller.
+
+```sh
+python3 test.py
+TOTO_ROOT=1 python3 update.py
+TOTO_ROOT=1 python3 update.py --check
+python3 -m http.server 8000 --bind 127.0.0.1
+```
