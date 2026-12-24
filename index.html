@@ -44,8 +44,42 @@ article,aside{background:white;border:1px solid #dbe5df;border-radius:15px;overf
 .filters [aria-selected="true"]{background:#103e34;color:white;border-color:#103e34}
 .filters{flex-wrap:nowrap}
 @media(max-width:380px){.flex{gap:4px}#summary{font-size:11px}.filters{gap:4px}.filters button{padding:7px}}
+#budgetForm,.riskLine{background:#fff;border:1px solid #dbe5df;border-radius:15px;padding:20px}
+.budgetLabel{font-weight:700;font-size:16px}.entry,.amount,.budgetOpt{display:flex;align-items:center;gap:10px}
+.entry{margin:9px 0 6px}.amount{border:1px solid #b8cec4;border-radius:10px;background:#fafcfa;padding:0 14px;min-width:0;flex:1;max-width:400px;color:#47645a}
+.amount:focus-within{outline:2px solid #18795a}
+#funds{outline:none;background:none;color:#173f34;width:100%;border:0;padding:11px 0;font:700 19px system-ui;min-width:0}
+.entry button,#planCopy{background:#103e34;color:#fff;font-weight:650;font-size:14px;min-height:46px;padding:10px 17px}
+.entry button:hover,#planCopy:hover{background:#18604e}
+#fundsHelp,.tip{font-size:13px;color:#526e65;line-height:1.55}
+.budgetOpt{cursor:pointer;margin:14px 0;font-size:14px;font-weight:600}
+#keepFive{accent-color:#125243;width:18px;height:18px;margin:0}
+#fundsError:not(:empty){color:#992e12;font-weight:600;margin-bottom:10px;font-size:14px}
+.budgetSummary{border-radius:15px;margin:14px 0;background:#103e34;color:#e5f4ef;padding:18px 20px;font-size:14px}
+.budgetNumbers,.riskLine{display:grid;gap:14px;grid-template-columns:1fr 1fr 0.7fr;font-size:13px;font-variant-numeric:tabular-nums}
+.budgetNumbers strong,.riskLine strong{display:block;font-size:clamp(18px,2.8vw,26px);letter-spacing:-.6px}
+#spend{color:#c2fb81}#comboTypes{border-top:1px solid #ffffff36;margin-top:12px;padding-top:10px}
+.riskLine{grid-template-columns:1fr 1fr;font-size:13px;padding:14px 20px}
+.riskLine div+div{padding-left:14px;border-left:1px solid #dee6e0}
+#miss{color:#925013}#budgetMessage{margin:10px 0}
+.budgetGrid{display:grid;grid-template-columns:24px 1fr 155px 85px;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid #e5ece7}
+.budgetGrid>span:nth-last-child(-n+2){text-align:center}
+.signs{display:flex;gap:4px;justify-content:center}
+.signs span{display:grid;place-items:center;background:#edf2ef;color:#5c7066;width:38px;height:34px;border-radius:7px}
+.signs span.marked{background:#10523f;color:#d1fd9c;font-weight:800}
+.kind{border-radius:8px;font-size:13px;background:#eff3f0;padding:6px 0;font-weight:650}
+.kind2{background:#dceeff;color:#254969}.kind3{background:#efe5fb;color:#583386}
+@media(max-width:650px){
+#budgetForm,.budgetSummary,.riskLine{padding:14px}
+.budgetGrid{grid-template-columns:17px minmax(0,1fr) 84px 46px;gap:4px;padding:12px 7px}
+.budgetGrid.head{font-size:11px}.kind{font-size:11px}.signs{gap:2px}.signs span{width:26px;height:30px;font-size:12px}
+.entry{gap:7px}.entry button,#planCopy{font-size:12px;padding:8px;min-height:42px}.amount{padding:0 8px;gap:3px;font-size:12px}#funds{font-size:16px}
+.budgetNumbers{grid-template-columns:1fr 1fr;gap:10px 4px}.budgetNumbers>div:last-child{grid-column:1/-1;display:flex;align-items:center;gap:7px}.budgetNumbers strong{font-size:clamp(15px,4.3vw,22px)}
+.riskLine{gap:8px;font-size:12px}.riskLine div+div{padding-left:10px}
+#planWeek{font-size:13px}.filters{max-width:100%}.filters button{white-space:nowrap}}
+@media(max-width:355px){.filters{gap:3px}.filters button{padding:8px 5px;font-size:11px}.entry{flex-wrap:wrap}.amount{min-width:150px}.entry button{flex:auto}}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.2.1</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.3</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
 <main><section><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <div class="tools"><select id="weeks" aria-label="Haftalık program"></select><button disabled id="copy">Tahminleri kopyala</button></div>
@@ -54,6 +88,7 @@ article,aside{background:white;border:1px solid #dbe5df;border-radius:15px;overf
 <div class="filters" role="tablist" aria-label="Görünüm">
 <button role="tab" id="allTab" aria-selected="true" aria-controls="matchesPanel">Tümü</button>
 <button role="tab" id="couponTab" aria-selected="false" aria-controls="calculator" tabindex="-1">Kupon Hesapla</button>
+<button role="tab" id="budgetTab" aria-selected="false" aria-controls="budgetPanel" tabindex="-1">Bakiyeli Kupon</button>
 </div><strong id="summary" aria-live="polite"></strong></div>
 <div id="matchesPanel" role="tabpanel" aria-labelledby="allTab">
 <article><div class="grid head"><span>#</span><span>Karşılaşma</span><span>1</span><span>X</span><span>2</span><span></span></div><div id="rows"></div></article>
@@ -93,5 +128,32 @@ article,aside{background:white;border:1px solid #dbe5df;border-radius:15px;overf
 <div class="calc-notes">Yalnızca maliyet hesabı yapılır. Bu seçimler tahminleri değiştirmez. Kupon gönderilmez ve ödeme alınmaz.</div>
 </div>
 </div>
+<div id="budgetPanel" role="tabpanel" aria-labelledby="budgetTab" hidden>
+<form id="budgetForm" novalidate>
+<label for="funds" class="budgetLabel">Toplam kupon bütçesi</label>
+<div class="entry"><div class="amount"><input id="funds" inputmode="numeric" type="text" autocomplete="off" placeholder="Örn. 1.000" aria-describedby="fundsHelp fundsError"><span>TL</span></div><button type="submit">Kupon oluştur</button></div>
+<div id="fundsHelp">10 – 999.999.999 TL · Kolon başına 10 TL</div>
+<label class="budgetOpt"><input type="checkbox" id="keepFive" checked>En az 5 maç tekli kalsın</label>
+<div id="fundsError" role="alert"></div>
+<div class="tip">Sistem, bütçenizi aşmadan 15 maçın tamamını kapsama olasılığını en yüksek yapan tekli, çiftli ve üçlü seçimleri arar.</div>
+</form>
+<div id="plan" hidden>
+<div class="budgetSummary" aria-live="polite">
+<div class="budgetNumbers"><div>Kupon bedeli<strong id="spend"></strong></div><div>Kalan bakiye<strong id="leftover"></strong></div><div>Kolon<strong id="colCount"></strong></div></div>
+<div id="comboTypes"></div>
+</div>
+<div class="riskLine"><div>15 maçın tamamını kapsama<strong id="coverage"></strong></div><div>En az bir maçı kaçırma riski<strong id="miss"></strong></div></div>
+<div class="tip" id="budgetMessage"></div>
+<div class="flex"><strong id="planWeek"></strong><button id="planCopy" type="button">Listeyi kopyala</button></div>
+<article>
+<div class="budgetGrid head"><span>#</span><span>Karşılaşma</span><span>Seçimler</span><span>Tür</span></div>
+<div id="planGames"></div>
+</article>
+</div>
+<aside><details><summary>En düşük risk nasıl hesaplanıyor?</summary>
+<p>Tekli seçim en yüksek olasılıklı sonucu, çiftli seçim en yüksek iki sonucu, üçlü seçim 1, X ve 2’nin tamamını kapsar. İşaretlenen sonuçların olasılıkları her maç için toplanır. Maçların bağımsız olduğu varsayılarak 15 değer çarpılır. Risk, en az bir maçın bu seçimlerin dışında kalma olasılığıdır.</p>
+<p>Her çiftli kolon sayısını ikiye, her üçlü üçe katlar. Bütçeye ve tekli sınırına uyan tam kombinasyonlar arasında en yüksek kapsama seçilir. Eşitlikte daha ucuz kupon tercih edilir. Tüm bütçenin harcanması gerekmez.</p>
+<p>Hesap ana modelin tahminlerine dayanır. Kapsama oranı kâr veya ikramiye olasılığını göstermez. Bayi limitleri, iptal ve özel sonuç kararları hesaba katılmaz. Bu araç kupon göndermez ve ödeme almaz.</p></details></aside>
+</div>
 <footer>Saatler Türkiye saatidir. Tahminler kapanışta sabitlenir. Yüzdeler yuvarlama nedeniyle tam 100 etmeyebilir. 18+</footer></main>
-<script src="app.js?v=3.2.1"></script></html>
+<script src="app.js?v=3.3"></script></html>
