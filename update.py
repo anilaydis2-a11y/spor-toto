@@ -1,105 +1,140 @@
-import json,csv,io,unicodedata,math
+"""V3 — GitHub Actions entry point. Only the active coupon can receive forecasts."""
+import json
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
-from zoneinfo import ZoneInfo
-from pathlib import Path
 from functools import lru_cache
+from pathlib import Path
+from zoneinfo import ZoneInfo
+from toto_engine import ALIASES, TOURNAMENT, League, clean, filename, key, parse, season
 
-API='https://webapi.sportoto.gov.tr/api/'
-SRC='https://raw.githubusercontent.com/anilaydis2-a11y/tahminler/main/'
-TZ=ZoneInfo('Europe/Istanbul')
-path=Path('docs/program.json')
-aliases=json.loads(Path('aliases.json').read_text())
-def key(s):
-    s=''.join(c for c in unicodedata.normalize('NFD',s.lower().replace('ı','i')) if c.isalnum())
-    return aliases.get(s,s)
+API = 'https://webapi.sportoto.gov.tr/api/'
+SRC = 'https://raw.githubusercontent.com/anilaydis2-a11y/tahminler/main/'
+TZ = ZoneInfo('Europe/Istanbul')
+path = Path('docs/program.json') if Path('docs/program.json').exists() else Path('program.json')
+if Path('aliases.json').is_file():
+    ALIASES.update(json.loads(Path('aliases.json').read_text(encoding='utf-8-sig')))
+
 def stamp(s):
-    t=datetime.fromisoformat(s)
+    t = datetime.fromisoformat(s)
     return t.astimezone(TZ) if t.tzinfo else t.replace(tzinfo=TZ)
-def read(url):
-    import subprocess
 
-    return subprocess.check_output(["curl","-fsSL","--max-time","20",url]).decode('utf-8-sig')
+def read(url):
+    data = subprocess.run(['curl','-fsSL','--connect-timeout','6','--max-time','20',
+                           '--retry','1',url],capture_output=True,check=True)
+    return data.stdout.decode('utf-8-sig')
+
 def api(route):
     data=json.loads(read(API+route))
     if not data['isSucceed'] or not data['object']: raise ValueError(route)
     return data['object']
+
 def matches(i):
     rows=api('GameMatch/GetGameMatches/?gameRoundId='+str(i))
     games=[]
     for r in rows:
         m=r['match']
-        if r['gameRoundId']!=i or not m: raise ValueError('Program uyuşmuyor')
+        if r.get('gameRoundId') not in (0,i) or not m: raise ValueError('Program uyuşmuyor')
         h,a=m['homeTeam']['name'],m['awayTeam']['name']
-        if not h or not a or key(h)==key(a): raise ValueError('Takım adı')
-        result=m.get('fullTimeWin')
+        if not h or not a or key(h)==key(a) or not m['externalMatchId']: raise ValueError('Eksik takım veya kimlik')
         games.append(dict(home=h,away=a,time=stamp(m['date']).isoformat(),id=m['externalMatchId'],
-                          result={0:'X',1:'1',2:'2'}.get(result)))
+                          tournament=m.get('tournamentId'),result={0:'X',1:'1',2:'2'}.get(m.get('fullTimeWin'))))
     if len(games)!=15 or len({g['id'] for g in games})!=15 or len({(g['home'],g['away']) for g in games})!=15:
         raise ValueError('15 farklı maç gerekli')
     return games
+
+def valid(p):
+    return (isinstance(p,list) and len(p)==3 and all(type(x) in (int,float) and 0<=x<=1 for x in p)
+            and abs(sum(p)-1)<.001)
+
 @lru_cache(None)
 def daily(day):
-    try: return list(json.loads(read(SRC+'predictions/'+day+'.json')).values())
-    except Exception as e:
-        print(day,e)
+    try:
+        records=json.loads(read(SRC+'predictions/'+day+'.json'))
+        return list(records.values())
+    except (ValueError,AttributeError,subprocess.CalledProcessError):
+        print(day,'günlük veri alınamadı')
         return []
+
 def model(g):
     day=g['time'][:10]
     found=[]
     for r in daily(day):
-        f=r.get('fixture',{})
-        if f.get('date')==day and all(key(f[k])==key(g[k]) for k in ('home','away')):
-            p=[r.get('prediction',{}).get('1x2',{}).get(k) for k in '1X2']
-            if all(isinstance(x,(int,float)) and 0<=x<=1 for x in p) and abs(sum(p)-1)<.001: found.append(p)
+        if not isinstance(r,dict): continue
+        f=r.get('fixture') or {}
+        if f.get('date')!=day or not all(key(f.get(k) or '')==key(g[k]) for k in ('home','away')): continue
+        prob=(r.get('prediction') or {}).get('1x2') or {}
+        p=[prob.get(k) for k in '1X2'] if isinstance(prob,dict) else []
+        if valid(p): found.append(p)
     return found[0] if len(found)==1 else None
-@lru_cache(None)
-def league(code,year,cutoff):
-    tag=str(year)[-2:]+str(year+1)[-2:]
-    games=[]
+
+def history(item):
+    c,y=item
+    name=filename(c,y)
     try:
-        for r in csv.DictReader(io.StringIO(read(SRC+'data/'+code+'_'+tag+'.csv'))):
-            if r['FTR'] in ('H','D','A') and datetime.strptime(r['Date'],'%d/%m/%Y').date()<cutoff:
-                games.append((key(r['HomeTeam']),key(r['AwayTeam']),int(r['FTHG']),int(r['FTAG'])))
-    except Exception as e: print(code,e)
-    return games
-def early(g,now):
+        rows=list(parse(read(SRC+'data/'+name),c))
+        if not rows: raise ValueError('CSV boş')
+        return rows
+    except (ValueError,subprocess.CalledProcessError) as e:
+        print('Geçmiş dosyası okunamadı',name,str(e))
+        return []
+
+def leagues(games,day):
+    codes=sorted({TOURNAMENT[g['tournament']] for g in games if g['tournament'] in TOURNAMENT})
+    parts=[(c,y) for c in codes for y in range(season(day)-2,season(day)+1)]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        rows=dict(zip(parts,pool.map(history,parts)))
+    result={}
+    for c in codes:
+        blocks=[rows[k] for k in parts if k[0]==c]
+        if all(blocks):
+            result[c]=League(clean(r for block in blocks for r in block),day)
+    return result
+
+def predict(g,prev,fits):
+    c=TOURNAMENT.get(g['tournament'])
     h,a=key(g['home']),key(g['away'])
-    for code in 'E0 B1 T1 D1 I1 SP1 F1 N1 P1 E1 D2 SC0'.split():
-        rows=league(code,now.year-int(now.month<7),now.date())
-        H=[r for r in rows if r[0]==h]
-        A=[r for r in rows if r[1]==a]
-        if min(len(H),len(A))<4: continue
-        def rate(j):
-            avg=sum(r[j] for r in rows)/len(rows)
-            return (sum(r[j] for r in H+A)+6*avg)/(len(H)+len(A)+6)
-        x,y=rate(2),rate(3)
-        p=[0.,0.,0.]
-        for i in range(16):
-            for j in range(16):
-                p[0 if i>j else 1 if i==j else 2]+=math.exp(-x-y)*x**i*y**j/math.factorial(i)/math.factorial(j)
-        return [v/sum(p) for v in p]
+    fit=fits.get(c)
+    p=fit.candidates(h,a).get('Poisson') if fit else None
+    if valid(p):
+        g.update(p=p,source='V3 · Hücum / savunma',engine='V3-AD180-R8',league=c,
+                 dataThrough=str(fit.rows[-1][0]),sample=[fit.names[h],fit.names[a]])
+    elif prev.get('engine')=='V3-AD180-R8' and valid(prev.get('p')):
+        for k in ('p','engine','league','dataThrough','sample'):
+            if k in prev: g[k]=prev[k]
+        g['source']='V3 · Son geçerli hesap'
+    else:
+        fallback=model(g)
+        if valid(fallback):
+            g.update(p=fallback,source='Günlük model',engine='daily')
+        elif valid(prev.get('p')):
+            g.update(p=prev['p'],source='Önceki kayıt · '+prev.get('engine','V2'),engine=prev.get('engine','V2'))
+        else:
+            g.update(p=None,source='Veri yetersiz',engine='none')
+    g['result']=None
+
 def update():
-    state=json.loads(path.read_text()) if path.exists() else []
-    rounds=[r for r in api('GameRound') if r.get('isPublished') and r.get('roundCloseDate') and 'program' in r['name'].lower()]
+    state=json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else []
+    rounds=[r for r in api('GameRound') if r.get('isPublished') and r.get('roundCloseDate')
+            and ('program' in r['name'].lower() or 'hafta' in r['name'].lower())]
     now=datetime.now(TZ)
     rounds.sort(key=lambda r:stamp(r['roundCloseDate']))
-    current=next((r for r in rounds if stamp(r['roundCloseDate'])>now),rounds[-1])
-    i=current['id']
-    close=stamp(current['roundCloseDate'])
-    old=next((r for r in state if r['id']==i),None)
-    if state and not old and close<stamp(state[0]['close']): raise ValueError('Eski program')
-    if now<close and (not old or now<stamp(old['close'])):
-        games=matches(i)
-        for g in games:
-            if not close<=stamp(g['time']) or (stamp(g['time'])-close).days>14: raise ValueError('Tarih')
-            prev=next((v for v in (old or {}).get('games',[]) if all(g[k]==v[k] for k in ('id','home','away','time'))),{})
-            p=model(g)
-            if p: g.update(p=p,source='Günlük model')
-            elif prev.get('source')=='Günlük model': g.update(p=prev['p'],source=prev['source'])
-            else: g.update(p=early(g,now) or prev.get('p'),source='Ön tahmin')
-            g['result']=None
-        if datetime.now(TZ)>=close: raise ValueError('Kapanış geçti')
-        state=[dict(id=i,name=current['name'],close=close.isoformat(),games=games)]+[r for r in state if r['id']!=i]
+    current=next((r for r in rounds if stamp(r['roundCloseDate'])>now),None)
+    if current:
+        i=current['id']
+        close=stamp(current['roundCloseDate'])
+        old=next((r for r in state if r['id']==i),None)
+        if state and not old and close<stamp(state[0]['close']): raise ValueError('Eski program')
+        if not old or now<stamp(old['close']):
+            games=matches(i)
+            if any(not close<=stamp(g['time']) or (stamp(g['time'])-close).days>14 or g['result'] for g in games):
+                raise ValueError('Geçersiz maç tarihi veya kapanış öncesi sonuç')
+            fits=leagues(games,now.date())
+            for g in games:
+                prev=next((v for v in (old or {}).get('games',[]) if all(g[k]==v[k] for k in ('id','home','away','time'))),{})
+                predict(g,prev,fits)
+            if datetime.now(TZ)>=close: raise ValueError('Kapanış geçti')
+            state=[dict(id=i,name=current['name'],close=close.isoformat(),games=games)]+[r for r in state if r['id']!=i]
     for week in state[:5]:
         if now<stamp(week['close']) or (now-stamp(week['close'])).days>21: continue
         try: results={g['id']:g for g in matches(week['id'])}
@@ -111,7 +146,9 @@ def update():
             if r and r['result'] and all(r[k]==g[k] for k in ('home','away')): g['result']=r['result']
     if not state: raise ValueError('Açık program bulunamadı')
     tmp=path.with_suffix('.tmp')
-    tmp.write_text(json.dumps(state,ensure_ascii=False,indent=1)+'\n')
+    tmp.write_text(json.dumps(state,ensure_ascii=False,indent=1)+'\n',encoding='utf8')
     tmp.replace(path)
     print(state[0]['name'],sum(bool(g.get('p')) for g in state[0]['games']),'tahmin')
-if __name__=='__main__': update()
+    print('V3 motoru:',sum(g.get('engine')=='V3-AD180-R8' for g in state[0]['games']),'/ 15')
+if __name__=='__main__':
+    update()

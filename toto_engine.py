@@ -1,0 +1,145 @@
+"""Spor Toto 1/X/2. Adapted from tahminler/elo_model.py, attack_defence.py.
+No external packages. A day is eligible only after it has ended.
+"""
+import math, csv, io, unicodedata
+from datetime import datetime
+from itertools import groupby
+from collections import defaultdict, Counter
+
+TOURNAMENT={70:'T1',1:'T1',36:'E0',43:'E0',80:'B1',148:'B1',6:'D1',45:'D1',
+            44:'SP1',56:'I1',143:'I1',26:'F1',381:'F1'}
+ALIASES=dict(
+ leedsunited='leeds',ipswichtown='ipswich',hullcity='hull',newcastleunited='newcastle',
+ manchesterunited='manunited',manchestercity='mancity',nottinghamforest='nottmforest',
+ standardliege='standard',unionsaintgilloise='stgilloise',unionstgilloise='stgilloise',
+ kaagent='gent',zultewaregem='waregem',istanbulbasaksehir='buyuksehyr',basaksehir='buyuksehyr',
+ ramsbasaksehir='buyuksehyr',amedsportiffaaliyetler='amedspor',arcacorumfk='corum',
+ corendonalanyaspor='alanyaspor',erzurumsporfk='erzurumspor',gaziantepfk='gaziantep',
+ naturadunyasigenclerbirligi='genclerbirligi',tumosankonyaspor='konyaspor',
+ ikaseyupspor='eyupspor',caykurrizespor='rizespor',goztepe='goztep',
+ metroholdingkayserispor='kayserispor',misirlicomtrfatihkaragumruk='karagumruk',
+ fatihkaragumruk='karagumruk',bayerleverkusen='leverkusen',bleverkusen='leverkusen',
+ bayernmunih='bayernmunich',borussiadortmund='dortmund',bdortmund='dortmund',
+ eintrachtfrankfurt='einfrankfurt',hamburgersv='hamburg',vfbstuttgart='stuttgart',
+ leipzig='rbleipzig',mainz05='mainz',tsghoffenheim='hoffenheim',vflwolfsburg='wolfsburg',
+ marsilya='marseille',olympiquelyon='lyon', parisstgermain='parissg',parissaintgermain='parissg',
+ afcbournemouth='bournemouth',brightonhovealbion='brighton',tottenhamhotspur='tottenham',
+ westhamunited='westham',wolverhampton='wolves',athleticbilbao='athbilbao',
+ atleticomadrid='athmadrid',celtavigo='celta',deportivoalaves='alaves',espanyol='espanol',
+ racingsantander='santander',rayovallecano='vallecano',realbetis='betis',realoviedo='oviedo',
+ realsociedad='sociedad',acmilan='milan',asroma='roma',como1907='como')
+def key(s):
+    s=''.join(c for c in unicodedata.normalize('NFD',s.lower().replace('ı','i')) if c.isalnum())
+    return ALIASES.get(s,s)
+
+def season(day):
+    return day.year - int(day.month<7)
+def filename(code,year):
+    return f'{code}_{year%100:02d}{(year+1)%100:02d}.csv'
+def parse(text,code):
+    for r in csv.DictReader(io.StringIO(text.lstrip('\ufeff'))):
+        if r.get('FTR') not in ('H','A','D') or r.get('Div',code)!=code: continue
+        try:
+            d=datetime.strptime(r['Date'],'%d/%m/%Y').date()
+            h,a=key(r['HomeTeam']),key(r['AwayTeam'])
+            x,y=int(r['FTHG']),int(r['FTAG'])
+            if h and a and h!=a and min(x,y)>=0 and r['FTR']==('H' if x>y else 'A' if y>x else 'D'):
+                yield d,h,a,x,y
+        except (ValueError,KeyError,TypeError,AttributeError): continue
+
+def clean(rows):
+    data={}
+    for r in rows:
+        k=r[:3]
+        data[k]=r if data.get(k,r)==r else None
+    return sorted(r for r in data.values() if r)
+def poisson(x,y):
+    def pmf(l):
+        p=[math.exp(-l)]
+        for j in range(1,16): p.append(p[-1]*l/j)
+        return p
+    h,a=pmf(x),pmf(y)
+    p=[sum(v*sum(a[:i]) for i,v in enumerate(h)),sum(v*z for v,z in zip(h,a)),
+       sum(v*sum(h[:i]) for i,v in enumerate(a))]
+    return [v/sum(p) for v in p]
+def baseline(rows,h,a):
+    sample=[r for r in rows if r[1]==h]+[r for r in rows if r[2]==a]
+    if min(sum(r[1]==h for r in rows),sum(r[2]==a for r in rows))<4:return None
+    return poisson(*[(sum(r[j] for r in sample)+6*sum(r[j] for r in rows)/len(rows))/(6+len(sample)) for j in (3,4)])
+
+def expected(delta):
+    return 1/(1+10**(-delta/400))
+def ratings(rows,day):
+    # Day-blocked updates, 25% shrinkage per season, K=20, home advantage 60.
+    rating=defaultdict(float)
+    last=season(rows[0][0])
+    for d,block in groupby(rows,key=lambda r:r[0]):
+        for team in rating: rating[team]*=.75**(season(d)-last)
+        last=season(d)
+        changes=Counter()
+        for _,h,a,x,y in block:
+            error=(1 if x>y else .5 if x==y else 0)-expected(rating[h]-rating[a]+60)
+            diff=20*error*min(2,1+math.log1p(abs(x-y))/2)
+            changes[h]+=diff
+            changes[a]-=diff
+        for k,v in changes.items():rating[k]+=v
+    for t in rating:rating[t]*=.75**(season(day)-last)
+    return rating,(5+sum(x==y for _,_,_,x,y in rows))/(len(rows)+20)
+def elo(f,h,a):
+    rating,draw=f
+    q=expected(rating[h]-rating[a]+60)
+    d=min(draw,1.98*min(q,1-q))
+    return [q-d/2,d,1-q-d/2]
+
+def fit(rows,day,half=180,ridge=8):
+    # Penalised Poisson log-link, coordinate Newton iterations on sufficient statistics.
+    # A coefficient per team and role, plus two unpenalised venue offsets.
+    stats=defaultdict(float)
+    goals=Counter()
+    for d,h,a,x,y in rows:
+        w=2**(-(day-d).days/half)
+        for i,j,v,g in [(h,a,0,x),(a,h,1,y)]:
+            stats[i,j,v]+=w
+            goals['a',i]+=w*g
+            goals['d',j]+=w*g
+            goals['v',v]+=w*g
+    groups={k:defaultdict(list) for k in 'adv'}
+    mu=list(stats.values())
+    for n,(i,j,v) in enumerate(stats):
+        for k,t in [('a',i),('d',j),('v',v)]: groups[k][t].append(n)
+    b=defaultdict(float)
+    for _ in range(30):
+        peak=0.
+        for k in 'vad':
+            penalty=0 if k=='v' else ridge
+            for t,index in groups[k].items():
+                yhat=sum(mu[i] for i in index)
+                step=(goals[k,t]-yhat-penalty*b[k,t])/(yhat+penalty)
+                delta=max(-1,min(1,step))
+                b[k,t]+=delta
+                scale=math.exp(delta)
+                for i in index: mu[i]*=scale
+                peak=max(peak,abs(delta))
+        if peak<1e-6: break
+    return b
+def attack(b,h,a):
+    def rate(i,j,v):
+        return max(.15,min(3.5 if v else 3.8,math.exp(b['v',v]+b['a',i]+b['d',j])))
+    return poisson(rate(h,a,0),rate(a,h,1))
+
+class League:
+    def __init__(self,history,day):
+        self.rows=[r for r in history if r[0]<day and season(r[0])>=season(day)-2]
+        self.current=[r for r in self.rows if season(r[0])==season(day)]
+        self.names=Counter(t for r in self.rows for t in r[1:3])
+        self.active={t for r in self.current for t in r[1:3]}
+        self.day=day
+        self.fits=None
+    def covers(self,h,a):
+        return h!=a and {h,a}<=self.active and min(self.names[h],self.names[a])>=4 and len(self.rows)>=50
+    def candidates(self,h,a):
+        if not self.covers(h,a):return {}
+        if self.fits is None:self.fits=ratings(self.rows,self.day),fit(self.rows,self.day)
+        e=elo(self.fits[0],h,a)
+        p=attack(self.fits[1],h,a)
+        return {'V2':baseline(self.current,h,a),'Elo':e,'Poisson':p,'Mix':[(x+y)/2 for x,y in zip(e,p)]}
