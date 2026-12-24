@@ -1,44 +1,25 @@
-# On Beş • Spor Toto sitesi
+# On Beş • Spor Toto V2
 
-Ana analiz deposunda değişiklik gerekmez. Bu paket bağımsız bir GitHub Pages sitesi olarak çalışır. Resmî Spor Toto sitesiyle bağlantısı yoktur.
+## İlk kurulum veya V1 yükseltmesi
 
-## İlk kurulum
+1. ZIP’i bilgisayarda açın. GitHub’da anilaydis2-a11y/spor-toto deposunu açın veya [yeni bir Public depo](https://github.com/new) oluşturun. Varsayılan dal main olmalı. Ana tahminler deposunu değiştirmeyin.
+2. Add file → Upload files ile docs klasörünü, update.py, test.py, aliases.json ve README.md dosyalarını köke yükleyin. Üst klasörü yüklemeyin. Commit changes ile kaydedin. V1 dosyaları kökte kalabilir. Yeni yayın yalnızca docs klasörünü kullanır.
+3. Settings → Pages → Build and deployment → Source alanını **GitHub Actions** yapın. Actions kapalıysa Settings → Actions → General içinden GitHub eylemlerini etkinleştirin.
+4. Depoda Add file → Create new file seçin. Adına tam olarak .github/workflows/toto.yml yazın. ZIP’teki TOTO-YML.txt içeriğini eksiksiz yapıştırıp main dalına kaydedin. Bu metin dosyası gizli klasördeki iş akışının aynısıdır. .github/workflows/toto.yml zaten yüklendiyse bu adımı atlayın.
+5. Actions → Spor Toto V2 bölümünde ilk çalışmayı kontrol edin. Gerekirse Run workflow → main → Run workflow ile elle başlatın. Yeşil onaydan sonra Settings → Pages → Visit site bağlantısını açın. Beklenen adres https://anilaydis2-a11y.github.io/spor-toto/
+6. Resmî listeyle maç sırasını ve kapanış saatini karşılaştırın. Program seçicisi daha sonraki haftalarda arşivi de gösterir. Haftalık CSV veya API anahtarı gerekmez.
 
-1. ZIP'i açın. [GitHub'da yeni depo](https://github.com/new) ekranında sahip olarak anilaydis2-a11y, ad olarak spor-toto seçin. Public seçip Create repository ile oluşturun. Aşağıdaki adresler bu adlara göredir.
-2. Boş depoda **uploading an existing file** bağlantısını açın. Mevcut depoda **Add file → Upload files** yolunu kullanın. ZIP'in içindeki sekiz dosyayı birlikte sürükleyin. ZIP'i veya üst klasörü yüklemeyin. index.html ana dizinde olmalı.
-3. **Commit changes** ile main dalına kaydedin. **Settings → Pages → Build and deployment → Source** bölümünde **Deploy from a branch**, ardından **main** ve **/(root)** seçip **Save** düğmesine basın.
-4. **Actions** sekmesinde Pages yayını tamamlanınca [ana sayfayı](https://anilaydis2-a11y.github.io/spor-toto/) açın. İlk açılışta program boştur. [Arşiv örneğinde](https://anilaydis2-a11y.github.io/spor-toto/?demo) 19 Aralık 2026 kaynak dosyasından seçilen ilk 15 maç görünür. Bunlar deneme maçlarıdır. Resmî bülten değildir.
-5. Aşağıdaki adımlarla ilk gerçek haftayı yayımlayın. API anahtarı, sunucu veya yeni bir zamanlanmış görev gerekmez.
+## Nasıl çalışır?
 
-## Her hafta
+- Saatin 11 ve 41. dakikalarında GitHub Actions kontrol planlar. GitHub gecikme uygulayabilir. Açık sekmeyi yenileyin. Public depolarda uzun hareketsizlikten sonra zamanlama devre dışı kalabilir.
+- https://webapi.sportoto.gov.tr/api/GameRound üzerinden yayımlanmış ve kapanışı en yakın gelecek program seçilir. GameMatch/GetGameMatches/?gameRoundId=... yanıtındaki 15 maç kaynak sırasıyla alınır. Saat dilimi verilmeyen tarihler Türkiye saati kabul edilir. Geçersiz yanıt güncellemeyi durdurur ve son yayın korunur. API değişirse update.py uyarlanmalıdır.
+- Öncelik tahminler/main/predictions/YYYY-MM-DD.json içindeki prediction.1x2 değerlerindedir. Tarih, ev ve deplasman eşleşmelidir. aliases.json küçük harfli, aksansız ve boşluksuz takım eşleştirmelerini içerir.
+- Günlük veri yoksa tahminler/main/data lig CSV dosyalarından sezonun bugünden önceki sonuçları kullanılır. Ev sahibinin iç saha ve rakibin dış saha maçlarında iki tarafın golleri lig ortalamasına doğru düzeltilir ve bağımsız Poisson modeliyle 1/X/2 hesaplanır. En az dörder maç gerekir. Bu ayrı ön modelin başarı oranı doğrulanmadı. Kapsam E0, B1, T1, D1, I1, SP1, F1, N1, P1, E1, D2 ve SC0 ile sınırlı. Veri bulunamazsa seçim boş kalır.
+- Kapanış sonrası son kayıt sabit kalır. Önceki haftaları korumak için docs/program.json dosyasını sonraki kurulumlarda ezmeyin. Son beş program içinde 21 günü geçmeyenler için match.fullTimeWin kontrol edilir. Bu gösterge normal maç sonucu esaslıdır. Özel kararlar ve noter sonuçları farklı olabilir. İsabet yalnızca seçimi ve sonucu olan maçlardan hesaplanır.
+- Paket 24. programın ilk ön tahminlerini içerir. GitHub yayını ve zamanlama ancak kurulumdan sonra başlar. Tahminler kesin sonuç garantisi vermez.
 
-1. Resmî Spor Toto programını açın. [Program düzenleyicisinde](https://anilaydis2-a11y.github.io/spor-toto/editor.html) ilk maçın tarihini seçip **Maçları getir** düğmesine basın.
-2. Takımları ev sahibi ve deplasman sırasıyla kontrol edin. Bülten sırasına göre maçlara tıklayın. Gün değiştirince eklenen satırlar korunur. Sayfayı yenilemek taslağı siler.
-3. Kaynak henüz oluşmadıysa metin kutusuna elle satır ekleyin. Örnek satır aşağıdadır. Tarih ve adları daha sonra kaynakla karşılaştırın. Yanlış satırı kutuda silip düzeltebilirsiniz.
+## Sorun giderme
 
-   `2026-12-19;Konyaspor;Eyupspor`
-
-4. Başlığı koruyun. 15 farklı maçı ve sıralarını kontrol edip **program.csv indir** düğmesine basın. Düzenleyici yalnızca yerel dosya üretir. Ziyaretçiler depoyu değiştiremez.
-5. spor-toto deposunda **Add file → Upload files** ile dosyayı ana dizine aynı adla yükleyin. Tarayıcı adına (1) eklediyse önce program.csv olarak düzeltin. **Commit changes** ile kaydedin. Alternatif olarak mevcut program.csv dosyasını kalem simgesiyle açıp metin kutusunun tamamını yapıştırın.
-6. Yayın tamamlanınca ana sayfada tarihleri ve 1–15 sırasını kontrol edin. 15 tahmin tamamlanınca kopyalama açılır. Önceki program siz değiştirene kadar görünür. Yayından kaldırmak için yalnızca tarih;ev;deplasman başlığını bırakın.
-
-## Veri ve sorun giderme
-
-- Site her açılışta programdaki her farklı gün için [tahminler/main/predictions](https://github.com/anilaydis2-a11y/tahminler/tree/main/predictions) dizininden YYYY-MM-DD.json okur. Günlük analiz yenilendiğinde sayfayı yenileyin. GitHub önbelleği kısa süre gecikmeye neden olabilir.
-- fixture.date, fixture.home ve fixture.away eşleştirilir. Büyük/küçük harf, aksan ve boşluk farkları tolere edilir. Takma adlar otomatik çevrilmez. Örneğin kaynaktaki Buyuksehyr adı yerine farklı bir kulüp adı yazılırsa eşleşme olmayabilir.
-- prediction["1x2"] içindeki 1, X ve 2 olasılıklarının en büyüğü seçilir. Yüzdeler gösterimde yuvarlanır. En yüksek iki değer eşitse, veri geçersizse veya maç birden çok kayıtla eşleşirse seçim yapılmaz.
-- Analiz bekleniyorsa tarih ve takım adlarını günlük dosyayla karşılaştırın. Kaynağın kapsamadığı maçlar boş kalır. İleri tarihli analizler henüz üretilmemişse 15 maçın tamamı kupon kapanmadan hazır olmayabilir. Site maç öncesi tahminleri ayrıca dondurmaz.
-- Kaynak okunamadı uyarısında ilgili günlük dosyanın main dalında herkese açık olduğunu kontrol edin. Özel erişim anahtarlarını site dosyalarına koymayın.
-- Yerel test için dosyaların olduğu klasörde python -m http.server 8000 çalıştırıp http://localhost:8000/?demo açın. Dosyaya çift tıklamak veri okumayı engelleyebilir.
-
-## Dosyalar
-
-| Dosya | Görevi |
-|---|---|
-| index.html | Mobil uyumlu tahmin sayfası ve stiller |
-| app.js | Günlük veriyi okuma, doğrulama, eşleştirme ve tek seçim |
-| ayarlar.json | Kaynak depo adresi |
-| program.csv | Her hafta değiştirilecek liste |
-| editor.html ve editor.js | Program hazırlama ve indirme |
-| ornek.csv | Ayrı arşiv örneği |
-| README.md | Bu kılavuz |
+- git push reddedilirse Settings → Actions → General → Workflow permissions ile depo kurallarını kontrol edin. İş akışı program arşivini main dalına yazabilmelidir. Korumalı ana dal zorunluysa ayrı bir yayın deposu kullanın.
+- Pages 404 verirse Source ayarını ve Actions günlüğünü kontrol edin. Ardından elle çalıştırın. Kaynak erişim hatasında son yayın korunur.
+- Yerel kontrol için Python 3.11+, curl ve saat dilimi verisi gerekir. Proje kökünde python3 test.py, ardından python3 update.py ve python3 -m http.server 8000 --directory docs çalıştırın. http://localhost:8000 adresini açın.
