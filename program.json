@@ -9,14 +9,21 @@
     "away": "Leeds United",
     "time": "2026-12-26T15:30:00+03:00",
     "id": 3407303,
+    "feed": "round",
+    "homeId": 227,
+    "awayId": 355,
     "tournament": 43,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.4249917410448858,
      0.260656630343063,
      0.3143516286120512
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -56,21 +63,29 @@
      "added": 0,
      "status": "primary"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "Everton",
     "away": "Sunderland",
     "time": "2026-12-26T18:00:00+03:00",
     "id": 3407302,
+    "feed": "round",
+    "homeId": 221,
+    "awayId": 118,
     "tournament": 43,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.45511789911626177,
      0.2757874155031993,
      0.26909468538053893
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -110,21 +125,29 @@
      "added": 0,
      "status": "primary"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "Fulham",
     "away": "Brighton",
     "time": "2026-12-26T18:00:00+03:00",
     "id": 3407305,
+    "feed": "round",
+    "homeId": 346,
+    "awayId": 219,
     "tournament": 43,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.24692847839678597,
      0.26999196814426063,
      0.48307955345895337
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -164,21 +187,29 @@
      "added": 0,
      "status": "primary"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "Ipswich Town",
     "away": "Brentford",
     "time": "2026-12-26T18:00:00+03:00",
     "id": 3407301,
+    "feed": "round",
+    "homeId": 117,
+    "awayId": 340,
     "tournament": 43,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.19597968531987328,
      0.20463628244601742,
      0.5993840322341093
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -218,21 +249,29 @@
      "added": 0,
      "status": "primary"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "Tottenham",
     "away": "Bournemouth",
     "time": "2026-12-26T18:00:00+03:00",
     "id": 3407306,
+    "feed": "round",
+    "homeId": 226,
+    "awayId": 214,
     "tournament": 43,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.37324370590626454,
      0.2709498499430901,
      0.3558064441506453
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -272,21 +311,29 @@
      "added": 0,
      "status": "primary"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "Hull City",
     "away": "Liverpool",
     "time": "2026-12-26T20:30:00+03:00",
     "id": 3407307,
+    "feed": "round",
+    "homeId": 343,
+    "awayId": 224,
     "tournament": 43,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.4123074871973367,
      0.2710026551222681,
      0.3166898576803952
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -326,21 +373,29 @@
      "added": 0,
      "status": "primary"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "Newcastle United",
     "away": "Manchester City",
     "time": "2026-12-26T23:00:00+03:00",
     "id": 3407304,
+    "feed": "round",
+    "homeId": 228,
+    "awayId": 223,
     "tournament": 43,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.3347478559337996,
      0.23917402487576964,
      0.42607811919043076
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -380,21 +435,29 @@
      "added": 0,
      "status": "primary"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "Coventry",
     "away": "Chelsea",
     "time": "2026-12-27T17:00:00+03:00",
     "id": 3409995,
+    "feed": "round",
+    "homeId": 128,
+    "awayId": 233,
     "tournament": 43,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.26925224003414133,
      0.21205763161198157,
      0.5186901283538771
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -434,21 +497,29 @@
      "added": 0,
      "status": "primary"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "Manchester United",
     "away": "Nottingham Forest",
     "time": "2026-12-27T19:30:00+03:00",
     "id": 3409993,
+    "feed": "round",
+    "homeId": 232,
+    "awayId": 356,
     "tournament": 43,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.4057009941071454,
      0.2460826054421999,
      0.34821640045065466
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -488,21 +559,29 @@
      "added": 0,
      "status": "primary"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "Crystal Palace",
     "away": "Arsenal",
     "time": "2026-12-27T22:00:00+03:00",
     "id": 3409994,
+    "feed": "round",
+    "homeId": 220,
+    "awayId": 229,
     "tournament": 43,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.1752935096611661,
      0.2086857704511003,
      0.6160207198877337
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -542,21 +621,29 @@
      "added": 0,
      "status": "primary"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "Club Brugge",
     "away": "Charleroi",
     "time": "2026-12-26T15:30:00+03:00",
     "id": 3407043,
+    "feed": "round",
+    "homeId": 462,
+    "awayId": 469,
     "tournament": 148,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.6627377361661231,
      0.17990227112231755,
      0.15735999271155937
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "B1",
     "dataThrough": "2026-12-20",
@@ -596,21 +683,29 @@
      "added": 9,
      "status": "extended"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "Kortrijk",
     "away": "Cercle Brugge",
     "time": "2026-12-26T18:00:00+03:00",
     "id": 3407042,
+    "feed": "round",
+    "homeId": 465,
+    "awayId": 464,
     "tournament": 148,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.2974688273954496,
      0.24489730934490092,
      0.4576338632596494
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "B1",
     "dataThrough": "2026-12-20",
@@ -650,21 +745,29 @@
      "added": 9,
      "status": "extended"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "Standard Liege",
     "away": "Union Saint Gilloise",
     "time": "2026-12-26T22:45:00+03:00",
     "id": 3407046,
+    "feed": "round",
+    "homeId": 468,
+    "awayId": 4344,
     "tournament": 148,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.19758023826925844,
      0.2449861451365084,
      0.5574336165942332
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "B1",
     "dataThrough": "2026-12-20",
@@ -704,21 +807,29 @@
      "added": 9,
      "status": "extended"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "KAA Gent",
     "away": "Antwerp",
     "time": "2026-12-27T20:30:00+03:00",
     "id": 3409858,
+    "feed": "round",
+    "homeId": 470,
+    "awayId": 460,
     "tournament": 148,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.5063996850299558,
      0.24948715170653746,
      0.24411316326350677
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "B1",
     "dataThrough": "2026-12-20",
@@ -758,21 +869,29 @@
      "added": 9,
      "status": "extended"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    },
    {
     "home": "Mechelen",
     "away": "Zulte Waregem",
     "time": "2026-12-27T21:15:00+03:00",
     "id": 3409857,
+    "feed": "round",
+    "homeId": 461,
+    "awayId": 466,
     "tournament": 148,
     "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
     "p": [
      0.36382208132140476,
      0.23430214008323585,
      0.40187577859535933
     ],
-    "source": "V3.1 · Hücum / savunma",
+    "source": "V3 · Hücum / savunma",
     "engine": "V3-AD180-R8",
     "league": "B1",
     "dataThrough": "2026-12-20",
@@ -812,7 +931,8 @@
      "added": 9,
      "status": "extended"
     },
-    "computedDay": "2026-12-24"
+    "computedDay": "2026-12-24",
+    "computedAt": "2026-12-24T15:34:22+03:00"
    }
   ]
  }
