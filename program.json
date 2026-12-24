@@ -9,195 +9,315 @@
     "away": "Leeds United",
     "time": "2026-12-26T15:30:00+03:00",
     "id": 3407303,
+    "tournament": 43,
     "result": null,
     "p": [
-     0.39647884987451504,
-     0.27223606436400244,
-     0.33128508576148247
+     0.4249917410448858,
+     0.260656630343063,
+     0.3143516286120512
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     54
+    ]
    },
    {
     "home": "Everton",
     "away": "Sunderland",
     "time": "2026-12-26T18:00:00+03:00",
     "id": 3407302,
+    "tournament": 43,
     "result": null,
     "p": [
-     0.507124075272709,
-     0.24089160419823413,
-     0.25198432052905684
+     0.45511789911626177,
+     0.2757874155031993,
+     0.26909468538053893
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     54
+    ]
    },
    {
     "home": "Fulham",
     "away": "Brighton",
     "time": "2026-12-26T18:00:00+03:00",
     "id": 3407305,
+    "tournament": 43,
     "result": null,
     "p": [
-     0.31586347032728856,
-     0.25791663837782386,
-     0.4262198912948875
+     0.24692847839678597,
+     0.26999196814426063,
+     0.48307955345895337
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     92
+    ]
    },
    {
     "home": "Ipswich Town",
     "away": "Brentford",
     "time": "2026-12-26T18:00:00+03:00",
     "id": 3407301,
+    "tournament": 43,
     "result": null,
     "p": [
-     0.30903894479268745,
-     0.24711929352449627,
-     0.4438417616828163
+     0.19597968531987328,
+     0.20463628244601742,
+     0.5993840322341093
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     54,
+     92
+    ]
    },
    {
     "home": "Tottenham",
     "away": "Bournemouth",
     "time": "2026-12-26T18:00:00+03:00",
     "id": 3407306,
+    "tournament": 43,
     "result": null,
     "p": [
-     0.46402648112353023,
-     0.23831314520521332,
-     0.2976603736712565
+     0.37324370590626454,
+     0.2709498499430901,
+     0.3558064441506453
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     92
+    ]
    },
    {
     "home": "Hull City",
     "away": "Liverpool",
     "time": "2026-12-26T20:30:00+03:00",
     "id": 3407307,
+    "tournament": 43,
     "result": null,
     "p": [
-     0.42407454333366207,
-     0.2634146069929749,
-     0.31251084967336307
+     0.4123074871973367,
+     0.2710026551222681,
+     0.3166898576803952
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     16,
+     92
+    ]
    },
    {
     "home": "Newcastle United",
     "away": "Manchester City",
     "time": "2026-12-26T23:00:00+03:00",
     "id": 3407304,
+    "tournament": 43,
     "result": null,
     "p": [
-     0.3431859561065035,
-     0.24919377503622936,
-     0.40762026885726715
+     0.3347478559337996,
+     0.23917402487576964,
+     0.42607811919043076
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     92
+    ]
    },
    {
     "home": "Coventry",
     "away": "Chelsea",
     "time": "2026-12-27T17:00:00+03:00",
     "id": 3409995,
+    "tournament": 43,
     "result": null,
     "p": [
-     0.3862930783058869,
-     0.2271657727281311,
-     0.38654114896598196
+     0.26925224003414133,
+     0.21205763161198157,
+     0.5186901283538771
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     16,
+     92
+    ]
    },
    {
     "home": "Manchester United",
     "away": "Nottingham Forest",
     "time": "2026-12-27T19:30:00+03:00",
     "id": 3409993,
+    "tournament": 43,
     "result": null,
     "p": [
-     0.42513879819483985,
-     0.22978452212746972,
-     0.34507667967769035
+     0.4057009941071454,
+     0.2460826054421999,
+     0.34821640045065466
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     92
+    ]
    },
    {
     "home": "Crystal Palace",
     "away": "Arsenal",
     "time": "2026-12-27T22:00:00+03:00",
     "id": 3409994,
+    "tournament": 43,
     "result": null,
     "p": [
-     0.31394608943207325,
-     0.24475871511486427,
-     0.4412951954530625
+     0.1752935096611661,
+     0.2086857704511003,
+     0.6160207198877337
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     92
+    ]
    },
    {
     "home": "Club Brugge",
     "away": "Charleroi",
     "time": "2026-12-26T15:30:00+03:00",
     "id": 3407043,
+    "tournament": 148,
     "result": null,
     "p": [
-     0.4994205953094116,
-     0.23605921254103818,
-     0.26452019214955025
+     0.6470216738099335,
+     0.1875944639755643,
+     0.1653838622145022
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "B1",
+    "dataThrough": "2026-12-13",
+    "sample": [
+     94,
+     94
+    ]
    },
    {
     "home": "Kortrijk",
     "away": "Cercle Brugge",
     "time": "2026-12-26T18:00:00+03:00",
     "id": 3407042,
+    "tournament": 148,
     "result": null,
     "p": [
-     0.3851551564967087,
-     0.24552685386738834,
-     0.369317989635903
+     0.3200012782230923,
+     0.25789259903836814,
+     0.42210612273853954
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "B1",
+    "dataThrough": "2026-12-13",
+    "sample": [
+     50,
+     86
+    ]
    },
    {
     "home": "Standard Liege",
     "away": "Union Saint Gilloise",
     "time": "2026-12-26T22:45:00+03:00",
     "id": 3407046,
+    "tournament": 148,
     "result": null,
     "p": [
-     0.31110670799715323,
-     0.23998873121256195,
-     0.4489045607902848
+     0.20482909908677885,
+     0.24805303355219008,
+     0.547117867361031
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "B1",
+    "dataThrough": "2026-12-13",
+    "sample": [
+     94,
+     94
+    ]
    },
    {
     "home": "KAA Gent",
     "away": "Antwerp",
     "time": "2026-12-27T20:30:00+03:00",
     "id": 3409858,
+    "tournament": 148,
     "result": null,
     "p": [
-     0.5789765381108939,
-     0.21489988682307776,
-     0.20612357506602827
+     0.520835200898267,
+     0.2454783378282899,
+     0.23368646127344325
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "B1",
+    "dataThrough": "2026-12-13",
+    "sample": [
+     94,
+     94
+    ]
    },
    {
     "home": "Mechelen",
     "away": "Zulte Waregem",
     "time": "2026-12-27T21:15:00+03:00",
     "id": 3409857,
+    "tournament": 148,
     "result": null,
     "p": [
-     0.3608912833681092,
-     0.23005602072611742,
-     0.40905269590577337
+     0.3647824929816002,
+     0.2355763821602828,
+     0.39964112485811704
     ],
-    "source": "Ön tahmin"
+    "source": "V3 · Hücum / savunma",
+    "engine": "V3-AD180-R8",
+    "league": "B1",
+    "dataThrough": "2026-12-13",
+    "sample": [
+     94,
+     50
+    ]
    }
   ]
  }
