@@ -1,4 +1,4 @@
-name: Spor Toto V2.1
+name: Spor Toto V3.4
 on:
   workflow_dispatch:
   schedule:
@@ -6,11 +6,7 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
-
+permissions: {}
 concurrency:
   group: toto-pages
   cancel-in-progress: false
@@ -19,50 +15,50 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TOTO_ROOT: "1"
     outputs:
-      changed: ${{ steps.changes.outputs.changed }}
+      mode: ${{ steps.verify.outputs.mode }}
     steps:
       - uses: actions/checkout@v7
-
-      - name: Yayın klasörünü hazırla
-        run: |
-          mkdir -p docs
-          for file in index.html app.js program.json; do
-            if [ ! -f "docs/$file" ]; then
-              cp "$file" "docs/$file"
-            fi
-          done
-
-      - name: Programı ve tahminleri güncelle
+        with:
+          ref: main
+      - name: Motor ve arayüz testleri
+        run: python3 test.py
+      - name: Resmî programı ve sonuçları kontrol et
         run: python3 update.py
-
-      - name: Program arşivini kaydet
-        id: changes
+      - name: Arşivi ve yayın dosyalarını doğrula
+        id: verify
         run: |
-          if git ls-files --error-unmatch docs/program.json >/dev/null 2>&1; then
-            git add docs/program.json
-          else
-            cp docs/program.json program.json
-            git add program.json
-          fi
+          python3 update.py --check
+          python3 -c "import json; print('mode='+json.load(open('status.json'))['mode'])" >> "$GITHUB_OUTPUT"
+          mkdir _site
+          cp index.html app.js program.json status.json _site/
+          cmp app.js _site/app.js
+          cmp index.html _site/index.html
+      - name: Değişen program arşivini sakla
+        run: |
+          git add -- program.json
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Spor Toto programını güncelle"
-            git push
-            echo "changed=yes" >> "$GITHUB_OUTPUT"
+            git push origin HEAD:main
           fi
-
-      - name: Site dosyalarını yükle
+      - name: GitHub Pages paketini oluştur
         uses: actions/upload-pages-artifact@v5
-        if: github.event_name != 'schedule' || steps.changes.outputs.changed == 'yes'
         with:
-          path: docs
-
+          path: _site
   deploy:
     needs: update
-    if: github.event_name != 'schedule' || needs.update.outputs.changed == 'yes'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -70,3 +66,13 @@ jobs:
       - name: GitHub Pages üzerinden yayımla
         id: deployment
         uses: actions/deploy-pages@v5
+  health:
+    needs: [update, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    if: needs.update.outputs.mode == 'empty' || needs.update.outputs.mode == 'offline'
+    steps:
+      - name: Veri eksikliğini bildir
+        run: |
+          echo "::error::Uyarılı sayfa yayımlandı. Güncel program veya tahminler doğrulanamadı. Update günlüğünü inceleyin."
+          exit 1
