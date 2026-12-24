@@ -34,17 +34,25 @@ function performance(data){
  }
  add(panel,'p','Karşılaştırmaya yalnızca altı tahmini ve normal süre sonucu bulunan maçlar katılır. Özel kararlar farklı olabilir.')
 }
-function filter(mode){
- let visible=0
- for(const r of $('rows').children){
-   r.hidden=mode!=='all'&&r.dataset[mode]!=='yes'
-   if(!r.hidden)visible++
+const viewTabs=[$('allTab'),$('couponTab')]
+function selectView(active){
+ for(const tab of viewTabs){
+  const selected=tab===active
+  tab.setAttribute('aria-selected',String(selected))
+  tab.tabIndex=selected?0:-1
+  $(tab.getAttribute('aria-controls')).hidden=!selected
  }
- $('empty').hidden=visible>0
- document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.mode)))
- $('summary').textContent=mode==='all'?$('summary').dataset.total:visible+' / 15 maç'
+ $('copy').style.visibility=active===$('couponTab')?'hidden':'visible'
 }
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>filter(b.dataset.mode))
+for(const tab of viewTabs){
+ tab.onclick=()=>selectView(tab)
+ tab.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+  e.preventDefault()
+  const next=e.key==='Home'?viewTabs[0]:e.key==='End'?viewTabs[1]:viewTabs.find(t=>t!==tab)
+  selectView(next);next.focus()
+ }
+}
 function show(w){
  setCouponWeek(w)
  clearInterval(timer)
@@ -63,8 +71,6 @@ function show(w){
  if(warning)warnings++
  picks.push(c)
  const match=add($('rows'),'details','','match')
- match.dataset.near=near?'yes':'no'
- match.dataset.draw=p&&p[1]>=.25?'yes':'no'
  const r=add(match,'summary','','grid')
  add(r,'span',String(i+1).padStart(2,'0'),'num')
  const teams=add(r,'div','','teams')
@@ -99,8 +105,7 @@ function show(w){
  })
  $('notice').textContent=warnings?warnings+' maçta veri güncelliğini kontrol edin. Ayrıntılar için maç satırını açın.':''
  const n=picks.filter(Boolean).length
- $('summary').dataset.total=n+' / 15 tahmin'+(scored?' · '+correct+' / '+scored+' doğru':'')
- filter('all')
+ $('summary').textContent=n+' / 15 tahmin'+(scored?' · '+correct+' / '+scored+' doğru':'')
  const btn=$('copy')
  btn.textContent='15 tahmini kopyala'
  function tick(){
