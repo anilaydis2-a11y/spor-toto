@@ -1,4 +1,4 @@
-"""V3 — GitHub Actions entry point. Only the active coupon can receive forecasts."""
+"""V3.1 — GitHub Actions entry point. Only the active coupon can receive forecasts."""
 import json
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -6,7 +6,7 @@ from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from toto_engine import ALIASES, TOURNAMENT, League, clean, filename, key, parse, season
+from toto_engine import ALIASES, TOURNAMENT, League, clean, filename, key, parse, season, variants
 
 API = 'https://webapi.sportoto.gov.tr/api/'
 SRC = 'https://raw.githubusercontent.com/anilaydis2-a11y/tahminler/main/'
@@ -79,6 +79,23 @@ def history(item):
         print('Geçmiş dosyası okunamadı',name,str(e))
         return []
 
+def supplement(primary, extra, day):
+    # Require full agreement on the primary history and append later days only.
+    known=set(r for r in primary if r[0]<day)
+    candidate=[r for r in extra if r[0]<day]
+    if len(known)<20 or not known.issubset(set(candidate)):
+        return [], 'conflict'
+    last=max(r[0] for r in known)
+    if {r for r in candidate if r[0]<=last}!=known:
+        return [], 'conflict'
+    teams={t for r in known for t in r[1:3]}
+    add=[r for r in candidate if r[0]>last]
+    if len({r[:3] for r in add})!=len(add) or any(not {r[1],r[2]}<=teams for r in add):
+        return [], 'conflict'
+    if len({(r[0],t) for r in add for t in r[1:3]})!=2*len(add):
+        return [], 'conflict'
+    return add, 'extended' if add else 'same'
+
 def leagues(games,day):
     codes=sorted({TOURNAMENT[g['tournament']] for g in games if g['tournament'] in TOURNAMENT})
     parts=[(c,y) for c in codes for y in range(season(day)-2,season(day)+1)]
@@ -88,21 +105,39 @@ def leagues(games,day):
     for c in codes:
         blocks=[rows[k] for k in parts if k[0]==c]
         if all(blocks):
-            result[c]=League(clean(r for block in blocks for r in block),day)
+            end=max((r[0] for r in blocks[-1] if r[0]<day),default=None)
+            if not end:continue
+            extra,status=[],'primary'
+            if c=='B1' and (day-end).days>=7:
+                tag=filename(c,season(day)).split('_')[1][:4]
+                try:
+                    text=read(f'https://www.football-data.co.uk/mmz4281/{tag}/B1.csv')
+                    extra,status=supplement(blocks[-1],list(parse(text,c)),day)
+                except (ValueError,subprocess.CalledProcessError):
+                    status='offline'
+            merged=clean([r for block in blocks for r in block]+extra)
+            result[c]=League(merged,day)
+            result[c].audit=dict(primaryThrough=end.isoformat(),added=len(extra),status=status)
+            print(c,'ana veri',end,'ek skor',len(extra),'durum',status)
     return result
 
 def predict(g,prev,fits):
     c=TOURNAMENT.get(g['tournament'])
     h,a=key(g['home']),key(g['away'])
     fit=fits.get(c)
-    p=fit.candidates(h,a).get('Poisson') if fit else None
-    if valid(p):
-        g.update(p=p,source='V3 · Hücum / savunma',engine='V3-AD180-R8',league=c,
-                 dataThrough=str(fit.rows[-1][0]),sample=[fit.names[h],fit.names[a]])
-    elif prev.get('engine')=='V3-AD180-R8' and valid(prev.get('p')):
-        for k in ('p','engine','league','dataThrough','sample'):
-            if k in prev: g[k]=prev[k]
-        g['source']='V3 · Son geçerli hesap'
+    options=variants(fit,h,a) if fit else {}
+    p=options.get('V3')
+    cached=prev.get('engine')=='V3-AD180-R8' and valid(prev.get('p'))
+    if cached and (not valid(p) or (prev.get('dataThrough') or '')>str(fit.rows[-1][0])):
+        for k in ('p','engine','league','dataThrough','sample','models','audit','computedDay'):
+            if k in prev:g[k]=prev[k]
+        g['source']='V3.1 · Son geçerli hesap'
+        g['cached']=True
+    elif valid(p):
+        g.update(p=p,source='V3.1 · Hücum / savunma',engine='V3-AD180-R8',league=c,
+                 dataThrough=str(fit.rows[-1][0]),sample=[fit.names[h],fit.names[a]],
+                 models={k:v for k,v in options.items() if k!='V3' and valid(v)},
+                 audit=fit.audit,computedDay=fit.day.isoformat())
     else:
         fallback=model(g)
         if valid(fallback):
@@ -149,6 +184,6 @@ def update():
     tmp.write_text(json.dumps(state,ensure_ascii=False,indent=1)+'\n',encoding='utf8')
     tmp.replace(path)
     print(state[0]['name'],sum(bool(g.get('p')) for g in state[0]['games']),'tahmin')
-    print('V3 motoru:',sum(g.get('engine')=='V3-AD180-R8' for g in state[0]['games']),'/ 15')
+    print('V3.1 motoru:',sum(g.get('engine')=='V3-AD180-R8' for g in state[0]['games']),'/ 15')
 if __name__=='__main__':
     update()

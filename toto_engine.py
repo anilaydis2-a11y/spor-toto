@@ -143,3 +143,77 @@ class League:
         e=elo(self.fits[0],h,a)
         p=attack(self.fits[1],h,a)
         return {'V2':baseline(self.current,h,a),'Elo':e,'Poisson':p,'Mix':[(x+y)/2 for x,y in zip(e,p)]}
+
+# V3.1: past-only diagnostics. Monthly fits never see the scored month.
+from functools import lru_cache
+
+@lru_cache(maxsize=400)
+def month_fit(history, start):
+    return fit(history,start)
+
+def rates(b,h,a):
+    def rate(i,j,v):
+        return max(.15,min(3.5 if v else 3.8,math.exp(b['v',v]+b['a',i]+b['d',j])))
+    return rate(h,a,0),rate(a,h,1)
+
+def dc_factor(x,y,i,j):
+    return {(0,0):-x*y,(1,0):y,(0,1):x,(1,1):-1}.get((i,j),0.)
+
+def dc_adjust(p,x,y,rho):
+    # Changes in P(1), P(X), P(2) after correcting 00,10,01,11.
+    rho=max(-.99/max(x,y),min(.99,.99/(x*y),rho))
+    move=rho*x*y*math.exp(-x-y)
+    return [p[0]+move,p[1]-2*move,p[2]+move]
+
+def xfeatures(x,y):
+    return [1.,min(2.,x+y-2.65),min(2.,abs(x-y))-.65]
+
+def xprob(p,z,b):
+    return 1/(1+(1-p[1])/p[1]*math.exp(-sum(u*v for u,v in zip(z,b))))
+
+def calibrate(rows):
+    prior=[]
+    train=[]
+    dc=[]
+    for start,block in groupby(rows,key=lambda r:r[0].replace(day=1)):
+        batch=list(block)
+        if len(prior)>=100:
+            b=month_fit(tuple(prior),start)
+            for _,h,a,i,j in batch:
+                x,y=rates(b,h,a)
+                train.append((poisson(x,y),xfeatures(x,y),0 if i>j else 1 if i==j else 2))
+                if max(i,j)<=1:dc.append(dc_factor(x,y,i,j))
+        prior.extend(batch)
+    # Regularised maximum likelihood, single rho shared within a league.
+    lo,hi=-.18,.06
+    for _ in range(22):
+        rho=(lo+hi)/2
+        if sum(t/(1+t*rho) for t in dc)-90*rho>0:lo=rho
+        else:hi=rho
+    beta=[0.,0.,0.]
+    for _ in range(12):
+        for j in range(3):
+            grad=-45*beta[j]
+            info=45
+            for p,z,k in train:
+                q=xprob(p,z,beta)
+                grad+=z[j]*((k==1)-q)
+                info+=z[j]**2*q*(1-q)
+            beta[j]+=grad/info
+    # Shrunk observed/expected ratios for each outcome, applied to the entire vector.
+    ratios=[(70+sum(k==i for p,z,k in train))/(70+sum(p[i] for p,z,k in train)) for i in range(3)]
+    return (lo+hi)/2,beta,ratios
+
+def variants(league,h,a):
+    preds=league.candidates(h,a)
+    if not preds:return {}
+    if not hasattr(league,'calibration'):
+        league.calibration=calibrate(league.rows)
+    rho,beta,ratios=league.calibration
+    p=preds['Poisson']
+    x,y=rates(league.fits[1],h,a)
+    q=xprob(p,xfeatures(x,y),beta)
+    c=[u*v for u,v in zip(p,ratios)]
+    return {'V3':p,'Elo':preds['Elo'],'Mix':preds['Mix'],'DC':dc_adjust(p,x,y,rho),
+            'Lig':[v/sum(c) for v in c],
+            'X':[p[0]*(1-q)/(1-p[1]),q,p[2]*(1-q)/(1-p[1])]}
