@@ -1,12 +1,20 @@
-# On Beş · Spor Toto V3.4
+# On Beş · Spor Toto V3.5
 
 Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları üretir. Bahis göndermez ve ödeme almaz. Geçmiş performans gelecekteki sonuçları garanti etmez.
 
+## V3.5 · Beraberlik ve form
+
+- Tümü sekmesinde Beraberlik analizi listesini açın. Deneysel X olasılığına göre sıralanan maçlara dokunarak son beş lig maçını, puanları ve modelin gol beklentilerini görebilirsiniz. Form en eski maçtan en yeniye doğru gösterilir. Modelin gol beklentisi, şut bazlı xG ölçümü değildir.
+- Ana seçim ve Bakiyeli Kupon V3-AD180-R8 hesabını korur. X 3.5, her ligde ayrı eğitilen düzenlileştirilmiş bir lojistik modeldir. Toplam gol beklentisi, takımların beklenen gol farkı, son maçlarda puan farkı, beraberlik eğilimi ve gol temposu kullanılır. Form 3.5 aynı X değerini korur, kalan olasılığı ev ve deplasman arasında ikinci bir lojistik modelle dağıtır.
+- Eğitimde gol beklentileri ilgili ayın ilk gününden önceki lig skorlarıyla hesaplanır. Form bilgileri maç gününden önceki sonuçlardan çıkarılır. En az 100 eğitim örneği ve 60 beraberlik dışı örnek gerekir. Verisi yetersiz, eski veya günlük yedek kullanılan maçta analiz olmayabilir. Özel kararlar ve tek tercihi belirsiz maçlar ortak performans ölçümüne dahil edilmez.
+- Modellerin gerçekleşen sonuçları bölümünde V3.5 karşılaştırması yeterli doğrulanmış sonuç geldikçe görünür. Çiftli ölçüm her maça iki seçim yapıldığını varsayar. Belirli bir bütçeye göre kupon isabetini ölçmez.
+- Eski veri biçiminde Hollanda (165) ve Portekiz (95) eklendi. Başka sağlayıcı biçimleri için bu kodlar varsayılmaz. Doğrulanmamış millî maçlara otomatik lig tahmini verilmez.
+
 ## Kurulum ve günlük kullanım
 
-- Mevcut V3.3.2 deposunda ana dizindeki dosyaları güncelleyin. program.json ve aliases.json korunmalıdır. .github/workflows/toto.yml, TOTO-YML.txt ile aynı olmalıdır. GitHub Pages kaynağı GitHub Actions olmalıdır.
+- Mevcut V3.4 deposunda ana dizindeki dosyaları güncelleyin. program.json ve aliases.json korunmalıdır. .github/workflows/toto.yml, TOTO-YML.txt ile aynı olmalıdır. GitHub Pages kaynağı GitHub Actions olmalıdır.
 - Actions → Spor Toto V3.4 → Run workflow ile elle çalıştırılabilir. main dalına her gönderimde ve her saatin 11. ve 41. dakikalarında kontrol planlanır. GitHub zamanlamayı geciktirebilir.
-- test.py çevrimdışı 35 test çalıştırır. update.py kökteki program.json arşivini günceller. Güncel doğrulama bilgisi status.json olarak üretilir. Her kontrolde saati yeniden yayımlamak için _site dizini sıfırdan kurulur. Yalnız değişen program.json depoya kaydedilir.
+- test.py çevrimdışı 45 test çalıştırır. update.py kökteki program.json arşivini günceller. Güncel doğrulama bilgisi status.json olarak üretilir. Her kontrolde saati yeniden yayımlamak için _site dizini sıfırdan kurulur. Yalnız değişen program.json depoya kaydedilir.
 - Pages için index.html, app.js, program.json ve status.json birlikte kullanılır. status.json ve _site dizinini ana dala eklemeniz gerekmez. Önceki sürümden kalan editor.html, editor.js, ayarlar.json, program.csv ve ornek.csv bu akışta kullanılmaz.
 - Çalışma özetinde eksik veya önbellekten gelen maçların numaraları ve bekleyen programlar görülür. Veri sorunu çözüldüğünde iş akışını baştan çalıştırın. Sadece health görevini tekrarlamak aynı uyarıyı verir. GitHub Actions yetkisi ya da dal koruma sorunu varsa update günlüğünde git push adımını inceleyin.
 

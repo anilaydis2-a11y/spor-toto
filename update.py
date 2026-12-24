@@ -1,4 +1,4 @@
-"""Spor Toto V3.4. Forecasts freeze at sales close."""
+"""Spor Toto V3.5. Forecasts freeze at sales close."""
 import json
 import os
 import csv
@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from toto_engine import ALIASES, league_code, League, clean, filename, key, parse, season, variants
+from toto_engine import ALIASES, analyze35, league_code, League, clean, filename, key, parse, season, variants
 
 API = 'https://webapi.sportoto.gov.tr/api/'
 SRC = 'https://raw.githubusercontent.com/anilaydis2-a11y/tahminler/main/'
@@ -17,7 +17,7 @@ TZ = ZoneInfo('Europe/Istanbul')
 # Also work with the previous workflow during the two-step installation.
 path = Path('program.json') if os.getenv('TOTO_ROOT')=='1' or not Path('docs/program.json').exists() else Path('docs/program.json')
 STATUS = Path('status.json')
-VERSION = '3.4'
+VERSION = '3.5'
 ENGINE = 'V3-AD180-R8'
 DATA_ERRORS = (ValueError, TypeError, KeyError, AttributeError, subprocess.CalledProcessError, csv.Error)
 
@@ -204,6 +204,14 @@ def predict(g,prev,fits,now):
                  dataThrough=through,sample=[fit.names[h],fit.names[a]],
                  models={k:v for k,v in options.items() if k!='V3' and valid(v)},
                  audit=fit.audit,computedDay=fit.day.isoformat())
+        # Diagnostic models are isolated. An unavailable diagnostic must not remove V3.
+        try:
+            extra,details=analyze35(fit,h,a,p)
+            if all(valid(q) for q in extra.values()):
+                g['insight35']=details
+                g['models'].update(extra)
+        except (ValueError, ArithmeticError, KeyError) as exc:
+            print('::warning::Form analizi eksik',c,type(exc).__name__)
     elif not cached:
         q=model(g)
         if valid(q):
@@ -213,11 +221,11 @@ def predict(g,prev,fits,now):
         else:
             g['reason']='Lig verisi veya eşleşen günlük tahmin bulunamadı.'
     if cached:
-        for k in ('p','engine','league','dataThrough','sample','models','audit','computedDay','computedAt'):
+        for k in ('p','engine','league','dataThrough','sample','models','audit','computedDay','computedAt','insight35'):
             if k in prev:g[k]=prev[k]
         g.update(source='Son geçerli hesap · '+('V3' if prev['engine']==ENGINE else 'Günlük'),cached=True)
     elif g['p']:
-        unchanged=all(g.get(k)==prev.get(k) for k in ('p','engine','dataThrough','computedDay','models','sample'))
+        unchanged=all(g.get(k)==prev.get(k) for k in ('p','engine','dataThrough','computedDay','models','sample','insight35'))
         g['computedAt']=(prev.get('computedAt') if unchanged else None) or now.isoformat(timespec='seconds')
 
 def validate(state):
@@ -327,12 +335,14 @@ def run():
     write_json(STATUS,info)
     if path.parent==Path('docs'):write_json(path.parent/'status.json',info)
     count=sum(g['p'] is not None for g in read_state()[0]['games'])
-    print('V3.4',info['mode'],count,'/ 15',info)
+    analysed=sum('Draw35' in g.get('models',{}) for g in read_state()[0]['games'])
+    print('V3.5 • Beraberlik ve form',analysed,'/ 15')
+    print('V3.5',info['mode'],count,'/ 15',info)
     if info['mode'] in ('empty','offline','partial','cached') or info.get('resultDelays'):
         print('::warning::Veri kontrolü gerekli. Durum',info['mode'],'Eksik maçlar',info.get('missing',[]))
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as f:
-            f.write(f"### Spor Toto V3.4 · {info['mode']}\n\n{count}/15 tahmin · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
+            f.write(f"### Spor Toto V3.5 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 form ve beraberlik analizi · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
     return info
 
 if __name__=='__main__':

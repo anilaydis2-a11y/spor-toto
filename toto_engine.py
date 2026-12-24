@@ -8,7 +8,7 @@ from collections import defaultdict, Counter
 
 # The two Sportoto response formats do not share a tournament ID space.
 LEAGUES = {
-    'legacy': {70:'T1',36:'E0',80:'B1',6:'D1',44:'SP1',56:'I1',26:'F1'},
+    'legacy': {70:'T1',36:'E0',80:'B1',6:'D1',44:'SP1',56:'I1',26:'F1',165:'N1',95:'P1'},
     'round': {1:'T1',43:'E0',148:'B1',45:'D1',143:'I1',381:'F1'},
 }
 
@@ -16,6 +16,7 @@ def league_code(game):
     return LEAGUES.get(game.get('feed'), {}).get(game.get('tournament'))
 
 ALIASES=dict(
+ braga='spbraga',sportinglizbon='splisbon',sportingcp='splisbon',
  leedsunited='leeds',ipswichtown='ipswich',hullcity='hull',newcastleunited='newcastle',
  manchesterunited='manunited',manchestercity='mancity',nottinghamforest='nottmforest',
  standardliege='standard',unionsaintgilloise='stgilloise',unionstgilloise='stgilloise',
@@ -224,3 +225,93 @@ def variants(league,h,a):
     return {'V3':p,'Elo':preds['Elo'],'Mix':preds['Mix'],'DC':dc_adjust(p,x,y,rho),
             'Lig':[v/sum(c) for v in c],
             'X':[p[0]*(1-q)/(1-p[1]),q,p[2]*(1-q)/(1-p[1])]}
+
+# V3.5. Fit once per league and cutoff. The comparison models never modify V3.
+def recent(games):
+    games=games[-5:]
+    n=len(games)
+    return dict(n=n, points=sum(3 if x>y else int(x==y) for x,y in games),
+                draws=sum(x==y for x,y in games),gf=sum(x for x,y in games),
+                ga=sum(y for x,y in games),
+                form=''.join('G' if x>y else 'B' if x==y else 'M' for x,y in games))
+
+def features(x,y,home,away):
+    def stats(t):
+        d=t['n']+3
+        return ((t['points']-1.37*t['n'])/d,(t['gf']-t['ga'])/d,
+                (t['draws']-.26*t['n'])/d,(t['gf']+t['ga']-2.7*t['n'])/d)
+    ph,gh,dh,th=stats(home)
+    pa,ga,da,ta=stats(away)
+    # Separate binary responses for a draw and for home given no draw.
+    z=(1., x+y-2.65, abs(x-y)-.7, abs(ph-pa)-.4, (dh+da)*2., (th+ta)*.5)
+    return z,(1.,ph-pa,gh-ga,x-y-.28)
+
+def logistic(v):
+    return 1/(1+math.exp(-max(-20,min(20,v))))
+
+def dot(b,z):
+    return sum(i*j for i,j in zip(b,z))
+
+def train_logit(samples,prior,ridge):
+    # Ridge toward a fixed, weak football prior. Use damped coordinate Newton steps.
+    b=list(prior)
+    eta=[off+dot(b,z) for z,off,_ in samples]
+    for _ in range(9):
+        peak=0.
+        for j in range(len(b)):
+            slope=ridge*(prior[j]-b[j])
+            denom=ridge
+            for k,(z,_,target) in enumerate(samples):
+                prob=logistic(eta[k])
+                slope+=z[j]*(target-prob)
+                denom+=z[j]*z[j]*prob*(1-prob)
+            step=max(-.5,min(.5,slope/denom))
+            b[j]+=step
+            peak=max(peak,abs(step))
+            for k,(z,_,_) in enumerate(samples):
+                eta[k]+=step*z[j]
+        if peak<1e-6:break
+    return tuple(b)
+
+def train35(rows):
+    past=[]
+    teams=defaultdict(list)
+    draws,decisive=[],[]
+    for start,month in groupby(rows,key=lambda r:r[0].replace(day=1)):
+        coeff=month_fit(tuple(past),start) if len(past)>=100 else None
+        for _,block in groupby(month,key=lambda r:r[0]):
+            games=list(block)
+            if coeff is not None:
+                for _,h,a,i,j in games:
+                    if min(len(teams[h]),len(teams[a]))<4:continue
+                    x,y=rates(coeff,h,a)
+                    z,t=features(x,y,recent(teams[h]),recent(teams[a]))
+                    draws.append((z,0.,int(i==j)))
+                    if i!=j:
+                        p=poisson(x,y)
+                        decisive.append((t,math.log(p[0]/p[2]),int(i>j)))
+            for _,h,a,i,j in games:
+                teams[h].append((i,j))
+                teams[a].append((j,i))
+            past.extend(games)
+    forms={k:recent(v) for k,v in teams.items()}
+    if len(draws)<100 or len(decisive)<60:return forms,None,None,len(draws)
+    return (forms,train_logit(draws,(-1.06,-.27,-.27,0.,0.,0.),32.),
+            train_logit(decisive,(0.,0.,0.,0.),70.),len(draws))
+
+def analyze35(league,h,a,p):
+    if not hasattr(league,'form35'):
+        league.form35=train35(league.rows)
+    forms,beta,gamma,n=league.form35
+    x,y=rates(league.fits[1],h,a)
+    info=dict(goals=[round(x,4),round(y,4)],home=forms[h],away=forms[a],
+              trained=n,leagueDraws=sum(i==j for _,_,_,i,j in league.current),
+              leagueGames=len(league.current),through=league.rows[-1][0].isoformat())
+    if beta is None:return {},info
+    z,t=features(x,y,forms[h],forms[a])
+    draw=logistic(dot(beta,z))
+    home=logistic(math.log(p[0]/p[2])+dot(gamma,t))
+    def combine(d,w):
+        return [(1-d)*w,d,(1-d)*(1-w)]
+    return {'Draw35':combine(draw,p[0]/(p[0]+p[2])),
+            'Form35':combine(draw,home)},info

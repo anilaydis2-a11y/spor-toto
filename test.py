@@ -222,4 +222,79 @@ class Test31(unittest.TestCase):
         with patch.object(u,'history',return_value=self.rows),patch.object(u,'read',return_value=''):
             fits=u.leagues([dict(feed="round",tournament=148),dict(feed="round",tournament=43)],self.now)
             self.assertEqual(set(fits),{'B1','E0'})
+
+class Trial35(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.day=date(2026,12,24)
+        cls.rows=[(cls.day-timedelta(days=k),'hull','liverpool',k%4,k%3) for k in range(420,0,-1)]
+        cls.fit=e.League(cls.rows,cls.day)
+        cls.fit.audit={'status':'primary'}
+        cls.p=e.variants(cls.fit,'hull','liverpool')['V3']
+        cls.models,cls.info=e.analyze35(cls.fit,'hull','liverpool',cls.p)
+
+    def test_last_five(self):
+        self.assertEqual(e.recent([(9,9),(0,1),(0,0),(3,2),(1,2),(0,0)]),
+                         dict(n=5,points=5,draws=2,gf=4,ga=5,form='MBGMB'))
+
+    def test_limited_training(self):
+        fit=e.League(self.rows[-60:],self.day)
+        p=e.variants(fit,'hull','liverpool')['V3']
+        models,info=e.analyze35(fit,'hull','liverpool',p)
+        self.assertFalse(models)
+        self.assertEqual(info['trained'],0)
+
+    def test_new_leagues(self):
+        for i,c in [(165,'N1'),(95,'P1')]:
+            self.assertEqual(e.league_code(dict(feed='legacy',tournament=i)),c)
+            self.assertIsNone(e.league_code(dict(feed='round',tournament=i)))
+        self.assertEqual(e.key('Sporting Lizbon'),e.key('Sp Lisbon'))
+        self.assertEqual(e.key('Braga'),e.key('Sp Braga'))
+
+    def test_no_future(self):
+        future=[(self.day+timedelta(days=i),'hull','liverpool',99,0) for i in (0,1)]
+        fit=e.League(self.rows+future,self.day)
+        p=e.variants(fit,'hull','liverpool')['V3']
+        self.assertEqual(e.analyze35(fit,'hull','liverpool',p),(self.models,self.info))
+        self.assertEqual(self.info['through'],'2026-12-23')
+
+    def test_models(self):
+        self.assertEqual(set(self.models),{'Form35','Draw35'})
+        self.assertTrue(all(u.valid(q) for q in self.models.values()))
+        self.assertEqual(self.models['Draw35'][1],self.models['Form35'][1])
+        self.assertAlmostEqual(self.models['Draw35'][0]/self.models['Draw35'][2],self.p[0]/self.p[2])
+
+    def test_unchanged_main(self):
+        g=fixture()
+        u.predict(g,{},dict(E0=self.fit),datetime.now(u.TZ))
+        self.assertEqual(g['p'],self.p)
+        self.assertEqual(g['insight35'],self.info)
+        self.assertEqual(g['models']['Form35'],self.models['Form35'])
+
+    def test_cache_preserves_form(self):
+        g=fixture()
+        u.predict(g,{},dict(E0=self.fit),datetime.now(u.TZ))
+        fresh=fixture()
+        u.predict(fresh,g,{},datetime.now(u.TZ))
+        self.assertTrue(fresh['cached'])
+        self.assertEqual(fresh['insight35'],g['insight35'])
+
+    def test_diagnostic_error_isolated(self):
+        g=fixture()
+        with patch.object(u,'analyze35',side_effect=ValueError('test')),patch('builtins.print'):
+            u.predict(g,{},dict(E0=self.fit),datetime.now(u.TZ))
+        self.assertEqual(g['p'],self.p)
+        self.assertNotIn('insight35',g)
+
+    def test_league_history(self):
+        self.assertEqual(self.info['leagueGames'],len(self.fit.current))
+        self.assertEqual(self.info['leagueDraws'],sum(x==y for *_,x,y in self.fit.current))
+        self.assertTrue(100<=self.info['trained']<len(self.fit.rows))
+
+    def test_model_invalid(self):
+        state=json.loads(Path('program.json').read_text(encoding='utf-8-sig'))
+        g=state[0]['games'][0]
+        g.update(p=[.4,.3,.3],models={'Draw35':[.8,.3,.1]})
+        with self.assertRaises(ValueError):u.validate(state)
+
 if __name__=='__main__': unittest.main()

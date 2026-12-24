@@ -7,7 +7,8 @@ const fmt=s=>new Date(s).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:
 const day=s=>s.split('-').reverse().join('.')
 const pct=v=>'%'+(100*v).toFixed(1).replace('.',',')
 const pick=p=>p&&p.filter(v=>v===Math.max(...p)).length===1?'1X2'[p.indexOf(Math.max(...p))]:null
-const names={main:'Ana seçim',DC:'Dixon–Coles',X:'X modeli',Lig:'Lig kalibrasyonu',Elo:'Elo',Mix:'Elo + Poisson'}
+const names={main:'Ana seçim',DC:'Dixon–Coles',X:'X 3.1',Lig:'Lig kalibrasyonu',Elo:'Elo',Mix:'Elo + Poisson'}
+const trialNames={Draw35:'X 3.5',Form35:'Form 3.5'}
 let timer,health=null
 const regular=g=>g.resultKind==='regular' && g.result && !g.noterFlag && Array.isArray(g.score)
 const validP=p=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&Math.abs(p[0]+p[1]+p[2]-1)<.001
@@ -25,7 +26,7 @@ function statusLine(w){
  w.games.forEach((g,i)=>{if(!validP(g.p))missing.push(i+1);if(g.cached)cached.push(i+1)})
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='3.4')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='3.5')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -41,11 +42,83 @@ function statusLine(w){
  if(at)add(el,'span','Son hesap · '+fmt(at))
  else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().at(-1)))
 }
-const offline=()=>!health||health.version!=='3.4'||health.mode==='offline'
+const offline=()=>!health||health.version!=='3.5'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
  return cells=>{const tr=add(t,'tr','');cells.forEach(v=>add(tr,'td',v))}
+}
+function trialPanel(panel,groups){
+ const rows=groups.filter(g=>Object.keys(trialNames).every(k=>validP(g.models[k])&&pick(g.models[k])))
+ if(!rows.length)return
+ add(panel,'h3','V3.5 · Beraberlik ve form')
+ add(panel,'p',rows.length+' ortak maç · '+rows.filter(g=>g.result==='X').length+' beraberlik')
+ const line=table(panel,['Model','Tekli doğru','İlk iki doğru','X hatası'])
+ for(const [id,label] of Object.entries({main:'Ana model',...trialNames})){
+  let hit=0,pair=0,brier=0
+  for(const g of rows){
+   const p=id==='main'?g.p:g.models[id]
+   const rank=[0,1,2].sort((a,b)=>p[b]-p[a]||a-b)
+   hit+=Number(pick(p)===g.result)
+   pair+=Number(rank.slice(0,2).includes('1X2'.indexOf(g.result)))
+   brier+=(p[1]-Number(g.result==='X'))**2
+  }
+  line([label,hit,pair,(brier/rows.length).toFixed(4).replace('.',',')])
+ }
+ add(panel,'p','İlk iki doğru, sonucun en yüksek iki olasılık arasında olduğu maç sayısıdır. X hatası, beraberlik olasılığının Brier skorudur. Düşük değer daha iyidir.')
+}
+
+function drawList(w){
+ const box=$('drawBox'),container=$('drawRows')
+ container.replaceChildren()
+ const entries=w.games.map((g,i)=>({g,i})).filter(({g})=>g.p&&validP(g.models?.Draw35))
+ entries.sort((a,b)=>b.g.models.Draw35[1]-a.g.models.Draw35[1]||a.i-b.i)
+ box.hidden=!entries.length
+ if(box.hidden)box.open=false
+ $('drawCount').textContent=entries.length+' maç'
+ for(const {g,i} of entries){
+  const row=add(container,'button','','drawGrid')
+  row.type='button'
+  add(row,'span',String(i+1).padStart(2,'0')+' · '+g.home+' – '+g.away+(g.cached?' (son kayıt)':''))
+  add(row,'span',pct(g.p[1]))
+  add(row,'span',pct(g.models.Draw35[1]),'newX')
+  row.onclick=()=>{
+   const target=$('rows').children[i]
+   box.open=false
+   target.open=true
+   target.querySelector('summary').focus({preventScroll:true})
+   target.scrollIntoView({block:'start'})
+  }
+ }
+}
+
+function insight(parent,g){
+ const m=g.insight35
+ if(!m||!g.p)return
+ const box=add(parent,'div','','report35')
+ add(box,'h3','Beraberlik ve takım formu')
+ const compare=add(box,'div','','compare35')
+ const stat=(title,value)=>{
+  const item=add(compare,'div','')
+  add(item,'span',title)
+  add(item,'b',value)
+ }
+ stat('Ana X',pct(g.p[1]))
+ stat('X 3.5',validP(g.models?.Draw35)?pct(g.models.Draw35[1]):'—')
+ stat('Ligde X',m.leagueGames?pct(m.leagueDraws/m.leagueGames):'—')
+ const clubs=add(box,'div','','club35')
+ for(const [i,side] of ['home','away'].entries()){
+  const team=m[side]
+  const block=add(clubs,'div','')
+  add(block,'b',g[side])
+  add(block,'span','Gol beklentisi · '+m.goals[i].toFixed(2).replace('.',','))
+  const bar=add(block,'div','','form35')
+  for(const mark of team.form)add(bar,'i',mark,mark)
+  add(block,'span',team.n+' maç · '+team.points+' puan')
+  add(block,'span',team.gf+' gol attı · '+team.ga+' yedi')
+ }
+ add(box,'p','Son lig maçları soldan sağa eskiden yeniye sıralanır. G galibiyet, B beraberlik, M mağlubiyettir. Gol beklentisi hücum ve savunma modelinden hesaplanır.')
+ add(box,'p','Bu sezon ligde '+m.leagueGames+' maçta '+m.leagueDraws+' beraberlik var. '+(g.models?.Draw35?'X 3.5 ligdeki '+m.trained+' geçmiş örnekle eğitildi.':'X 3.5 için yeterli eğitim verisi yok.'))
 }
 function performance(data){
  const groups=[]
@@ -66,6 +139,7 @@ function performance(data){
   tr([label,hit,pct(hit/groups.length),xhit+' / '+x])
  }
  add(panel,'p','Karşılaştırmaya yalnızca altı modelin de tek tercihi ve normal süre skoru doğrulanan maçlar katılır. Özel kararlar hariçtir.')
+ trialPanel(panel,groups)
 }
 const viewTabs=[$('allTab'),$('couponTab'),$('budgetTab')]
 function selectView(active){
@@ -88,6 +162,7 @@ for(const tab of viewTabs){
 }
 function show(w){
  statusLine(w)
+ drawList(w)
  setCouponWeek(w)
  useBudgetWeek(w)
  clearInterval(timer)
@@ -126,9 +201,10 @@ function show(w){
  if(g.reason)add(body,'p',g.reason,'warn')
  if(g.computedAt)add(body,'p','Tahmin zamanı · '+fmt(g.computedAt))
  if(g.resultKind==='special')add(body,'p','Özel karar kodu normal süre sonucu sayılmaz.')
+ insight(body,g)
  if(g.models){
    const tr=table(body,['Model','1','X','2','Seçim'])
-   for(const [id,label] of Object.entries(names)){
+   for(const [id,label] of Object.entries({...names,...trialNames})){
      const q=id==='main'?p:g.models[id]
      if(q)tr([label,...q.map(pct),pick(q)||'—'])
    }
@@ -402,4 +478,4 @@ function budgetView(){
 const useBudgetWeek=budgetView()
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='3.4'
+document.documentElement.dataset.totoVersion='3.5'

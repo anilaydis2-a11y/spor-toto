@@ -89,8 +89,32 @@ article,aside{background:white;border:1px solid #dbe5df;border-radius:15px;overf
 #budgetMessage{overflow-wrap:anywhere}
 .inside,#audit{overflow-x:auto}
 @media(max-width:650px){#health{font-size:12px}#health span{width:100%}}
+#drawBox{background:#fff;border:1px solid #cddfd5;border-radius:14px;overflow:hidden;margin:0 0 14px}
+#drawBox summary{display:flex;gap:10px;align-items:center;padding:13px 16px;font-weight:700;color:#114838}
+#drawBox summary:after{content:'＋';font-size:17px}#drawBox[open] summary:after{content:'−'}
+.xLogo{background:#114838;color:#d2ffa0;width:27px;height:27px;display:grid;place-items:center;border-radius:8px;font-weight:800}
+#drawCount{margin-left:auto;color:#55756a;font-size:12px;font-weight:500}
+.drawContent{padding:0 16px 12px}.drawContent p{font-size:13px;margin:0 0 12px;color:#4c665c}
+.drawGrid{display:grid;width:100%;grid-template-columns:minmax(0,1fr) 76px 76px;gap:8px;padding:10px;border:0;border-top:1px solid #e3ede6;border-radius:0;font-size:14px;align-items:center;text-align:left}
+.drawGrid>span{overflow-wrap:anywhere}.drawGrid>span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.drawHead{background:#f1f6f2;color:#496b5d;font-size:12px;font-weight:700}
+button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
+.drawGrid .newX{font-weight:750;color:#0b5b43}
+.report35{padding:15px 0 5px}.report35 h3{font-size:15px;margin:0 0 8px}
+.compare35,.club35{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.compare35{grid-template-columns:repeat(3,1fr);margin-bottom:10px}
+.compare35>div,.club35>div{background:#fff;border:1px solid #dae8e0;border-radius:10px;padding:10px;min-width:0;overflow-wrap:anywhere}
+.compare35 span,.club35 span{color:#506b61;display:block;font-size:12px}
+.compare35 b{font-size:19px;display:block;color:#11513d;font-variant-numeric:tabular-nums}
+.compare35>div:nth-child(2){background:#e1f3de;border-color:#c8e3c2}
+.club35 b{display:block;margin-bottom:6px}
+.club35 .form35{display:flex;gap:4px;margin:9px 0;flex-wrap:wrap}
+.form35 i{font:700 12px/23px system-ui;width:23px;text-align:center;border-radius:5px;background:#eeeae1;color:#614c20}
+.form35 i.G{background:#d9efdf;color:#105236}.form35 i.M{background:#fce4de;color:#923820}
+.report35 p{color:#506b61;font-size:12px}
+@media(max-width:550px){#drawBox summary{padding:11px 9px;gap:6px;font-size:13px}#drawCount{font-size:11px}.drawContent{padding:0 9px 10px}.drawGrid{grid-template-columns:minmax(0,1fr) 48px 48px;padding:9px 2px;font-size:12px;gap:5px}.compare35,.club35{gap:5px}.compare35>div,.club35>div{padding:7px}.compare35 b{font-size:16px}.compare35 span,.club35 span{font-size:11px}.form35 i{width:18px;font:700 10px/20px system-ui}.club35 .form35{gap:2px}.inside table{font-size:11px}.inside td,.inside th{padding:6px 2px}}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.4</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.5</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
 <main><section><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <div class="tools"><select id="weeks" aria-label="Haftalık program"></select><button disabled id="copy">Tahminleri kopyala</button></div>
@@ -103,13 +127,19 @@ article,aside{background:white;border:1px solid #dbe5df;border-radius:15px;overf
 <button role="tab" id="budgetTab" aria-selected="false" aria-controls="budgetPanel" tabindex="-1">Bakiyeli Kupon</button>
 </div><strong id="summary" aria-live="polite"></strong></div>
 <div id="matchesPanel" role="tabpanel" aria-labelledby="allTab">
+<details id="drawBox" hidden>
+<summary><span class="xLogo">X</span><span>Beraberlik analizi</span><span id="drawCount"></span></summary>
+<div class="drawContent">
+<p>Maçlar deneysel X olasılığına göre sıralanır. Bir maça dokunarak takım formunu inceleyebilirsiniz. Ana seçim ve kupon değişmez.</p>
+<div class="drawGrid drawHead"><span>Maç</span><span>Ana X</span><span>Yeni X</span></div>
+<div id="drawRows"></div></div></details>
 <article><div class="grid head"><span>#</span><span>Karşılaşma</span><span>1</span><span>X</span><span>2</span><span></span></div><div id="rows"></div></article>
 <aside><details><summary>Modellerin gerçekleşen sonuçları</summary><div id="audit"></div></details></aside>
 <aside><details><summary>Yüzdeler ve risk nasıl okunur?</summary>
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V3.4 ana tahmin için V3 hücum ve savunma hesabını kullanır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V3.5 ana tahmin için V3 hücum ve savunma hesabını kullanır. X 3.5 modeli lig geçmişi, beklenen goller ve son beş lig maçını değerlendirir. Form 3.5 aynı X değerini kullanır ve kalan olasılığı takım formuna göre ev sahibi ile deplasman arasında paylaştırır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
@@ -168,12 +198,12 @@ article,aside{background:white;border:1px solid #dbe5df;border-radius:15px;overf
 <p>Tahmini eksik maçlarda seçtiğiniz sabit tekli, yalnızca fiyat hesabına girer. Sistem diğer maçları mevcut olasılıklarla değerlendirir. Eşit olasılıklarda kupon için 1, X, 2 sırası kullanılır. Kapsama oranı kâr veya ikramiye olasılığını göstermez. Bayi limitleri, iptal ve özel sonuç kararları hesaba katılmaz. Bu araç kupon göndermez ve ödeme almaz.</p></details></aside>
 </div>
 <footer>Saatler Türkiye saatidir. Tahminler kapanışta sabitlenir. Yüzdeler yuvarlama nedeniyle tam 100 etmeyebilir. 18+</footer></main>
-<script src="app.js?v=3.4"></script>
+<script src="app.js?v=3.5"></script>
 <script>
-if(document.documentElement.dataset.totoVersion!=='3.4'){
+if(document.documentElement.dataset.totoVersion!=='3.5'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V3.4 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ message.textContent="V3.5 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
  document.getElementById('budgetForm').replaceWith(message)
 }
 </script></html>
