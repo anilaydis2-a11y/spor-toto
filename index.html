@@ -5,11 +5,75 @@ section{margin:23px 0 14px;overflow:hidden;position:relative;padding:28px 32px;b
 button,select{color:inherit;font:inherit;border-radius:9px;border:1px solid #d2ded8;background:white;cursor:pointer;padding:9px 12px}button:disabled{opacity:.55;cursor:default}button:hover:not(:disabled){border-color:#128562}button[aria-pressed=true],#copy{background:#103e34;color:white}#copy{font-size:13px;font-weight:650}.tools,.flex{flex-wrap:wrap;margin:14px 0}select{max-width:100%;font-weight:600;font-size:14px}.filters{justify-content:flex-start;flex-wrap:wrap;gap:6px;font-size:13px}.filters button{padding:7px 10px}#summary{font-size:14px}
 article,aside{background:white;border:1px solid #dbe5df;border-radius:15px;overflow:hidden}summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}summary:hover{background:#fafcf9}summary:focus-visible{outline:2px solid #318151;outline-offset:-3px}.grid{display:grid;align-items:center;grid-template-columns:26px minmax(0,1fr) repeat(3,76px) 18px;gap:7px;padding:14px 18px}.head{background:#e4ede7;font-size:12px;font-weight:700;padding-block:10px}.grid>*:nth-child(n+3){text-align:center}.num{color:#647b73;font-variant-numeric:tabular-nums}.teams{overflow-wrap:anywhere;font-weight:650}.info{display:block;color:#56716a;font-size:12px;font-weight:400;margin-top:5px}.pill{border-radius:8px;padding:11px 0;font-variant-numeric:tabular-nums;background:#f0f5f1;font-size:14px}.on{background:#104e3e;color:#d1fd9c;font-weight:750}.flag{font-size:11px;font-weight:650;display:inline-block;margin:4px 5px 0 0;color:#39675d}.warn{color:#925013}.plus{font-size:18px}.match[open] .plus{transform:rotate(45deg)}.match{border-bottom:1px solid #ecf0ec}.inside{background:#f7faf7;padding:12px 24px 16px;font-size:13px}.inside p{margin:7px 0}table{border-collapse:collapse;font-size:13px;width:100%;margin:10px 0;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #dfe8df;padding:6px 4px}th:first-child,td:first-child{text-align:left}aside{margin:15px 0;padding:15px;font-size:13px}aside summary{font-weight:650}footer,#notice,#empty{font-size:13px;color:#56716a;margin:15px 0 24px}#empty{padding:0 14px}#notice:empty{display:none}#notice{color:#884410}p{line-height:1.6}
 @media(max-width:650px){.grid{grid-template-columns:17px minmax(0,1fr) repeat(3,clamp(42px,13vw,62px)) 10px;gap:3px;padding:12px 7px}.teams{font-size:13px}.team{display:block}.sep{display:none}.pill{font-size:12px}.info,.flag,.num{font-size:11px}.head{font-size:11px;padding-block:8px}.plus{font-size:14px}.inside{padding:10px}.filters{font-size:12px}.filters button{padding:7px 8px}section{padding:20px 18px;font-size:13px}svg{opacity:.13}.tools{gap:8px}table{font-size:12px}aside{padding:11px}.brand{font-size:13px}}
+#calculator{margin:14px 0;background:white;border:1px solid #bed5c9;border-radius:15px;scroll-margin:12px}
+#calculator>summary{display:flex;align-items:center;gap:11px;padding:14px 18px;background:#e2f3e7;border-radius:14px;color:#0d4838;font-size:17px;font-weight:750}
+#calculator[open]>summary{border-radius:14px 14px 0 0}
+#calculator>summary:hover{background:#d7eedc}
+#calculator>summary span{font-weight:600;font-size:13px;margin-left:auto}
+#calculator>summary i{font-style:normal;font-size:20px}
+#calculator[open]>summary i{transform:rotate(45deg)}
+.calc-body{padding:18px 20px;font-size:14px}
+.calc-body p,.calc-notes,.calc-actions{color:#49655d;line-height:1.5}
+.calc-body p{margin:12px 0}
+#calc-tabs{display:flex;padding:4px;gap:4px;border-radius:12px;background:#eff4f1;width:min(100%,370px)}
+#calc-tabs button{border:0;flex:1;background:transparent;font-weight:650;padding:9px 3px}
+#calc-tabs button[aria-pressed=true]{color:#113d32;background:white;box-shadow:0 1px 4px #0d48381f}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.counts label{font-size:13px;font-weight:650}
+.counts select{display:block;width:100%;height:46px;font-size:17px;color:#10382d;margin-top:5px}
+.counts select:disabled{background:#f2f6f2;opacity:1}
+.totalBox{position:sticky;top:6px;z-index:2;background:#103e34;color:#e4ede9;border-radius:13px;margin:16px 0 6px;font-size:13px;padding:16px 20px;box-shadow:0 3px 6px #0c352e16;font-variant-numeric:tabular-nums}
+.priceGrid{display:flex;justify-content:space-between;gap:5px;border-bottom:1px solid #ffffff30;padding-bottom:10px;margin-bottom:9px}
+.priceGrid strong{display:block;font-size:clamp(23px,4vw,32px);line-height:1.2;color:white;letter-spacing:-.6px;margin-top:3px}
+.priceGrid div:last-child{text-align:right}
+#cost{color:#c2fb81}
+#mathLine{color:#bfd9ce;margin-top:3px}
+.calc-actions,.calcGame,#examples summary{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.calc-actions{font-size:12px}
+#calcReset{padding:6px 10px;font-weight:600}
+.calcGame{padding:10px 0;border-top:1px solid #e4ede7;scroll-margin-top:190px}
+.calcGame label{overflow-wrap:anywhere;font-weight:600}
+.calcGame select{flex-shrink:0;width:130px}
+#limitText:not(:empty){margin:10px 0;padding:9px 12px;background:#fff4d9;color:#775011;border-radius:8px}
+#examples{border-top:1px solid #e4ede7;margin:12px 0;padding-top:12px}
+#examples summary{font-weight:650}
+.calc-notes{font-size:12px}
+@media(max-width:550px){.calc-body{padding:12px;font-size:13px}#calculator>summary{font-size:15px;padding:13px 10px;gap:6px}#calculator>summary span{font-size:11px}.counts{gap:7px}.counts select{padding:7px}.totalBox{padding:13px 12px;font-size:12px}.calcGame select{width:114px;font-size:13px;padding:9px 5px}.calc-actions span{max-width:72%}}
+@media(max-height:460px){.totalBox{position:static}}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.1</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste ↗</a></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.2</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
 <main><section><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <div class="tools"><select id="weeks" aria-label="Haftalık program"></select><button disabled id="copy">Tahminleri kopyala</button></div>
+<details id="calculator">
+<summary><svg width="21" height="23" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="1" width="18" height="22" rx="3"/><path d="M5 6h12M5 11h2m3 0h2m3 0h2M5 15h2m3 0h2m3 0h2M5 19h2m3 0h2m3 0h2"/></svg>Kupon Hesapla<span>10 TL / kolon</span><i>＋</i></summary>
+<div class="calc-body">
+<div id="calc-tabs"><button type="button" id="byCount" aria-pressed="true">Hızlı hesap</button><button type="button" id="byGame" aria-pressed="false">Maç maç seç</button></div>
+<div id="quickPanel">
+<p>En az 5 maçı tekli seçin. Kalan maçlar üçlü olur. Çiftli sayısını değiştirerek dağılımı ayarlayabilirsiniz.</p>
+<div class="counts">
+<label>Tekli<select id="singles" aria-label="Tekli maç sayısı"></select></label>
+<label>Çiftli<select id="doubles" aria-label="Çiftli maç sayısı"></select></label>
+<label>Üçlü<select id="triples" aria-label="Üçlü maç sayısı"></select></label>
+</div>
+</div>
+<p id="manualHint" hidden>Bu hesap hızlı hesaptan bağımsızdır. Her maç tekli başlar. “Tekli” fiyat hesabı için tek bir sonucu temsil eder. Sonuçları seçerek en fazla 10 maçı çiftli veya üçlü yapabilirsiniz.</p>
+<div class="totalBox" aria-live="polite" aria-atomic="true">
+<div class="priceGrid"><div>Kolon sayısı<strong id="columns"></strong></div><div>Toplam tutar<strong id="cost"></strong></div></div>
+<div id="breakdown"></div>
+<div id="mathLine"></div>
+</div>
+<div class="calc-actions"><span>Her kolonda 15 maç · Tam kombinasyon</span><button type="button" id="calcReset">Sıfırla</button></div>
+<div id="customPanel" hidden>
+<div id="limitText" role="status"></div>
+<div id="gameList"></div>
+</div>
+<details id="examples"><summary>Kalan tüm maçlar üçlü olursa <span>▾</span></summary>
+<table><thead><tr><th>Tekli</th><th>Üçlü</th><th>Kolon</th><th>Toplam</th></tr></thead><tbody id="priceRows"></tbody></table>
+</details>
+<div class="calc-notes">Yalnızca maliyet hesabı yapılır. Bu seçimler tahminleri değiştirmez. Kupon gönderilmez ve ödeme alınmaz.</div>
+</div>
+</details>
 <div id="notice" role="status"></div>
 <div class="flex"><div class="filters" aria-label="Maç filtreleri"><button data-mode="all" aria-pressed="true">Tümü</button><button data-mode="near" aria-pressed="false">Yakın seçimler</button><button data-mode="draw" aria-pressed="false">X ≥ %25</button></div><strong id="summary" aria-live="polite"></strong></div>
 <article><div class="grid head"><span>#</span><span>Karşılaşma</span><span>1</span><span>X</span><span>2</span><span></span></div><div id="rows"></div><p id="empty" hidden>Bu filtreye uygun maç yok.</p></article>
@@ -21,4 +85,4 @@ article,aside{background:white;border:1px solid #dbe5df;border-radius:15px;overf
 <p>V3.1, V3 hücum ve savunma hesabını kullanır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 <footer>Saatler Türkiye saatidir. Tahminler kapanışta sabitlenir. Yüzdeler yuvarlama nedeniyle tam 100 etmeyebilir. 18+</footer></main>
-<script src="app.js"></script></html>
+<script src="app.js?v=3.2"></script></html>

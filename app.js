@@ -46,6 +46,7 @@ function filter(mode){
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>filter(b.dataset.mode))
 function show(w){
+ setCouponWeek(w)
  clearInterval(timer)
  $('rows').replaceChildren()
  $('badge').textContent='SPOR TOTO · '+w.name
@@ -115,3 +116,88 @@ fetch('program.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{
  $('weeks').onchange=()=>show(data[$('weeks').value])
  show(data[0]);performance(data)
 }).catch(()=>{$('dates').textContent='Program yüklenemedi. Sayfayı yenileyin.'})
+
+// Full-cover pricing only. These selections never modify the prediction data.
+function couponPrice(s,d,t){
+ if(![s,d,t].every(Number.isInteger)||s<5||d<0||t<0||s+d+t!==15)throw RangeError('Geçersiz maç dağılımı')
+ const columns=2**d*3**t
+ return {columns,total:columns*10}
+}
+function initCoupon(){
+ const money=n=>n.toLocaleString('tr-TR')+' TL'
+ const number=n=>n.toLocaleString('tr-TR')
+ const single=$('singles'),double=$('doubles'),triple=$('triples')
+ let manual=false, week=null, marks=Array(15).fill('-')
+ const values=['-','1','X','2','1X','12','X2','1X2']
+ function range(el,limit,chosen){
+  el.replaceChildren()
+  for(let i=0;i<=limit;i++)el.add(new Option(i,i))
+  el.value=String(chosen)
+  el.disabled=limit===0
+ }
+ for(let i=15;i>=5;i--){
+  single.add(new Option(i,i))
+  const row=add($('priceRows'),'tr',''),p=couponPrice(i,0,15-i)
+  for(const x of [i,15-i,number(p.columns),money(p.total)])add(row,'td',x)
+ }
+ function totals(){
+  const counts=[1,2,3].map(size=>marks.filter(x=>x.length===size).length)
+  const [s,d,t]=manual?counts:[+single.value,+double.value,+triple.value]
+  const {columns,total}=couponPrice(s,d,t)
+  $('columns').textContent=number(columns)
+  $('cost').textContent=money(total)
+  $('breakdown').textContent=s+' tekli · '+d+' çiftli · '+t+' üçlü'
+  $('mathLine').textContent=number(columns)+' kolon × 10 TL = '+money(total)
+  $('limitText').textContent=s===5?'En az 5 maç tekli kalmalı. Başka bir maçı çiftli veya üçlü yapmak için önce çoklu bir maçı tekliye çevirin.':''
+  $('gameList').querySelectorAll('select').forEach((sel,i)=>{
+   for(const opt of sel.options)opt.disabled=s===5&&marks[i].length===1&&opt.value.length>1
+  })
+ }
+ function quick(){
+  const left=15-Number(single.value)
+  range(double,left,0);range(triple,left,left);totals()
+ }
+ function drawGames(){
+  $('gameList').replaceChildren()
+  marks.forEach((value,i)=>{
+   const g=week?.games?.[i]
+   const line=add($('gameList'),'div','','calcGame')
+   const label=add(line,'label',(i+1)+'. '+(g?g.home+' – '+g.away:'Maç'))
+   const sel=add(line,'select','')
+   sel.id='matchChoice'+i
+   label.htmlFor=sel.id
+   for(const v of values)sel.add(new Option(v==='-'?'Tekli':v.split('').join(' / '),v))
+   sel.value=value
+   sel.onchange=()=>{
+    if(!values.includes(sel.value)|| (marks[i].length===1 && sel.value.length>1 && marks.filter(m=>m.length===1).length<=5)){
+      sel.value=marks[i];return
+    }
+    marks[i]=sel.value;totals()
+   }
+  })
+  totals()
+ }
+ function switchTo(mode){
+  manual=mode
+  $('byCount').setAttribute('aria-pressed',String(!mode))
+  $('byGame').setAttribute('aria-pressed',String(mode))
+  $('quickPanel').hidden=mode
+  $('manualHint').hidden=$('customPanel').hidden=!mode
+  totals()
+ }
+ single.onchange=quick
+ double.onchange=()=>{triple.value=String(15-Number(single.value)-Number(double.value));totals()}
+ triple.onchange=()=>{double.value=String(15-Number(single.value)-Number(triple.value));totals()}
+ $('byCount').onclick=()=>switchTo(false)
+ $('byGame').onclick=()=>switchTo(true)
+ $('calcReset').onclick=()=>{
+  if(manual){marks.fill('-');drawGames()}else{single.value='15';quick()}
+ }
+ single.value='15'
+ quick();drawGames()
+ return w=>{
+  if(week&&week!==w)marks.fill('-')
+  week=w;drawGames()
+ }
+}
+const setCouponWeek=initCoupon()
