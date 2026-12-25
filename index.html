@@ -150,8 +150,34 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 .targetOptions input:disabled{cursor:not-allowed}
 #strategyHint{color:#466757;font-size:13px}
 #planWeek{overflow-wrap:anywhere}
+#marketPanel{margin:13px 0}
+.marketIntro{padding:17px 19px;margin-bottom:12px}
+.marketToolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.marketToolbar h2{margin:0 0 2px;font-size:19px;letter-spacing:-.4px}
+#marketStatus{color:#27634d;font-size:13px;font-weight:650}
+.marketIntro p{font-size:13px;color:#395e53;margin:12px 0 9px}
+#marketSources{font-size:12px;color:#536f66;border-top:1px solid #e3ede6;padding-top:9px;line-height:1.65}
+#marketSources a{color:#145945;text-decoration:underline}
+#marketCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.shareCard{padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+.shareTitle{display:flex;gap:10px;align-items:center;margin-bottom:11px;overflow-wrap:anywhere}
+.shareNo{background:#e8f2ec;font-weight:750;font-size:13px;border-radius:9px;padding:9px;color:#164e40;align-self:flex-start}
+.shareTitle strong{font-size:15px;line-height:1.25}
+.shareTitle small{display:block;color:#5a766d;font-size:12px;margin-top:2px}
+.shareCard table{table-layout:fixed;width:100%;margin:0;font-size:13px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+.shareCard th,.shareCard td{text-align:center;border:none;background:transparent;padding:3px;color:#25483d}
+.shareCard th:first-child{text-align:left;width:26%;padding-left:0}
+.shareCard thead th{color:#557568;font-size:12px;font-weight:650;padding-bottom:5px}
+.shareCard tbody th{font-weight:650}
+.shareCard td span{display:block;background:#f1f5f2;border-radius:7px;line-height:31px;position:relative;overflow:hidden}
+.shareCard td span:after{content:'';position:absolute;bottom:0;left:0;height:3px;width:var(--fill,0);background:#9bbeb0}
+.shareCard td .shareTop{background:#105341;color:white;font-weight:750}
+.shareCard td .shareTop:after{background:#b8ed83}
+@media(max-width:740px){#marketCards{grid-template-columns:minmax(0,1fr);gap:10px}.marketIntro,.shareCard{padding:13px}}
+@media(max-width:555px){.filters{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:5px}.filters button{font-size:13px;min-height:39px;padding:7px 3px}#marketFilter{width:100%}.marketToolbar{gap:9px}}
+@media(max-width:355px){.filters button,.shareCard th,.shareCard td{font-size:12px}.shareCard th:first-child{width:29%}}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.8</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.9</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
 <main><section><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <div class="tools"><select id="weeks" aria-label="Haftalık program"></select><button disabled id="copy">Tahminleri kopyala</button></div>
@@ -163,6 +189,7 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <button role="tab" id="allTab" aria-selected="true" aria-controls="matchesPanel">Tümü</button>
 <button role="tab" id="couponTab" aria-selected="false" aria-controls="calculator" tabindex="-1">Kupon Hesapla</button>
 <button role="tab" id="budgetTab" aria-selected="false" aria-controls="budgetPanel" tabindex="-1">Bakiyeli Kupon</button>
+<button role="tab" id="marketTab" aria-selected="false" aria-controls="marketPanel" tabindex="-1">Piyasa Tahminleri</button>
 </div><strong id="summary" aria-live="polite"></strong></div>
 <div id="matchesPanel" role="tabpanel" aria-labelledby="allTab">
 <details id="drawBox" hidden>
@@ -177,7 +204,7 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V3.8 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V3.9 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
@@ -248,13 +275,20 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <p>Her çiftli kolon sayısını ikiye, her üçlü üçe katlar. Bütçeye ve kupon başına 2.500 kolon sınırına uyan tam kombinasyonlar arasında seçilen hedefe ulaşma olasılığı en yüksek olan kupon seçilir. Farklı hedefler aynı kuponu verebilir. Eşitlikte daha ucuz kupon tercih edilir. Tüm bütçenin harcanması gerekmez.</p>
 <p>Tahmini eksik maçlarda seçtiğiniz sabit tekli, yalnızca fiyat hesabına girer. Sistem diğer maçları mevcut olasılıklarla değerlendirir. Eşit olasılıklarda kupon için 1, X, 2 sırası kullanılır. Kapsama oranı kâr veya ikramiye olasılığını göstermez. Diğer bayi limitleri, iptal ve özel sonuç kararları hesaba katılmaz. Bu araç kupon göndermez ve ödeme almaz.</p></details></aside>
 </div>
+<div id="marketPanel" role="tabpanel" aria-labelledby="marketTab" hidden>
+<article class="marketIntro">
+<div class="marketToolbar"><div><h2>Oynanma yüzdeleri</h2><div id="marketStatus" role="status">Program yükleniyor…</div></div>
+<select id="marketFilter" aria-label="Platform seç" disabled><option>Tüm platformlar</option></select></div>
+<p>Her satır bir platformun kullanıcı tercihlerini gösterir. Koyu yeşil kutular en çok işaretlenen sonuçlardır. Bu yüzdeler tahmin motorunu ve kupon seçimlerini etkilemez. Yuvarlama nedeniyle toplam %100’den farklı olabilir.</p>
+<div id="marketSources"></div></article>
+<div id="marketCards"></div></div>
 <footer>Saatler Türkiye saatidir. Tahminler kapanışta sabitlenir. Yüzdeler yuvarlama nedeniyle tam 100 etmeyebilir. 18+</footer></main>
-<script src="app.js?v=3.8"></script>
+<script src="app.js?v=3.9"></script>
 <script>
-if(document.documentElement.dataset.totoVersion!=='3.8'){
+if(document.documentElement.dataset.totoVersion!=='3.9'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V3.8 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ message.textContent="V3.9 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
  document.getElementById('budgetForm').replaceWith(message)
 }
 </script></html>

@@ -100,6 +100,16 @@ class Lifecycle(unittest.TestCase):
     def test_partial(self):
         with patch.object(u,'model',side_effect=[None]+[[.4,.3,.3]]*14):
             self.assertEqual(u.update()['missing'],[1])
+    def test_market_never_writes_predictions(self):
+        self.seed()
+        before=u.path.read_bytes()
+        for result in [ValueError('test'),{'sources':{'Nesine':{'games':{'1':[0,100,0]}}}}]:
+            self.matches.return_value=copy.deepcopy(self.games)
+            with patch.object(u,'model',return_value=[.4,.35,.25]),patch('piyasa.collect',side_effect=[result]) as feed,patch('builtins.print'),patch.dict(u.os.environ,{'GITHUB_STEP_SUMMARY':''}):
+                self.assertEqual(u.run()['mode'],'ok')
+                self.assertEqual(set(feed.call_args.args[0]['games'][0]),{'home','away','time','id'})
+            self.assertEqual(u.path.read_bytes(),before)
+
     def test_outage(self):
         self.seed()
         old=u.path.read_bytes()
@@ -153,6 +163,57 @@ class Lifecycle(unittest.TestCase):
         old=u.read_state()
         old[0]['games'][0]['computedAt']=self.close
         with self.assertRaises(ValueError):u.validate(old)
+
+class Market(unittest.TestCase):
+    def setUp(self):
+        import piyasa
+        self.market=piyasa
+        self.week=dict(id=77,close='2030-12-25T13:00:00+03:00',games=[
+            dict(home='Leeds United',away='Manchester City',time='2030-12-26T15:30:00+03:00',id=41)])
+        def cell(c,s):
+            return f'<span class="oynanma_orani {c}_kenar"><span>{s}</span></span>'
+        self.row='<div class="seffaf_cubuk_maclar"><div class="mac_tarihi">3.Maç 📅 26.12.2030 15:30</div>'
+        for s,n,v,t in zip('1X2',['Leeds Utd','Beraber','Manc.City'],[24,29,47],[36,30,33]):
+            self.row+=f'<input type="radio" value="{s}"><label>{n}</label>'
+            self.row+=cell('x',str(v)+'<span>%</span>')+cell('y',str(t)+'%')
+        self.row+='</div>'
+        self.legend='<div class="seffaf_cubuk_maclar">'+cell('y','Bilyoner Oranları')+cell('x','Nesine Oranları')+'</div>'
+
+    def read(self,row=None,labels=None):
+        return self.market.parse_page((self.row if row is None else row)+(self.legend if labels is None else labels),self.week)
+
+    def test_sources_by_legend(self):
+        self.assertEqual(self.read(),{'Nesine':{'41':[24,29,47]},'Bilyoner':{'41':[36,30,33]}})
+        self.assertEqual(self.read(labels=self.legend.replace('Nesine','Oley'))['Oley']['41'],[24,29,47])
+        self.assertNotIn('Nesine',self.read(labels=self.legend.replace('Nesine','Hedef15')))
+
+    def test_reject_ambiguous_rows(self):
+        for r in [self.row*2,self.row.replace('15:30','15:31'),self.row.replace('2030','2020'),self.row.replace('Leeds Utd','Man Utd')]:
+            self.assertFalse(self.read(r))
+        self.assertFalse(self.read(labels=''))
+
+    def test_bad_shares_isolated(self):
+        for value in ('-1','n/a','101','88'):
+            self.assertEqual(self.read(self.row.replace('24<span>',value+'<span>')),{'Bilyoner':{'41':[36,30,33]}})
+        self.assertFalse(self.market.valid([True,40,60]))
+        self.assertFalse(self.market.valid([0,0,0]))
+
+    def test_unreachable(self):
+        future=datetime.now(u.TZ)+timedelta(days=2)
+        with patch.object(self.market,'fetch',side_effect=ValueError),patch('builtins.print'),patch.object(Path,'is_file',return_value=False):
+            self.assertEqual(self.market.collect(dict(self.week,close=future.isoformat()))['sources'],{})
+
+    def test_market_freeze(self):
+        with patch.object(self.market,'fetch',side_effect=AssertionError):
+            self.assertIsNone(self.market.collect(dict(self.week,close='2000-01-01T00:00:00+03:00')))
+
+    def test_oley_date_and_id(self):
+        now=datetime.now(u.TZ)
+        data=dict(observedAt=now.isoformat(),roundId=77,games={'41':[30,30,40],'123':[50,20,30]})
+        with patch.object(Path,'read_text',return_value=json.dumps(data)):
+            self.assertEqual(self.market.oley_extra(self.week,now)['games'],{'41':[30,30,40]})
+            self.assertFalse(self.market.oley_extra(self.week,now+timedelta(hours=3)))
+            self.assertFalse(self.market.oley_extra(dict(self.week,id=78),now))
 
 class Interface(unittest.TestCase):
     def test_versions(self):

@@ -33,10 +33,10 @@ function statusLine(w){
  if(form)parts.push('Form 3.5 · '+form+'/15')
  if(other)parts.push((archived||offline()?'Diğer kayıtlar':'Yedek')+' · '+other+'/15')
  if(missing.length)parts.push('Eksik · '+missing.length+'/15')
- $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tüm sekmelerde aynı tahminler')+'  |  '+parts.join('  |  ')
+ $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tahmin ve kuponlarda ortak model')+'  |  '+parts.join('  |  ')
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='3.8')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='3.9')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -52,7 +52,7 @@ function statusLine(w){
  if(at)add(el,'span','Son hesap · '+fmt(at))
  else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().at(-1)))
 }
-const offline=()=>!health||health.version!=='3.8'||health.mode==='offline'
+const offline=()=>!health||health.version!=='3.9'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
@@ -149,7 +149,88 @@ function performance(data){
  add(panel,'p','Karşılaştırmaya yalnızca altı modelin de tek tercihi ve normal süre skoru doğrulanan maçlar katılır. Özel kararlar hariçtir.')
  trialPanel(panel,groups)
 }
-const viewTabs=[$('allTab'),$('couponTab'),$('budgetTab')]
+// Views below receive fixture identities and published preferences only.
+function marketView(w){
+ const picker=$('marketFilter'),cards=$('marketCards'),summary=$('marketStatus'),notes=$('marketSources')
+ const previous=picker.value
+ picker.replaceChildren(new Option('Tüm platformlar',''))
+ cards.replaceChildren()
+ notes.replaceChildren()
+ picker.disabled=true
+ picker.onchange=null
+ const end=Date.parse(w.close)
+ const m=health?.market
+ if(!m||health?.mode==='offline'||m.roundId!==w.id||m.close!==w.close){
+  summary.textContent=Date.now()>=end?'Bu arşiv için kayıtlı oynanma yüzdesi yok.':'Bu program için oynanma yüzdeleri henüz doğrulanamadı.'
+  return
+ }
+ const valid=v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x)&&x>=0&&x<=100)&&Math.abs(v.reduce((s,x)=>s+x,0)-100)<=2
+ const sources=m.sources||{}
+ const platforms=['Bilyoner','Nesine','Misli','Oley','Tuttur','İddaa'].filter(p=>{
+  const src=sources[p],time=Date.parse(src?.at)
+  return time<end&&time<=Date.now()+300000&&w.games.some(g=>valid(src.games?.[g.id]))
+ })
+ if(!platforms.length){
+  summary.textContent='Bu program için doğrulanabilen oynanma yüzdesi yok. Sonraki program kontrolünde yeniden denenecek.'
+  return
+ }
+ for(const p of platforms)picker.add(new Option(p,p))
+ picker.disabled=false
+ if(platforms.includes(previous))picker.value=previous
+ function render(){
+  cards.replaceChildren()
+  notes.replaceChildren()
+  const names=picker.value?[picker.value]:platforms
+  const found=w.games.filter(g=>names.every(p=>valid(sources[p].games[g.id]))).length
+  summary.textContent=names.length+' platform · '+found+'/'+w.games.length+' maçta tam veri'
+  const bySource=new Map()
+  for(const name of names){
+   const src=sources[name]
+   const key=(src.source==='SporTotoHedef15'?'SporTotoHedef15':'Elle girilen veri')+' · '+fmt(src.at)
+   if(!bySource.has(key))bySource.set(key,[])
+   bySource.get(key).push(name)
+  }
+  for(const [key,names] of bySource){
+   const line=add(notes,'div','')
+   add(line,'span',names.join(', ')+' · ')
+   if(key.startsWith('SporTotoHedef15')){
+    const a=add(line,'a','SporTotoHedef15')
+    a.href='https://www.sportotohedef15.com/'
+    a.target='_blank';a.rel='noopener noreferrer'
+   }else add(line,'span','Elle girilen veri')
+   add(line,'span',' · '+(key.startsWith('SporToto')?'Alındı ':'Kaydedildi ')+fmt(sources[names[0]].at))
+  }
+  if(!platforms.includes('Oley'))add(notes,'div','Oley için doğrulanmış veri yok.')
+  cards.classList.toggle('oneSource',names.length===1)
+  w.games.forEach((g,i)=>{
+   const card=add(cards,'article','','shareCard')
+   const title=add(card,'div','','shareTitle')
+   add(title,'span',String(i+1).padStart(2,'0'),'shareNo')
+   const team=add(title,'div','')
+   add(team,'strong',g.home+' – '+g.away)
+   add(team,'small',fmt(g.time))
+   const table=add(card,'table','')
+   table.setAttribute('aria-label',g.home+' – '+g.away+' kullanıcı tercihleri')
+   const header=add(add(table,'thead',''),'tr','')
+   for(const c of ['Platform','1','X','2'])add(header,'th',c).scope='col'
+   const body=add(table,'tbody','')
+   for(const p of names){
+    const row=add(body,'tr','')
+    add(row,'th',p).scope='row'
+    const v=sources[p].games[g.id]
+    const ok=valid(v)
+    for(let j=0;j<3;j++){
+     const cell=add(row,'td','')
+     const val=add(cell,'span',ok?'%'+v[j].toLocaleString('tr-TR'):'—',ok&&v[j]===Math.max(...v)?'shareTop':'')
+     if(ok)val.style.setProperty('--fill',v[j]+'%')
+    }
+   }
+  })
+ }
+ picker.onchange=render
+ render()
+}
+const viewTabs=[$('allTab'),$('couponTab'),$('budgetTab'),$('marketTab')]
 function selectView(active){
  for(const tab of viewTabs){
   const selected=tab===active
@@ -158,6 +239,7 @@ function selectView(active){
   $(tab.getAttribute('aria-controls')).hidden=!selected
  }
  $('copy').hidden=active!==$('allTab')
+ for(const id of ['modelLine','summary','notice'])$(id).hidden=active===$('marketTab')
 }
 for(const tab of viewTabs){
  tab.onclick=()=>selectView(tab)
@@ -170,6 +252,10 @@ for(const tab of viewTabs){
 }
 function show(w){
  statusLine(w)
+ try{marketView(w)}catch{
+  $('marketCards').replaceChildren()
+  $('marketStatus').textContent='Piyasa verisi görüntülenemiyor.'
+ }
  drawList(w)
  setCouponWeek(w)
  useBudgetWeek(w)
@@ -565,6 +651,7 @@ function budgetView(){
  return configure
 }
 const useBudgetWeek=budgetView()
+if(location.hash==='#piyasa')selectView($('marketTab'))
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='3.8'
+document.documentElement.dataset.totoVersion='3.9'

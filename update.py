@@ -1,4 +1,4 @@
-"""Spor Toto V3.8. Forecasts freeze at sales close."""
+"""Spor Toto V3.9. Forecasts freeze at sales close."""
 import json
 import os
 import csv
@@ -17,7 +17,7 @@ TZ = ZoneInfo('Europe/Istanbul')
 # Also work with the previous workflow during the two-step installation.
 path = Path('program.json') if os.getenv('TOTO_ROOT')=='1' or not Path('docs/program.json').exists() else Path('docs/program.json')
 STATUS = Path('status.json')
-VERSION = '3.8'
+VERSION = '3.9'
 ENGINE = 'V3-AD180-R8'
 DATA_ERRORS = (ValueError, TypeError, KeyError, AttributeError, subprocess.CalledProcessError, csv.Error)
 
@@ -345,17 +345,30 @@ def run():
         print('::warning::Program doğrulanamadı, son kayıt korunuyor.',type(exc).__name__,str(exc)[:200].replace('\n',' '))
         info=dict(mode='offline',checkedAt=None,attemptedAt=datetime.now(TZ).isoformat(timespec='seconds'),
                   roundId=state[0]['id'],version=VERSION)
+    # Reporting only. The forecast file is already finalized. Pass only fixture identities.
+    if info['mode'] not in ('archive','offline'):
+        try:
+            from piyasa import collect
+            w=read_state()[0]
+            fixtures=[{k:g[k] for k in ('id','time','home','away')} for g in w['games']]
+            market=collect(dict(id=w['id'],close=w['close'],games=fixtures))
+            if market:
+                sizes=' · '.join(f"{p} {len(v['games'])}/15" for p,v in market['sources'].items())
+                print('Piyasa tercihleri',sizes or 'Doğrulanmış veri yok')
+                info['market']=market
+        except Exception as exc:
+            print('Piyasa bilgisi alınamadı',type(exc).__name__)
     write_json(STATUS,info)
     if path.parent==Path('docs'):write_json(path.parent/'status.json',info)
     count=sum(g['p'] is not None for g in read_state()[0]['games'])
     analysed=sum(g.get('engine')=='Form35' for g in read_state()[0]['games'])
-    print('V3.8 • Ana model Form 3.5',analysed,'/ 15')
-    print('V3.8',info['mode'],count,'/ 15',info)
+    print('V3.9 • Ana model Form 3.5',analysed,'/ 15')
+    print('V3.9',info['mode'],count,'/ 15',{k:v for k,v in info.items() if k!='market'})
     if info['mode'] in ('empty','offline','partial','cached') or info.get('resultDelays'):
         print('::warning::Veri kontrolü gerekli. Durum',info['mode'],'Eksik maçlar',info.get('missing',[]))
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as f:
-            f.write(f"### Spor Toto V3.8 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 Form 3.5 · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
+            f.write(f"### Spor Toto V3.9 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 Form 3.5 · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
     return info
 
 if __name__=='__main__':
