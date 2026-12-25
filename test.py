@@ -169,24 +169,43 @@ class Interface(unittest.TestCase):
         subprocess.run(['node','-e',"""
 const src=require('fs').readFileSync('app.js','utf8'),assert=require('assert/strict')
 const f=Function(src.slice(src.indexOf('const validP='),src.indexOf('const resultText='))+
-src.slice(src.indexOf('function couponPrice'),src.indexOf('function initCoupon'))+
+src.slice(src.indexOf('const MAX_COLUMNS='),src.indexOf('function initCoupon'))+
 src.slice(src.indexOf('function planCoupon'),src.indexOf('function budgetView'))+
-'return {couponPrice,planCoupon,readFunds}')()
-for(let s=5;s<=15;s++)for(let d=0;d<=15-s;d++){
+'return {couponPrice,planCoupon,readFunds,optionsByCost}')()
+for(let s=0;s<=15;s++)for(let d=0;d<=15-s;d++){
  const t=15-s-d
- assert.equal(f.couponPrice(s,d,t).total,10*2**d*3**t)
+ if(2**d*3**t>2500)assert.throws(()=>f.couponPrice(s,d,t),RangeError)
+ else assert.equal(f.couponPrice(s,d,t).total,10*2**d*3**t)
 }
 for(const v of ['9','-3','12,5','1.2.3','1.000.000.000'])assert.equal(f.readFunds(v),null)
 assert.equal(f.readFunds('999.999.999 TL'),999999999)
 const g=Array.from({length:15},()=>({p:[.6,.3,.1]}))
-for(const [b,c] of [[10,10],[19,10],[20,20],[999999999,590490]])assert.equal(f.planCoupon(g,b).cost,c)
-assert.equal(f.planCoupon(g,999999999,0).cost,143489070)
+for(const [b,c] of [[10,10],[19,10],[20,20],[999999999,20480]])assert.equal(f.planCoupon(g,b).cost,c)
+assert.equal(f.optionsByCost.length,50)
+assert.equal(f.optionsByCost.at(-1).columns,2304)
+assert.equal(f.couponPrice(4,11,0).columns,2048)
+assert.throws(()=>f.couponPrice(3,12,0))
+assert.throws(()=>f.couponPrice(5,7,3))
+assert.throws(()=>f.couponPrice(-1,16,0))
+const uniform=g.map(()=>({p:[1/3,1/3,1/3]}))
+for(const budget of [10,19,20,30,1000,20479,20480,21870,23039,23040,25000,25001,999999999]){
+ const plan=f.planCoupon(uniform,budget)
+ assert.equal(plan.columns,f.optionsByCost.filter(r=>r.total<=budget).at(-1).columns)
+ assert.equal(plan.remaining,budget-plan.cost)
+ assert(plan.columns<=2500)
+}
+assert.equal(f.planCoupon(g,999999999).rows.filter(x=>x.size===1).length,4)
 const dates=Array.from({length:15},(_,i)=>({p:[[.3,.5,.2],[.3,.2,.5],[.5,.2,.3]][i%3],models:{Draw35:[.9,.05,.05]}}))
 const before=JSON.stringify(dates)
 assert.equal(f.planCoupon(dates,10).rows.map(x=>x.marks).join(''),'X21'.repeat(5))
-for(let s=5;s<=15;s++)for(let d=0;d<=15-s;d++){
- const t=15-s-d,price=f.couponPrice(s,d,t)
- const plan=f.planCoupon(dates,price.total,5,{},price.columns)
+for(let s=0;s<=15;s++)for(let d=0;d<=15-s;d++){
+ const t=15-s-d
+ if(2**d*3**t>2500){
+  assert.throws(()=>f.planCoupon(dates,999999999,{},2**d*3**t))
+  continue
+ }
+ const price=f.couponPrice(s,d,t)
+ const plan=f.planCoupon(dates,price.total,{},price.columns)
  assert.equal(plan.cost,price.total)
  assert.deepEqual([1,2,3].map(n=>plan.rows.filter(r=>r.size===n).length),[s,d,t])
  plan.rows.forEach(({marks,size},i)=>{
@@ -198,7 +217,7 @@ for(let s=5;s<=15;s++)for(let d=0;d<=15-s;d++){
 assert.equal(before,JSON.stringify(dates))
 g[0].p=null
 assert.throws(()=>f.planCoupon(g,10))
-const r=f.planCoupon(g,30,5,{0:'X'})
+const r=f.planCoupon(g,30,{0:'X'})
 assert.equal(r.rows[0].weight,null)
 assert.equal(r.rows[0].marks,'X')
 assert(r.cost<=30)

@@ -1,20 +1,28 @@
-# On Beş · Spor Toto V3.6
+# On Beş · Spor Toto V3.7
 
 Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları üretir. Bahis göndermez ve ödeme almaz. Geçmiş performans gelecekteki sonuçları garanti etmez.
 
-## V3.6 · Tüm sekmelerde ortak tahmin
+## V3.7 · Kupon başına 2.500 kolon
 
-- Form 3.5 artık açık programdaki ana modeldir. Sürüm numarası V3.6 olan site, V3.5 ile gelen toto_engine.py dosyasının analyze35 hesabını kullanır. update.py maçın ana olasılıklarını program.json içindeki p alanına [1, X, 2] sırasıyla kaydeder. Ana model Form35 ise p ile models.Form35 birebir aynı olmalıdır. V3 karşılaştırma için models.BaseV3 alanında saklanır.
+- Sabit tekli sayısı koşulu kaldırıldı. Sistem bir tam kombinasyonlu kupon hesaplar. Birden fazla kupona otomatik bölme yapmaz.
+- Maç sayısı 15, kolon bedeli 10 TL. Kolon sayısı 2 üzeri çiftli sayısı ile 3 üzeri üçlü sayısının çarpımıdır. 136 olası dağılımdan 50 tanesi 2.500 kolona sığar. Tekli sayısı 4 ile 15 arasında olabilir. 3 tekli bırakıldığında 12 çiftli bile 4.096 kolon oluşturur.
+- Hızlı hesap seçilen tekli sayısına uygun en fazla üçlüyle başlar. Çiftli ve üçlü menülerinde sadece uygulanabilir sayılar görünür. Maç maç seç modunda sadece sınırı aşan değişiklikler kapanır. Diğer maçlarda seçim sayısı azaldığında tekrar açılırlar.
+- En yüksek tam kombinasyon 5 tekli, 8 çiftli, 2 üçlü ile 2.304 kolon ve 23.040 TL tutar. 2.500 sayısı yalnızca 2 ve 3 çarpanlarıyla oluşturulamaz.
+- Bakiyeli Kupon 10 ile 999.999.999 TL arası tam sayı kabul eder. Sistem bütçeyi veya kolon sınırını aşan dağılımları eler. Tahmini kapsama göre daha az kolon seçilebilir. Kalan tutar girilen bütçeden kupon bedeli çıkarılarak hesaplanır.
+
+## Tüm sekmelerde ortak tahmin
+
+- Form 3.5 artık açık programdaki ana modeldir. Sürüm numarası V3.7 olan site, V3.5 ile gelen toto_engine.py dosyasının analyze35 hesabını kullanır. update.py maçın ana olasılıklarını program.json içindeki p alanına [1, X, 2] sırasıyla kaydeder. Ana model Form35 ise p ile models.Form35 birebir aynı olmalıdır. V3 karşılaştırma için models.BaseV3 alanında saklanır.
 - Tümü, Beraberlik analizi, Kupon Hesapla ve Bakiyeli Kupon, ekranda ve seçim yaparken yalnızca p alanını kullanır. Ekran her yüzdeyi bir ondalığa yuvarlar. Bu nedenle toplam %99,9 veya %100,1 olabilir. Hesaplamalar yuvarlanmamış değerlerle yapılır. Maç ayrıntısında diğer modellerin değerleri sadece karşılaştırma için gösterilir.
 - Form 3.5 her lig için gol beklentilerini ve takımların son beş lig maçını kullanır. X olasılığı son puan farkı, gol temposu ve beraberlik eğilimi gibi bilgilerle tahmin edilir. İkinci lojistik model kalan olasılığı ev ve deplasman arasında dağıtır. Gol beklentisi hücum ve savunma verisine dayanır. Son maçlar eskiden yeniye sıralanır.
 - Eğitimde gol beklentileri ilgili ayın ilk gününden önceki lig skorlarıyla hesaplanır. Form bilgileri maç gününden önceki sonuçlardan çıkarılır. En az 100 eğitim örneği ve 60 beraberlik dışı örnek gerekir. Form hesaplanamadığında V3, lig tahmini yoksa ve eşleşme güvenliyse günlük yedek kullanılabilir. Önceden hesaplanmış aynı maça ait son geçerli kayıt korunabilir. Kaynak ve uyarılar maç satırında görünür. Açık program doğrulanamazsa son dosya aynen gösterilir.
 - Maç maç seç ana modelin tekli tercihleriyle açılır. Hızlı hesap ekranındaki Dağılımı maçlara uygula düğmesi seçilen sayılara uygun listeyi hazırlar. Eksik tahminde bu düğme kapalıdır. Kendi işaretleriniz ana tahminleri veya diğer sekmeyi değiştirmez. Sıfırla maç bazında ana seçimleri geri getirir.
-- Bakiyeli Kupon, aynı olasılıklarla bütçeye ve tekli sınırına uyan en yüksek tahmini kapsamayı arar. Her maçta seçilen sonuçların olasılıklarını toplar. Maçların bağımsız olduğu varsayımıyla bu değerlerin çarpımını karşılaştırır. Eşitlikte daha ucuz listeyi seçer. Ayrı tahmin modeli yoktur. 10 TL bütçede her maçın ilk tercihi kullanılır.
+- Bakiyeli Kupon, aynı olasılıklarla bütçeye ve 2.500 kolon sınırına uyan en yüksek tahmini kapsamayı arar. Her maçta seçilen sonuçların olasılıklarını toplar. Maçların bağımsız olduğu varsayımıyla bu değerlerin çarpımını karşılaştırır. Eşitlikte daha ucuz listeyi seçer. Ayrı tahmin modeli yoktur. 10 TL bütçede her maçın ilk tercihi kullanılır.
 - 745 ortak maçlık V3.5 geriye dönük incelemesinde Form 3.5 tekli seçimde 386, V3 ise 395 doğru tahmin yaptı. İlk iki tercih arasında doğru sonuç bulunma sayıları sırasıyla 582 ve 579 oldu. Bu ölçüm belirli bir bütçedeki kupon başarısını ölçmez.
 
 ## Kurulum ve günlük kullanım
 
-- V3.5 kurulu depoda index.html, app.js, update.py, test.py ve README.md dosyalarını ana dizine birlikte yükleyin. toto_engine.py dosyasını koruyun. program.json ve aliases.json korunmalıdır. .github/workflows/toto.yml, TOTO-YML.txt ile aynı olmalıdır. GitHub Pages kaynağı GitHub Actions olmalıdır.
+- V3.6 kurulu depoda index.html, app.js, update.py, test.py ve README.md dosyalarını ana dizine birlikte yükleyin. toto_engine.py dosyasını koruyun. program.json ve aliases.json korunmalıdır. .github/workflows/toto.yml, TOTO-YML.txt ile aynı olmalıdır. GitHub Pages kaynağı GitHub Actions olmalıdır.
 - Actions → Spor Toto V3.4 → Run workflow ile elle çalıştırılabilir. main dalına her gönderimde ve her saatin 11. ve 41. dakikalarında kontrol planlanır. GitHub zamanlamayı geciktirebilir.
 - test.py çevrimdışı 49 test çalıştırır. update.py kökteki program.json arşivini günceller. Güncel doğrulama bilgisi status.json olarak üretilir. Her kontrolde saati yeniden yayımlamak için _site dizini sıfırdan kurulur. Yalnız değişen program.json depoya kaydedilir.
 - Pages için index.html, app.js, program.json ve status.json birlikte kullanılır. status.json ve _site dizinini ana dala eklemeniz gerekmez. Önceki sürümden kalan editor.html, editor.js, ayarlar.json, program.csv ve ornek.csv bu akışta kullanılmaz.
@@ -32,7 +40,7 @@ Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları �
 ## Eksik veri
 
 - partial eksik olasılık, cached korunan tahmin, ok tamamlanan program, archive açık program bulunmaması anlamına gelir. empty sıfır tahminli yeni program, offline kaynağın doğrulanamaması anlamına gelir. Son iki durumda uyarılı yayın ardından health adımı bilerek hata verir. Sağlam arşiv yoksa ya da testler geçmezse yayın yapılmaz.
-- Eksik tahminde kullanıcı sabit tekli seçebilir. Bu seçimlere yapay olasılık verilmez. Kalan maçlar bağımsızlık varsayımıyla en yüksek toplam kapsama için değerlendirilir. Tüm maçlar eksikse otomatik öneri kapalıdır. Kolon bedeli 10 TL ve varsayılan tekli alt sınırı beştir. Bu hesap kârlılığı ölçmez.
+- Eksik tahminde kullanıcı sabit tekli seçebilir. Bu seçimlere yapay olasılık verilmez. Kalan maçlar bağımsızlık varsayımıyla en yüksek toplam kapsama için değerlendirilir. Tüm maçlar eksikse otomatik öneri kapalıdır. Kolon bedeli 10 TL ve tek kupon sınırı 2.500 kolondur. Bu hesap kârlılığı ölçmez.
 - Programın ilk açılışta yüklenmesi gerekir. Yeni tahminler yayımlandığında açık sayfayı yenileyin. Kaynak erişimi kesildiğinde son kayıt güncelmiş gibi yorumlanmamalıdır.
 
 ## Yerel sınama

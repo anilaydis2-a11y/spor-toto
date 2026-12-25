@@ -36,7 +36,7 @@ function statusLine(w){
  $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tüm sekmelerde aynı tahminler')+'  |  '+parts.join('  |  ')
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='3.6')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='3.7')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -52,7 +52,7 @@ function statusLine(w){
  if(at)add(el,'span','Son hesap · '+fmt(at))
  else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().at(-1)))
 }
-const offline=()=>!health||health.version!=='3.6'||health.mode==='offline'
+const offline=()=>!health||health.version!=='3.7'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
@@ -258,27 +258,40 @@ Promise.all([loadJson('program.json'),loadJson('status.json').catch(()=>null)]).
 }).catch(()=>{$('dates').textContent='Program yüklenemedi. Sayfayı yenileyin.'})
 
 // Full-cover pricing only. These selections never modify the prediction data.
+const MAX_COLUMNS=2500
+const COLUMN_TL=10
 function couponPrice(s,d,t){
- if(![s,d,t].every(Number.isInteger)||s<5||d<0||t<0||s+d+t!==15)throw RangeError('Geçersiz maç dağılımı')
+ if(![s,d,t].every(n=>Number.isInteger(n)&&n>=0)||s+d+t!==15)throw RangeError('Geçersiz maç dağılımı')
  const columns=2**d*3**t
- return {columns,total:columns*10}
+ if(columns>MAX_COLUMNS)throw RangeError('Bir kupon en fazla 2.500 kolon olabilir.')
+ return {columns,total:columns*COLUMN_TL}
 }
+// The same list drives both selectors and the price table.
+function distributions(){
+ const list=[]
+ for(let s=15;s>=0;s--)for(let d=0;d<=15-s;d++){
+  const t=15-s-d
+  if(2**d*3**t<=MAX_COLUMNS)list.push({s,d,t,...couponPrice(s,d,t)})
+ }
+ return list.sort((a,b)=>a.columns-b.columns)
+}
+const optionsByCost=distributions()
 function initCoupon(){
  const money=n=>n.toLocaleString('tr-TR')+' TL'
  const number=n=>n.toLocaleString('tr-TR')
  const single=$('singles'),double=$('doubles'),triple=$('triples')
  let manual=false, week=null, marks=Array(15).fill('-')
  const values=['-','1','X','2','1X','12','X2','1X2']
- function range(el,limit,chosen){
+ function choices(el,numbers,selected){
   el.replaceChildren()
-  for(let i=0;i<=limit;i++)el.add(new Option(i,i))
-  el.value=String(chosen)
-  el.disabled=limit===0
+  for(const n of [...new Set(numbers)].sort((a,b)=>a-b))el.add(new Option(n,n))
+  el.value=String(selected)
+  el.disabled=el.options.length===1
  }
- for(let i=15;i>=5;i--){
-  single.add(new Option(i,i))
-  const row=add($('priceRows'),'tr',''),p=couponPrice(i,0,15-i)
-  for(const x of [i,15-i,number(p.columns),money(p.total)])add(row,'td',x)
+ for(const n of new Set(optionsByCost.map(r=>r.s).sort((a,b)=>b-a)))single.add(new Option(n,n))
+ for(const p of optionsByCost){
+  const row=add($('priceRows'),'tr','')
+  for(const x of [p.s,p.d,p.t,number(p.columns),money(p.total)])add(row,'td',x)
  }
  function totals(){
   const counts=[1,2,3].map(size=>marks.filter(x=>x.length===size).length)
@@ -287,15 +300,26 @@ function initCoupon(){
   $('columns').textContent=number(columns)
   $('cost').textContent=money(total)
   $('breakdown').textContent=s+' tekli · '+d+' çiftli · '+t+' üçlü'
-  $('mathLine').textContent=number(columns)+' kolon × 10 TL = '+money(total)
-  $('limitText').textContent=s===5?'En az 5 maç tekli kalmalı. Başka bir maçı çiftli veya üçlü yapmak için önce çoklu bir maçı tekliye çevirin.':''
-  $('gameList').querySelectorAll('select').forEach((sel,i)=>{
-   for(const opt of sel.options)opt.disabled=s===5&&marks[i].length===1&&opt.value.length>1
-  })
+  $('mathLine').textContent=number(columns)+' kolon × '+COLUMN_TL+' TL = '+money(total)
+  $('columnMeter').value=columns
+  $('columnUsage').textContent=number(columns)+' / '+number(MAX_COLUMNS)+' kolon'
+  let restricted=false
+  if(manual){
+   $('gameList').querySelectorAll('select').forEach((sel,i)=>{
+    for(const opt of sel.options){
+     opt.disabled=columns/marks[i].length*opt.value.length>MAX_COLUMNS
+     if(opt.disabled)restricted=true
+    }
+   })
+  }
+  $('limitText').textContent=restricted?'2.500 kolonu aşan tercihler kapalı. Yeni seçim için başka bir maçın seçeneklerini azaltabilirsiniz.':''
  }
  function quick(){
-  const left=15-Number(single.value)
-  range(double,left,0);range(triple,left,left);totals()
+  const rows=optionsByCost.filter(r=>r.s===+single.value)
+  const best=rows.at(-1)
+  choices(double,rows.map(r=>r.d),best.d)
+  choices(triple,rows.map(r=>r.t),best.t)
+  totals()
  }
  function defaults(){
   return week?week.games.map(g=>pick(g.p)||'-'):Array(15).fill('-')
@@ -320,7 +344,7 @@ function initCoupon(){
    for(const v of values)sel.add(new Option(v==='-'?'Tekli':v.split('').join(' / '),v))
    sel.value=value
    sel.onchange=()=>{
-    if(!values.includes(sel.value)|| (marks[i].length===1 && sel.value.length>1 && marks.filter(m=>m.length===1).length<=5)){
+    if(!values.includes(sel.value)||marks.reduce((n,m,j)=>n*(i===j?sel.value:m).length,1)>MAX_COLUMNS){
       sel.value=marks[i];return
     }
     marks[i]=sel.value;totals()
@@ -343,7 +367,7 @@ function initCoupon(){
   if(!week||!week.games.every(g=>validP(g.p)))return
   const price=couponPrice(+single.value,+double.value,+triple.value)
   // Prime factors of the column count uniquely specify the requested distribution.
-  marks=planCoupon(week.games,price.total,5,{},price.columns).rows.map(row=>row.marks)
+  marks=planCoupon(week.games,price.total,{},price.columns).rows.map(row=>row.marks)
   switchTo(true);drawGames()
   $('byGame').focus()
  }
@@ -363,10 +387,10 @@ const setCouponWeek=initCoupon()
 
 // A fixed choice count is best served by the highest-probability outcomes.
 // For each price, keep the best prefix. Future factors do not depend on its marks.
-function planCoupon(games,budget,minSingles=5,manual={},exactColumns=null){
+function planCoupon(games,budget,manual={},exactColumns=null){
  if(!Number.isSafeInteger(budget)||budget<10||budget>999999999)throw Error('Geçersiz bütçe.')
  if(!Array.isArray(games)||games.length!==15)throw Error('Hesaplama için 15 maçlık program gerekli.')
- let states=new Map([[1,{columns:1,multi:0,coverage:1,rows:[]}]])
+ let states=new Map([[1,{columns:1,coverage:1,rows:[]}]])
  games.forEach(({p},i)=>{
   if(!validP(p)){
    if(!['1','X','2'].includes(manual[i]))throw Error((i+1)+'. maç için tekli seçim gerekli.')
@@ -381,11 +405,11 @@ function planCoupon(games,budget,minSingles=5,manual={},exactColumns=null){
    const weight=k===3?1:Math.min(1,chosen.reduce((s,j)=>s+p[j],0)/sum)
    const row={size:k,weight,marks:chosen.map(j=>'1X2'[j]).join('')}
    for(const prev of states.values()){
-    const columns=prev.columns*k,multi=prev.multi+(k>1?1:0)
-    if(columns*10>budget||multi>15-minSingles)continue
+    const columns=prev.columns*k
+    if(columns>MAX_COLUMNS||columns*COLUMN_TL>budget)continue
     const coverage=prev.coverage*weight
     const old=next.get(columns)
-    if(!old||coverage>old.coverage)next.set(columns,{columns,multi,coverage,rows:[...prev.rows,row]})
+    if(!old||coverage>old.coverage)next.set(columns,{columns,coverage,rows:[...prev.rows,row]})
    }
   }
   states=next
@@ -398,7 +422,7 @@ function planCoupon(games,budget,minSingles=5,manual={},exactColumns=null){
       (Math.abs(state.coverage-best.coverage)<=1e-14&&state.columns<best.columns))best=state
  }
  if(!best)throw Error('Bu dağılım uygulanamıyor.')
- return {...best,cost:best.columns*10,remaining:budget-best.columns*10}
+ return {...best,cost:best.columns*COLUMN_TL,remaining:budget-best.columns*COLUMN_TL}
 }
 function readFunds(raw){
  const s=raw.trim().replace(/\s*(tl|₺)$/i,'').trim()
@@ -451,12 +475,11 @@ function budgetView(){
    return
   }
   if(!week){err.textContent='Maç programı yüklenemedi. Sayfayı yenileyin.';return}
-  const min=$('keepFive').checked?5:0
   let plan
   if(needs.length===15){err.textContent='Tahminler bekleniyor.';return}
   const absent=needs.filter(i=>!manual[i])
   if(absent.length){err.textContent=absent.map(i=>(i+1)+'. maç').join(', ')+' için tekli seçim gerekli.';return}
-  try{plan=planCoupon(week.games,budget,min,manual)}
+  try{plan=planCoupon(week.games,budget,manual)}
   catch(e){err.textContent=e.message;return}
   input.value=number(budget)
   $('spend').textContent=money(plan.cost)
@@ -467,7 +490,8 @@ function budgetView(){
   if(offline())notes.push('Program doğrulanamadı. Bu liste yalnızca örnektir.')
   if(needs.length)notes.push(needs.length+' seçim size ait. Bu maçların olasılıkları bilinmiyor.')
   if(week.games.some(g=>g.p&&!pick(g.p)))notes.push('Eşit ilk tercihlerde 1, X, 2 sırası kullanıldı.')
-  if(budget>10*3**(15-min))notes.unshift('Bu ayarda en yüksek tam kombinasyon bedeli '+money(10*3**(15-min))+'.')
+  const highest=optionsByCost.at(-1)
+  if(budget>highest.total)notes.unshift('Tek kupon için en büyük tam kombinasyon '+number(highest.columns)+' kolon ('+money(highest.total)+'). Kullanılmayan tutar bakiyede kalır.')
   if(week.games.some(g=>g.cached))notes.unshift('Bazı maçlarda son geçerli hesap kullanıldı.')
   if(Date.now()>=Date.parse(week.close))notes.unshift('Kapanmış program · Yalnızca örnek hesap.')
   $('budgetMessage').textContent=notes.join(' ')
@@ -503,10 +527,9 @@ function budgetView(){
  }
  $('budgetForm').onsubmit=e=>{e.preventDefault();run()}
  input.oninput=clear
- $('keepFive').onchange=()=>{if(!result.hidden)run()}
  return configure
 }
 const useBudgetWeek=budgetView()
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='3.6'
+document.documentElement.dataset.totoVersion='3.7'
