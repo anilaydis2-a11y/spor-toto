@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import json
+import os
 import re
 import subprocess
 from toto_engine import key
@@ -118,9 +119,56 @@ def parse_page(page,week):
     return result
 
 def fetch():
-    r=subprocess.run(['curl','-fsSL','--proto','=https','--connect-timeout','5','--max-time','12',
-                      '--max-filesize','2500000',URL],check=True,capture_output=True,timeout=15)
-    return r.stdout.decode('utf-8-sig')
+    # Keep TLS verification enabled. Retry transient failures only.
+    r=subprocess.run(['curl','-sSL','--proto','=https','--http1.1','--compressed',
+                      '--connect-timeout','5','--max-time','12','--retry','1','--retry-delay','1',
+                      '--max-filesize','2500000','--write-out','\n%{http_code}',URL],
+                     capture_output=True,timeout=29)
+    data,_,code=r.stdout.rpartition(b'\n')
+    http=code.decode('ascii','ignore') if code.isdigit() and len(code)==3 else '000'
+    print('Piyasa HTTP',http,'curl',r.returncode,'bayt',len(data))
+    if r.returncode or http!='200':
+        raise OSError('HTTP '+http+' / curl '+str(r.returncode))
+    return data.decode('utf-8-sig')
+
+def identity(week):
+    return {str(g['id']):[g['time'],g['home'],g['away']] for g in week['games']}
+
+def checked_snapshot(week,now,record):
+    # A snapshot is only valid for the exact round, identities and closing time.
+    if (record.get('roundId')!=week['id'] or record.get('close')!=week['close']
+        or record.get('fixtures')!=identity(week) or now>=datetime.fromisoformat(week['close'])):
+        return {}
+    out={}
+    for p,src in record.get('sources',{}).items():
+        if p not in PROVIDERS or src.get('source')!='SporTotoHedef15':continue
+        seen=datetime.fromisoformat(src['at'])
+        if not timedelta(0)<=now-seen<=timedelta(hours=48):continue
+        rows={i:v for i,v in src['games'].items() if i in record['fixtures'] and valid(v)}
+        if rows:out[p]=dict(source='SporTotoHedef15',at=src['at'],games=rows,backup=True)
+    return out
+
+def published():
+    # Read only this project's public Pages output. Never send a token.
+    if os.environ.get('GITHUB_REPOSITORY','').lower()!='anilaydis2-a11y/spor-toto':
+        return {}
+    result=subprocess.run(['curl','-fsS','--proto','=https','--connect-timeout','4',
+                           '--max-time','8','--max-filesize','250000',
+                           'https://anilaydis2-a11y.github.io/spor-toto/status.json'],
+                          check=True,capture_output=True,timeout=10)
+    return json.loads(result.stdout).get('market') or {}
+
+def fallback(week,now):
+    records={}
+    snapshot=Path('piyasa_yedek.json')
+    for load in (published,lambda:json.loads(snapshot.read_text(encoding='utf-8-sig')) if snapshot.is_file() else {}):
+        try:
+            for p,rec in checked_snapshot(week,now,load()).items():
+                if p not in records or datetime.fromisoformat(rec['at'])>datetime.fromisoformat(records[p]['at']):
+                    records[p]=rec
+        except Exception as ex:
+            print('Piyasa yedeği okunamadı',type(ex).__name__)
+    return records
 
 def oley_extra(week,now):
     # Optional snapshot from a verified source, never carried to a different round.
@@ -137,8 +185,9 @@ def collect(week):
     if datetime.now(TZ)>=end:return None
     try:
         values=parse_page(fetch(),week)
+        if not values:print('::warning::Piyasa sayfasında eşleşen veri yok.')
     except Exception as ex:
-        print('Piyasa kaynağı okunamadı',type(ex).__name__)
+        print('::warning::Piyasa kaynağı okunamadı',type(ex).__name__)
         values={}
     now=datetime.now(TZ)
     if now>=end:return None
@@ -150,4 +199,10 @@ def collect(week):
             if extra:sources['Oley']=extra
         except Exception as ex:
             print('Oley verisi doğrulanamadı',type(ex).__name__)
-    return dict(roundId=week['id'],close=week['close'],sources=sources)
+    if not values:
+        print('Piyasa için tarayıcı güncellemesi etkin')
+        backup=fallback(week,now)
+        if backup:print('Piyasa · Son kayıt',[(p,r['at']) for p,r in backup.items()])
+        sources={**backup,**sources}
+    if datetime.now(TZ)>=end:return None
+    return dict(roundId=week['id'],close=week['close'],fixtures=identity(week),sources=sources)

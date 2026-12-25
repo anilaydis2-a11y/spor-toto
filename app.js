@@ -36,7 +36,7 @@ function statusLine(w){
  $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tahmin ve kuponlarda ortak model')+'  |  '+parts.join('  |  ')
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='3.9')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='3.9.1')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -52,7 +52,7 @@ function statusLine(w){
  if(at)add(el,'span','Son hesap · '+fmt(at))
  else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().at(-1)))
 }
-const offline=()=>!health||health.version!=='3.9'||health.mode==='offline'
+const offline=()=>!health||health.version!=='3.9.1'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
@@ -150,7 +150,149 @@ function performance(data){
  trialPanel(panel,groups)
 }
 // Views below receive fixture identities and published preferences only.
-function marketView(w){
+const marketSites=['Bilyoner','Nesine','Misli','Oley','Tuttur','İddaa']
+const marketKeys={"braga":"spbraga","sportinglizbon":"splisbon","sportingcp":"splisbon","leedsunited":"leeds","ipswichtown":"ipswich","hullcity":"hull","newcastleunited":"newcastle","manchesterunited":"manunited","manchestercity":"mancity","nottinghamforest":"nottmforest","standardliege":"standard","unionsaintgilloise":"stgilloise","unionstgilloise":"stgilloise","kaagent":"gent","zultewaregem":"waregem","istanbulbasaksehir":"buyuksehyr","basaksehir":"buyuksehyr","ramsbasaksehir":"buyuksehyr","amedsportiffaaliyetler":"amedspor","arcacorumfk":"corum","corendonalanyaspor":"alanyaspor","erzurumsporfk":"erzurumspor","gaziantepfk":"gaziantep","naturadunyasigenclerbirligi":"genclerbirligi","tumosankonyaspor":"konyaspor","ikaseyupspor":"eyupspor","caykurrizespor":"rizespor","goztepe":"goztep","metroholdingkayserispor":"kayserispor","misirlicomtrfatihkaragumruk":"karagumruk","fatihkaragumruk":"karagumruk","bayerleverkusen":"leverkusen","bleverkusen":"leverkusen","bayernmunih":"bayernmunich","borussiadortmund":"dortmund","bdortmund":"dortmund","eintrachtfrankfurt":"einfrankfurt","hamburgersv":"hamburg","vfbstuttgart":"stuttgart","leipzig":"rbleipzig","mainz05":"mainz","tsghoffenheim":"hoffenheim","vflwolfsburg":"wolfsburg","marsilya":"marseille","olympiquelyon":"lyon","parisstgermain":"parissg","parissaintgermain":"parissg","afcbournemouth":"bournemouth","brightonhovealbion":"brighton","tottenhamhotspur":"tottenham","westhamunited":"westham","wolverhampton":"wolves","athleticbilbao":"athbilbao","atleticomadrid":"athmadrid","celtavigo":"celta","deportivoalaves":"alaves","espanyol":"espanol","racingsantander":"santander","rayovallecano":"vallecano","realbetis":"betis","realoviedo":"oviedo","realsociedad":"sociedad","acmilan":"milan","asroma":"roma","como1907":"como","herthabscberlin":"herthaberlin","amedsf":"amedspor","amedsportif":"amedspor","abilbao":"athbilbao","amadrid":"athmadrid","bmunih":"bayernmunich","alanya":"alanyaspor","efrankfurt":"einfrankfurt","erzurum":"erzurumspor","eyup":"eyupspor","gaziantepas":"gaziantep","kocaeli":"kocaelispor","leedsutd":"leeds","manccity":"mancity","mancutd":"manunited","newcastleutd":"newcastle","nforest":"nottmforest","psg":"parissg","rbetis":"betis","rmadrid":"realmadrid","rsociedad":"sociedad","samsun":"samsunspor","trabzon":"trabzonspor","konya":"konyaspor","wbremen":"werderbremen","caykurrize":"rizespor","usgilloise":"stgilloise"}
+const shareOK=v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x)&&x>=0&&x<=100)&&Math.abs(v.reduce((s,x)=>s+x,0)-100)<=2
+function teamToken(text){
+ const k=text.toLowerCase().replaceAll('ı','i').normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'')
+ return Object.hasOwn(marketKeys,k)?marketKeys[k]:k
+}
+function readBulletin(text,w){
+ // Keep all untrusted markup in an inert template. Only validated numbers leave it.
+ const template=document.createElement('template')
+ template.innerHTML=text
+ const colours=new Map(),matches=new Map(),providers={}
+ for(const block of template.content.querySelectorAll('div.seffaf_cubuk_maclar')){
+  const date=block.querySelector('.mac_tarihi')
+  const labels=block.querySelectorAll('span.oynanma_orani')
+  if(!date){
+   for(const item of labels){
+    const colour=[...item.classList].find(c=>c.endsWith('_kenar'))
+    const name=marketSites.find(p=>teamToken(item.textContent)===teamToken(p+' Oranları'))
+    if(colour&&name)colours.set(colour,colours.has(colour)&&colours.get(colour)!==name?null:name)
+   }
+   continue
+  }
+  const time=date.textContent.trim().replace(/\s+/g,' ').match(/\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}/)?.[0]
+  const choices={}
+  for(const radio of block.querySelectorAll('input[type="radio"]')){
+   const side=radio.value.toUpperCase()
+   if(!['1','X','2'].includes(side))continue
+   const group=radio.parentElement
+   const label=group.querySelector('label')
+   if(!label||Object.hasOwn(choices,side)){choices.bad=true;break}
+   const values=new Map()
+   for(const item of group.querySelectorAll('span.oynanma_orani')){
+    const colour=[...item.classList].find(c=>c.endsWith('_kenar'))
+    const s=item.textContent.replace(/\s+/g,'').replace(',','.')
+    if(colour)values.set(colour,!values.has(colour)&&/^\d{1,3}(?:\.\d{1,2})?%$/.test(s)?Number(s.slice(0,-1)):null)
+   }
+   choices[side]={name:teamToken(label.textContent),values}
+  }
+  if(!time||choices.bad||!choices[1]||!choices.X||!choices[2])continue
+  const id=[time,choices[1].name,choices[2].name].join('|')
+  matches.set(id,matches.has(id)?null:choices)
+ }
+ for(const game of w.games){
+  const time=fmt(game.time).replace(',','').replace(/\s+/g,' ')
+  const row=matches.get([time,teamToken(game.home),teamToken(game.away)].join('|'))
+  if(!row)continue
+  for(const [colour,name] of colours){
+   if(!name||[...colours.values()].filter(n=>n===name).length!==1)continue
+   const v=['1','X','2'].map(k=>row[k].values.get(colour))
+   if(!shareOK(v))continue
+   providers[name]??={source:'SporTotoHedef15',at:new Date().toISOString(),games:{},browser:true}
+   providers[name].games[game.id]=v
+  }
+ }
+ return providers
+}
+let marketContext=null
+const cacheKey='onbes.market.v1'
+function marketSetup(w){
+ marketContext?.abort?.abort()
+ const m=health?.market,end=Date.parse(w.close)
+ const active=health?.roundId===w.id&&health?.mode!=='offline'&&health?.mode!=='archive'&&Date.now()<end
+ const validRound=m?.roundId===w.id&&m?.close===w.close&&(!m.fixtures||
+  w.games.every(g=>JSON.stringify(m.fixtures[g.id])===JSON.stringify([g.time,g.home,g.away])))
+ const fixtures=w.games.map(g=>[g.id,g.time,g.home,g.away])
+ const state={w,active,end,fixtures,sources:{},last:0,abort:null}
+ marketContext=state
+ const button=$('marketRefresh')
+ button.hidden=!active
+ button.disabled=false
+ $('marketFeedback').textContent=''
+ function merge(source,cached){
+  for(const name of marketSites){
+   const rec=source?.[name],at=Date.parse(rec?.at)
+   if(!Number.isFinite(at)||at>=end||at>Date.now()+300000||Date.now()-at>48*3600000)continue
+   if(!w.games.some(g=>shareOK(rec.games?.[g.id])))continue
+   if(!state.sources[name]||at>Date.parse(state.sources[name].at))state.sources[name]={...rec,backup:cached||rec.backup}
+  }
+ }
+ if(active&&validRound){
+  merge(m.sources,false)
+  try{
+   const cache=JSON.parse(localStorage.getItem(cacheKey))
+   if(cache?.id===w.id&&cache.close===w.close&&JSON.stringify(cache.fixtures)===JSON.stringify(fixtures))merge(cache.sources,true)
+  }catch{}
+ }
+ showMarket(state)
+ if(!$('marketPanel').hidden)checkMarket()
+}
+function showMarket(state){
+ const {w,sources}=state
+ marketView(w,state.active?{roundId:w.id,close:w.close,sources}:null)
+ if(!state.active)return
+ try{
+  const save=Object.fromEntries(Object.entries(sources).filter(([,v])=>v.source==='SporTotoHedef15'))
+  if(Object.keys(save).length)localStorage.setItem(cacheKey,JSON.stringify({id:w.id,close:w.close,fixtures:state.fixtures,sources:save}))
+ }catch{}
+}
+function checkMarket(){
+ const s=marketContext
+ if(!s?.active||Date.now()-s.last<60000)return
+ if(marketSites.slice(0,3).some(n=>{
+  const r=s.sources[n]
+  return !r||r.backup||Date.now()-Date.parse(r.at)>3600000||s.w.games.some(g=>!shareOK(r.games?.[g.id]))
+ }))refreshMarket()
+}
+async function refreshMarket(){
+ const s=marketContext,button=$('marketRefresh'),notice=$('marketFeedback')
+ if(!s?.active||s.abort)return
+ if(Date.now()>=s.end){button.hidden=true;notice.textContent='Program kapandı. Yeni veri alınmaz.';return}
+ s.abort=new AbortController()
+ s.last=Date.now()
+ button.disabled=true
+ notice.textContent='Kaynaktaki tercihler kontrol ediliyor…'
+ const timeout=setTimeout(()=>s.abort?.abort(),12000)
+ try{
+  const res=await fetch('https://www.sportotohedef15.com/',{signal:s.abort.signal,mode:'cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error'})
+  if(!res.ok||Number(res.headers.get('content-length'))>2500000)throw Error()
+  const html=await res.text()
+  if(html.length>2500000||marketContext!==s)throw Error()
+  const sources=readBulletin(html,s.w)
+  if(!Object.keys(sources).length||Date.now()>=s.end)throw Error()
+  let updated=0
+  for(const [name,src] of Object.entries(sources)){
+   // Never silently replace a complete, dated set with a partial one.
+   if(Object.keys(src.games).length<Object.keys(s.sources[name]?.games||{}).length)continue
+   s.sources[name]=src
+   updated++
+  }
+  if(!updated)throw Error()
+  showMarket(s)
+  notice.textContent=updated+' platformun verisi tarayıcıdan güncellendi.'
+ }catch{
+  if(marketContext===s)notice.textContent=Object.keys(s.sources).length?'Yenileme yapılamadı. Aşağıdaki değerler belirtilen kayıt saatine aittir.':'Kaynağa ulaşılamadı veya maçlar eşleşmedi. Yeniden deneyebilirsiniz.'
+ }finally{
+  clearTimeout(timeout)
+  s.abort=null
+  if(marketContext===s)button.disabled=false
+ }
+}
+$('marketRefresh').onclick=refreshMarket
+function marketView(w,m){
  const picker=$('marketFilter'),cards=$('marketCards'),summary=$('marketStatus'),notes=$('marketSources')
  const previous=picker.value
  picker.replaceChildren(new Option('Tüm platformlar',''))
@@ -159,19 +301,18 @@ function marketView(w){
  picker.disabled=true
  picker.onchange=null
  const end=Date.parse(w.close)
- const m=health?.market
  if(!m||health?.mode==='offline'||m.roundId!==w.id||m.close!==w.close){
   summary.textContent=Date.now()>=end?'Bu arşiv için kayıtlı oynanma yüzdesi yok.':'Bu program için oynanma yüzdeleri henüz doğrulanamadı.'
   return
  }
- const valid=v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x)&&x>=0&&x<=100)&&Math.abs(v.reduce((s,x)=>s+x,0)-100)<=2
+ const valid=shareOK
  const sources=m.sources||{}
- const platforms=['Bilyoner','Nesine','Misli','Oley','Tuttur','İddaa'].filter(p=>{
+ const platforms=marketSites.filter(p=>{
   const src=sources[p],time=Date.parse(src?.at)
   return time<end&&time<=Date.now()+300000&&w.games.some(g=>valid(src.games?.[g.id]))
  })
  if(!platforms.length){
-  summary.textContent='Bu program için doğrulanabilen oynanma yüzdesi yok. Sonraki program kontrolünde yeniden denenecek.'
+  summary.textContent='Henüz doğrulanmış oynanma yüzdesi yok.'
   return
  }
  for(const p of platforms)picker.add(new Option(p,p))
@@ -186,12 +327,13 @@ function marketView(w){
   const bySource=new Map()
   for(const name of names){
    const src=sources[name]
-   const key=(src.source==='SporTotoHedef15'?'SporTotoHedef15':'Elle girilen veri')+' · '+fmt(src.at)
+   const key=(src.source==='SporTotoHedef15'?'SporTotoHedef15':'Elle girilen veri')+' · '+fmt(src.at)+(src.backup?' yedek':src.browser?' tarayıcı':'')
    if(!bySource.has(key))bySource.set(key,[])
    bySource.get(key).push(name)
   }
   for(const [key,names] of bySource){
    const line=add(notes,'div','')
+   if(sources[names[0]].backup)add(line,'strong','Son kayıt · ','marketOld')
    add(line,'span',names.join(', ')+' · ')
    if(key.startsWith('SporTotoHedef15')){
     const a=add(line,'a','SporTotoHedef15')
@@ -239,6 +381,7 @@ function selectView(active){
   $(tab.getAttribute('aria-controls')).hidden=!selected
  }
  $('copy').hidden=active!==$('allTab')
+ if(active===$('marketTab'))checkMarket()
  for(const id of ['modelLine','summary','notice'])$(id).hidden=active===$('marketTab')
 }
 for(const tab of viewTabs){
@@ -252,7 +395,7 @@ for(const tab of viewTabs){
 }
 function show(w){
  statusLine(w)
- try{marketView(w)}catch{
+ try{marketSetup(w)}catch{
   $('marketCards').replaceChildren()
   $('marketStatus').textContent='Piyasa verisi görüntülenemiyor.'
  }
@@ -323,7 +466,11 @@ function show(w){
  $('clock').textContent=s<=0?'Program kapandı · Tahminler sabitlendi':'Kalan süre · '+Math.floor(s/3600)+' sa '+Math.floor(s%3600/60)+' dk '+s%60+' sn'
  btn.disabled=s<=0||n!==15||offline()
  if(s<=0&&window.updateClosedPlan)window.updateClosedPlan()
- if(s<=0&&!shownClosed){shownClosed=true;statusLine(w)}
+ if(s<=0&&!shownClosed){
+  shownClosed=true
+  statusLine(w)
+  if(marketContext?.active)marketSetup(w)
+ }
  if(health?.checkedAt&&Date.now()-Date.parse(health.checkedAt)>7200000&&!shownStale){shownStale=true;statusLine(w)}
  }
  tick();timer=setInterval(tick,1000)
@@ -654,4 +801,4 @@ const useBudgetWeek=budgetView()
 if(location.hash==='#piyasa')selectView($('marketTab'))
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='3.9'
+document.documentElement.dataset.totoVersion='3.9.1'

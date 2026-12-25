@@ -176,8 +176,13 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 @media(max-width:740px){#marketCards{grid-template-columns:minmax(0,1fr);gap:10px}.marketIntro,.shareCard{padding:13px}}
 @media(max-width:555px){.filters{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:5px}.filters button{font-size:13px;min-height:39px;padding:7px 3px}#marketFilter{width:100%}.marketToolbar{gap:9px}}
 @media(max-width:355px){.filters button,.shareCard th,.shareCard td{font-size:12px}.shareCard th:first-child{width:29%}}
+.marketActions{display:flex;align-items:center;gap:7px;max-width:100%}
+#marketRefresh{background:#124c3c;color:#fff;font-weight:650;font-size:14px}
+#marketFeedback:not(:empty){color:#775013;font-size:13px;margin-top:10px}
+.marketOld{color:#855009;background:#fff1ce;border-radius:5px;padding:3px 5px;margin-right:4px}
+@media(max-width:555px){.marketActions{width:100%}#marketFilter{min-width:0;flex:1}}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.9</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.9.1</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
 <main><section><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <div class="tools"><select id="weeks" aria-label="Haftalık program"></select><button disabled id="copy">Tahminleri kopyala</button></div>
@@ -204,7 +209,7 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V3.9 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V3.9.1 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
@@ -278,17 +283,18 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <div id="marketPanel" role="tabpanel" aria-labelledby="marketTab" hidden>
 <article class="marketIntro">
 <div class="marketToolbar"><div><h2>Oynanma yüzdeleri</h2><div id="marketStatus" role="status">Program yükleniyor…</div></div>
-<select id="marketFilter" aria-label="Platform seç" disabled><option>Tüm platformlar</option></select></div>
+<div class="marketActions"><select id="marketFilter" aria-label="Platform seç" disabled><option>Tüm platformlar</option></select><button id="marketRefresh" type="button" hidden>Yenile</button></div></div>
+<div id="marketFeedback" role="status"></div>
 <p>Her satır bir platformun kullanıcı tercihlerini gösterir. Koyu yeşil kutular en çok işaretlenen sonuçlardır. Bu yüzdeler tahmin motorunu ve kupon seçimlerini etkilemez. Yuvarlama nedeniyle toplam %100’den farklı olabilir.</p>
 <div id="marketSources"></div></article>
 <div id="marketCards"></div></div>
 <footer>Saatler Türkiye saatidir. Tahminler kapanışta sabitlenir. Yüzdeler yuvarlama nedeniyle tam 100 etmeyebilir. 18+</footer></main>
-<script src="app.js?v=3.9"></script>
+<script src="app.js?v=3.9.1"></script>
 <script>
-if(document.documentElement.dataset.totoVersion!=='3.9'){
+if(document.documentElement.dataset.totoVersion!=='3.9.1'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V3.9 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ message.textContent="V3.9.1 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
  document.getElementById('budgetForm').replaceWith(message)
 }
 </script></html>

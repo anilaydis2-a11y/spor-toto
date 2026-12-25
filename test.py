@@ -200,12 +200,50 @@ class Market(unittest.TestCase):
 
     def test_unreachable(self):
         future=datetime.now(u.TZ)+timedelta(days=2)
-        with patch.object(self.market,'fetch',side_effect=ValueError),patch('builtins.print'),patch.object(Path,'is_file',return_value=False):
+        with patch.object(self.market,'published',return_value={}),patch.object(self.market,'fetch',side_effect=ValueError),patch('builtins.print'),patch.object(Path,'is_file',return_value=False):
             self.assertEqual(self.market.collect(dict(self.week,close=future.isoformat()))['sources'],{})
 
     def test_market_freeze(self):
         with patch.object(self.market,'fetch',side_effect=AssertionError):
             self.assertIsNone(self.market.collect(dict(self.week,close='2000-01-01T00:00:00+03:00')))
+
+    def snapshot(self,now):
+        return dict(roundId=77,close=self.week['close'],fixtures=self.market.identity(self.week),
+                    sources={'Nesine':dict(at=now.isoformat(),source='SporTotoHedef15',games={'41':[24,29,47]})})
+
+    def test_snapshot_identity(self):
+        now=datetime.fromisoformat(self.week['close'])-timedelta(hours=1)
+        r=self.snapshot(now)
+        for edit in [dict(roundId=78),dict(close=now.isoformat()),dict(fixtures={}),dict(fixtures={'41':['','A','B']})]:
+            self.assertEqual(self.market.checked_snapshot(self.week,now,dict(r,**edit)),{})
+
+    def test_snapshot_expires(self):
+        end=datetime.fromisoformat(self.week['close'])
+        now=end-timedelta(hours=1)
+        for hours in [-1,49]:
+            self.assertFalse(self.market.checked_snapshot(self.week,now,self.snapshot(now-timedelta(hours=hours))))
+        self.assertFalse(self.market.checked_snapshot(self.week,end,self.snapshot(now)))
+
+    def test_previous_publication(self):
+        now=datetime.now(u.TZ)
+        self.week['close']=(now+timedelta(days=1)).isoformat()
+        r=self.snapshot(now-timedelta(hours=3))
+        with patch.object(self.market,'fetch',side_effect=OSError),patch.object(self.market,'published',return_value=r),patch.object(Path,'is_file',return_value=False),patch('builtins.print'):
+            result=self.market.collect(self.week)['sources']['Nesine']
+        self.assertEqual(result,dict(r['sources']['Nesine'],backup=True))
+
+    def test_backup_newest(self):
+        now=datetime.fromisoformat(self.week['close'])-timedelta(hours=1)
+        old=self.snapshot(now-timedelta(hours=2))
+        new=self.snapshot(now)
+        for web,file in [(old,new),(new,old)]:
+            with patch.object(self.market,'published',return_value=web),patch.object(Path,'is_file',return_value=True),patch.object(Path,'read_text',return_value=json.dumps(file)):
+                self.assertEqual(self.market.fallback(self.week,now)['Nesine']['at'],now.isoformat())
+
+    def test_fetch_status(self):
+        with patch.object(self.market.subprocess,'run',return_value=subprocess.CompletedProcess([],0,b'error page\n403')),patch('builtins.print'):
+            with self.assertRaisesRegex(OSError,'HTTP 403'):
+                self.market.fetch()
 
     def test_oley_date_and_id(self):
         now=datetime.now(u.TZ)
