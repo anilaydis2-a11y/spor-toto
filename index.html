@@ -95,7 +95,7 @@ article,aside{background:white;border:1px solid #dbe5df;border-radius:15px;overf
 .xLogo{background:#114838;color:#d2ffa0;width:27px;height:27px;display:grid;place-items:center;border-radius:8px;font-weight:800}
 #drawCount{margin-left:auto;color:#55756a;font-size:12px;font-weight:500}
 .drawContent{padding:0 16px 12px}.drawContent p{font-size:13px;margin:0 0 12px;color:#4c665c}
-.drawGrid{display:grid;width:100%;grid-template-columns:minmax(0,1fr) 76px 76px;gap:8px;padding:10px;border:0;border-top:1px solid #e3ede6;border-radius:0;font-size:14px;align-items:center;text-align:left}
+.drawGrid{display:grid;width:100%;grid-template-columns:minmax(0,1fr) 76px;gap:8px;padding:10px;border:0;border-top:1px solid #e3ede6;border-radius:0;font-size:14px;align-items:center;text-align:left}
 .drawGrid>span{overflow-wrap:anywhere}.drawGrid>span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 .drawHead{background:#f1f6f2;color:#496b5d;font-size:12px;font-weight:700}
 button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
@@ -112,13 +112,31 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 .form35 i{font:700 12px/23px system-ui;width:23px;text-align:center;border-radius:5px;background:#eeeae1;color:#614c20}
 .form35 i.G{background:#d9efdf;color:#105236}.form35 i.M{background:#fce4de;color:#923820}
 .report35 p{color:#506b61;font-size:12px}
-@media(max-width:550px){#drawBox summary{padding:11px 9px;gap:6px;font-size:13px}#drawCount{font-size:11px}.drawContent{padding:0 9px 10px}.drawGrid{grid-template-columns:minmax(0,1fr) 48px 48px;padding:9px 2px;font-size:12px;gap:5px}.compare35,.club35{gap:5px}.compare35>div,.club35>div{padding:7px}.compare35 b{font-size:16px}.compare35 span,.club35 span{font-size:11px}.form35 i{width:18px;font:700 10px/20px system-ui}.club35 .form35{gap:2px}.inside table{font-size:11px}.inside td,.inside th{padding:6px 2px}}
+@media(max-width:550px){#drawBox summary{padding:11px 9px;gap:6px;font-size:13px}#drawCount{font-size:11px}.drawContent{padding:0 9px 10px}.drawGrid{grid-template-columns:minmax(0,1fr) 48px;padding:9px 2px;font-size:12px;gap:5px}.compare35,.club35{gap:5px}.compare35>div,.club35>div{padding:7px}.compare35 b{font-size:16px}.compare35 span,.club35 span{font-size:11px}.form35 i{width:18px;font:700 10px/20px system-ui}.club35 .form35{gap:2px}.inside table{font-size:11px}.inside td,.inside th{padding:6px 2px}}
+#modelLine{color:#1b5848;font-size:13px;font-weight:650;margin:7px 0;line-height:1.6}
+.manualOdds{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 3px}
+.manualOdds span{display:grid;grid-template-columns:auto 1fr;gap:5px;background:#f0f5f2;color:#416157;border-radius:6px;padding:4px 7px;font-size:12px;font-variant-numeric:tabular-nums}
+.manualOdds .bestOdd{background:#105441;color:white}
+.modelNote{font-size:12px;color:#49675c;font-weight:500}
+#applyCounts{background:#10483a;color:white;padding:10px 14px;font-weight:650}
+#quickApply{margin:15px 0}
+#quickApply p{font-size:13px;margin-top:7px}
+@media(max-width:490px){
+.calcGame{align-items:flex-start;position:relative;padding-block:14px}
+.calcGame label{width:100%}
+.calcGame select{position:absolute;bottom:12px;right:0;width:98px}
+.manualOdds{margin-top:10px}
+.manualOdds span{display:block;text-align:center;padding:3px 5px;font-size:11px}
+.manualOdds b{display:block}
+.modelNote{display:block;padding-right:104px}
+}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.5</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.6</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
 <main><section><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <div class="tools"><select id="weeks" aria-label="Haftalık program"></select><button disabled id="copy">Tahminleri kopyala</button></div>
 <div id="health" role="status"></div>
+<div id="modelLine"></div>
 <div id="notice" role="status"></div>
 <div class="flex">
 <div class="filters" role="tablist" aria-label="Görünüm">
@@ -130,8 +148,8 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <details id="drawBox" hidden>
 <summary><span class="xLogo">X</span><span>Beraberlik analizi</span><span id="drawCount"></span></summary>
 <div class="drawContent">
-<p>Maçlar deneysel X olasılığına göre sıralanır. Bir maça dokunarak takım formunu inceleyebilirsiniz. Ana seçim ve kupon değişmez.</p>
-<div class="drawGrid drawHead"><span>Maç</span><span>Ana X</span><span>Yeni X</span></div>
+<p>Maçlar Tümü sekmesindeki beraberlik olasılığına göre sıralanır. Ayrıntıları görmek için maça dokunun.</p>
+<div class="drawGrid drawHead"><span>Maç</span><span>X</span></div>
 <div id="drawRows"></div></div></details>
 <article><div class="grid head"><span>#</span><span>Karşılaşma</span><span>1</span><span>X</span><span>2</span><span></span></div><div id="rows"></div></article>
 <aside><details><summary>Modellerin gerçekleşen sonuçları</summary><div id="audit"></div></details></aside>
@@ -139,7 +157,7 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V3.5 ana tahmin için V3 hücum ve savunma hesabını kullanır. X 3.5 modeli lig geçmişi, beklenen goller ve son beş lig maçını değerlendirir. Form 3.5 aynı X değerini kullanır ve kalan olasılığı takım formuna göre ev sahibi ile deplasman arasında paylaştırır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V3.6 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
@@ -153,12 +171,13 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <label>Üçlü<select id="triples" aria-label="Üçlü maç sayısı"></select></label>
 </div>
 </div>
-<p id="manualHint" hidden>Bu hesap hızlı hesaptan bağımsızdır. Her maç tekli başlar. “Tekli” fiyat hesabı için tek bir sonucu temsil eder. Sonuçları seçerek en fazla 10 maçı çiftli veya üçlü yapabilirsiniz.</p>
+<p id="manualHint" hidden>Yeşil yüzde, Tümü sekmesinin ilk tercihidir. İsterseniz seçimleri değiştirin. Sıfırla, her maç için ana tahmini geri getirir. Eşitlik veya eksik tahminde “Tekli” yalnızca fiyat hesabı içindir.</p>
 <div class="totalBox" aria-live="polite" aria-atomic="true">
 <div class="priceGrid"><div>Kolon sayısı<strong id="columns"></strong></div><div>Toplam tutar<strong id="cost"></strong></div></div>
 <div id="breakdown"></div>
 <div id="mathLine"></div>
 </div>
+<div id="quickApply"><button type="button" id="applyCounts" disabled>Dağılımı maçlara uygula</button><p>Seçtiğiniz sayılara göre Tümü tahminlerinden bir liste oluşturur. Mevcut maç seçimleriniz değişir. Eksik tahminde yalnızca fiyat hesaplanır.</p></div>
 <div class="calc-actions"><span>Her kolonda 15 maç · Tam kombinasyon</span><button type="button" id="calcReset">Sıfırla</button></div>
 <div id="customPanel" hidden>
 <div id="limitText" role="status"></div>
@@ -178,7 +197,7 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <div id="fundsHelp">10 – 999.999.999 TL · Kolon başına 10 TL</div>
 <label class="budgetOpt"><input type="checkbox" id="keepFive" checked>En az 5 maç tekli kalsın</label>
 <div id="fundsError" role="alert"></div>
-<div class="tip">Yeşil kutular kupon seçimlerini, altlarındaki yüzdeler her sonucun tahmini olasılığını gösterir.</div>
+<div class="tip">Yeşil kutular bütçeye göre seçilen sonuçları gösterir. Altlarındaki 1/X/2 olasılıkları Tümü sekmesinden gelir.</div>
 </form>
 <div id="plan" hidden>
 <div class="budgetSummary" aria-live="polite">
@@ -198,12 +217,12 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <p>Tahmini eksik maçlarda seçtiğiniz sabit tekli, yalnızca fiyat hesabına girer. Sistem diğer maçları mevcut olasılıklarla değerlendirir. Eşit olasılıklarda kupon için 1, X, 2 sırası kullanılır. Kapsama oranı kâr veya ikramiye olasılığını göstermez. Bayi limitleri, iptal ve özel sonuç kararları hesaba katılmaz. Bu araç kupon göndermez ve ödeme almaz.</p></details></aside>
 </div>
 <footer>Saatler Türkiye saatidir. Tahminler kapanışta sabitlenir. Yüzdeler yuvarlama nedeniyle tam 100 etmeyebilir. 18+</footer></main>
-<script src="app.js?v=3.5"></script>
+<script src="app.js?v=3.6"></script>
 <script>
-if(document.documentElement.dataset.totoVersion!=='3.5'){
+if(document.documentElement.dataset.totoVersion!=='3.6'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V3.5 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ message.textContent="V3.6 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
  document.getElementById('budgetForm').replaceWith(message)
 }
 </script></html>

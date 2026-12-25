@@ -12,6 +12,8 @@ const trialNames={Draw35:'X 3.5',Form35:'Form 3.5'}
 let timer,health=null
 const regular=g=>g.resultKind==='regular' && g.result && !g.noterFlag && Array.isArray(g.score)
 const validP=p=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&Math.abs(p[0]+p[1]+p[2]-1)<.001
+// All user-facing picks and odds read the same published vector, including archives.
+const odds=(g,j)=>validP(g?.p)?pct(g.p[j]):'—'
 const resultText=g=>{
  if(regular(g))return g.score.join('–')+' · Sonuç '+g.result
  if(g.resultKind==='special')return 'Özel karar'+(g.decisionCode?' · Kod '+g.decisionCode:'')
@@ -24,9 +26,17 @@ function statusLine(w){
  el.replaceChildren()
  const missing=[],cached=[]
  w.games.forEach((g,i)=>{if(!validP(g.p))missing.push(i+1);if(g.cached)cached.push(i+1)})
+ const form=w.games.filter(g=>g.engine==='Form35'&&validP(g.p)).length
+ const other=w.games.length-missing.length-form
+ const archived=Date.now()>=Date.parse(w.close)
+ const parts=[]
+ if(form)parts.push('Form 3.5 · '+form+'/15')
+ if(other)parts.push((archived||offline()?'Diğer kayıtlar':'Yedek')+' · '+other+'/15')
+ if(missing.length)parts.push('Eksik · '+missing.length+'/15')
+ $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tüm sekmelerde aynı tahminler')+'  |  '+parts.join('  |  ')
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='3.5')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='3.6')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -42,22 +52,23 @@ function statusLine(w){
  if(at)add(el,'span','Son hesap · '+fmt(at))
  else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().at(-1)))
 }
-const offline=()=>!health||health.version!=='3.5'||health.mode==='offline'
+const offline=()=>!health||health.version!=='3.6'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
  return cells=>{const tr=add(t,'tr','');cells.forEach(v=>add(tr,'td',v))}
 }
 function trialPanel(panel,groups){
- const rows=groups.filter(g=>Object.keys(trialNames).every(k=>validP(g.models[k])&&pick(g.models[k])))
+ const base=g=>g.models.BaseV3||(g.engine==='V3-AD180-R8'?g.p:null)
+ const rows=groups.filter(g=>validP(base(g))&&pick(base(g))&&Object.keys(trialNames).every(k=>validP(g.models[k])&&pick(g.models[k])))
  if(!rows.length)return
- add(panel,'h3','V3.5 · Beraberlik ve form')
+ add(panel,'h3','V3 ve form modellerinin karşılaştırması')
  add(panel,'p',rows.length+' ortak maç · '+rows.filter(g=>g.result==='X').length+' beraberlik')
  const line=table(panel,['Model','Tekli doğru','İlk iki doğru','X hatası'])
- for(const [id,label] of Object.entries({main:'Ana model',...trialNames})){
+ for(const [id,label] of Object.entries({main:'V3',...trialNames})){
   let hit=0,pair=0,brier=0
   for(const g of rows){
-   const p=id==='main'?g.p:g.models[id]
+   const p=id==='main'?base(g):g.models[id]
    const rank=[0,1,2].sort((a,b)=>p[b]-p[a]||a-b)
    hit+=Number(pick(p)===g.result)
    pair+=Number(rank.slice(0,2).includes('1X2'.indexOf(g.result)))
@@ -71,8 +82,8 @@ function trialPanel(panel,groups){
 function drawList(w){
  const box=$('drawBox'),container=$('drawRows')
  container.replaceChildren()
- const entries=w.games.map((g,i)=>({g,i})).filter(({g})=>g.p&&validP(g.models?.Draw35))
- entries.sort((a,b)=>b.g.models.Draw35[1]-a.g.models.Draw35[1]||a.i-b.i)
+ const entries=w.games.map((g,i)=>({g,i})).filter(({g})=>validP(g.p))
+ entries.sort((a,b)=>b.g.p[1]-a.g.p[1]||a.i-b.i)
  box.hidden=!entries.length
  if(box.hidden)box.open=false
  $('drawCount').textContent=entries.length+' maç'
@@ -80,8 +91,7 @@ function drawList(w){
   const row=add(container,'button','','drawGrid')
   row.type='button'
   add(row,'span',String(i+1).padStart(2,'0')+' · '+g.home+' – '+g.away+(g.cached?' (son kayıt)':''))
-  add(row,'span',pct(g.p[1]))
-  add(row,'span',pct(g.models.Draw35[1]),'newX')
+  add(row,'span',odds(g,1),'newX')
   row.onclick=()=>{
    const target=$('rows').children[i]
    box.open=false
@@ -103,9 +113,7 @@ function insight(parent,g){
   add(item,'span',title)
   add(item,'b',value)
  }
- stat('Ana X',pct(g.p[1]))
- stat('X 3.5',validP(g.models?.Draw35)?pct(g.models.Draw35[1]):'—')
- stat('Ligde X',m.leagueGames?pct(m.leagueDraws/m.leagueGames):'—')
+ for(const [j,name] of ['1 · Ev sahibi','X · Beraberlik','2 · Deplasman'].entries())stat(name,odds(g,j))
  const clubs=add(box,'div','','club35')
  for(const [i,side] of ['home','away'].entries()){
   const team=m[side]
@@ -193,7 +201,7 @@ function show(w){
    if(regular(g)){scored++;correct+=Number(c===g.result)}
  }
  if(warning)add(teams,'span','Veriyi kontrol edin','flag warn')
- Array.from('1X2').forEach((k,j)=>add(r,'span',p?pct(p[j]):'—',c===k?'pill on':'pill'))
+ Array.from('1X2').forEach((k,j)=>add(r,'span',odds(g,j),c===k?'pill on':'pill'))
  add(r,'span','＋','plus')
  const body=add(match,'div','','inside')
  if(c)add(body,'strong','Seçim '+c+' · Sürpriz riski '+pct(1-ordered[0])+' · İlk iki seçenek arası '+((ordered[0]-ordered[1])*100).toFixed(1).replace('.',',')+' puan')
@@ -204,9 +212,10 @@ function show(w){
  insight(body,g)
  if(g.models){
    const tr=table(body,['Model','1','X','2','Seçim'])
-   for(const [id,label] of Object.entries({...names,...trialNames})){
+   for(const [id,label] of Object.entries({...names,BaseV3:'V3',...trialNames})){
+     if(id===g.engine)continue
      const q=id==='main'?p:g.models[id]
-     if(q)tr([label,...q.map(pct),pick(q)||'—'])
+     if(validP(q))tr([id==='main'&&g.engine==='Form35'?'Ana · Form 3.5':label,...q.map(pct),pick(q)||'—'])
    }
    add(body,'p','Karşılaştırma modelleri ana seçimi değiştirmez.')
  }
@@ -288,12 +297,23 @@ function initCoupon(){
   const left=15-Number(single.value)
   range(double,left,0);range(triple,left,left);totals()
  }
+ function defaults(){
+  return week?week.games.map(g=>pick(g.p)||'-'):Array(15).fill('-')
+ }
  function drawGames(){
   $('gameList').replaceChildren()
   marks.forEach((value,i)=>{
    const g=week?.games?.[i]
    const line=add($('gameList'),'div','','calcGame')
    const label=add(line,'label',(i+1)+'. '+(g?g.home+' – '+g.away:'Maç'))
+   if(g){
+    const values=add(label,'span','','manualOdds')
+    for(const [j,k] of Array.from('1X2').entries()){
+     const cell=add(values,'span',k+' ',pick(g.p)===k?'bestOdd':'')
+     add(cell,'b',odds(g,j))
+    }
+    add(label,'small',g.source||'Tahmin yok','modelNote')
+   }
    const sel=add(line,'select','')
    sel.id='matchChoice'+i
    label.htmlFor=sel.id
@@ -312,30 +332,38 @@ function initCoupon(){
   manual=mode
   $('byCount').setAttribute('aria-pressed',String(!mode))
   $('byGame').setAttribute('aria-pressed',String(mode))
-  $('quickPanel').hidden=mode
+  $('quickApply').hidden=$('quickPanel').hidden=mode
   $('manualHint').hidden=$('customPanel').hidden=!mode
   totals()
  }
  single.onchange=quick
  double.onchange=()=>{triple.value=String(15-Number(single.value)-Number(double.value));totals()}
  triple.onchange=()=>{double.value=String(15-Number(single.value)-Number(triple.value));totals()}
+ $('applyCounts').onclick=()=>{
+  if(!week||!week.games.every(g=>validP(g.p)))return
+  const price=couponPrice(+single.value,+double.value,+triple.value)
+  // Prime factors of the column count uniquely specify the requested distribution.
+  marks=planCoupon(week.games,price.total,5,{},price.columns).rows.map(row=>row.marks)
+  switchTo(true);drawGames()
+  $('byGame').focus()
+ }
  $('byCount').onclick=()=>switchTo(false)
  $('byGame').onclick=()=>switchTo(true)
  $('calcReset').onclick=()=>{
-  if(manual){marks.fill('-');drawGames()}else{single.value='15';quick()}
+  if(manual){marks=defaults();drawGames()}else{single.value='15';quick()}
  }
  single.value='15'
  quick();drawGames()
  return w=>{
-  if(week&&week!==w)marks.fill('-')
-  week=w;drawGames()
+  week=w;marks=defaults();drawGames()
+  $('applyCounts').disabled=!w.games.every(g=>validP(g.p))
  }
 }
 const setCouponWeek=initCoupon()
 
 // A fixed choice count is best served by the highest-probability outcomes.
 // For each price, keep the best prefix. Future factors do not depend on its marks.
-function planCoupon(games,budget,minSingles=5,manual={}){
+function planCoupon(games,budget,minSingles=5,manual={},exactColumns=null){
  if(!Number.isSafeInteger(budget)||budget<10||budget>999999999)throw Error('Geçersiz bütçe.')
  if(!Array.isArray(games)||games.length!==15)throw Error('Hesaplama için 15 maçlık program gerekli.')
  let states=new Map([[1,{columns:1,multi:0,coverage:1,rows:[]}]])
@@ -365,9 +393,11 @@ function planCoupon(games,budget,minSingles=5,manual={}){
  // 2^d * 3^t uniquely fixes both counts, so equal-price paths have the same constraints.
  let best=null
  for(const state of states.values()){
+  if(exactColumns!==null&&state.columns!==exactColumns)continue
   if(!best||state.coverage>best.coverage+1e-14||
       (Math.abs(state.coverage-best.coverage)<=1e-14&&state.columns<best.columns))best=state
  }
+ if(!best)throw Error('Bu dağılım uygulanamıyor.')
  return {...best,cost:best.columns*10,remaining:budget-best.columns*10}
 }
 function readFunds(raw){
@@ -451,13 +481,14 @@ function budgetView(){
    const teams=add(row,'div','','teams')
    add(teams,'span',g.home,'team');add(teams,'span',' – ','sep');add(teams,'span',g.away,'team')
    add(teams,'span',weight===null?'Sizin seçiminiz':'Kapsama '+pct(weight),'info')
+   if(g.p&&g.engine!=='Form35')add(teams,'span',g.source||'Kayıtlı tahmin','info')
    const signs=add(row,'div','','signs')
    signs.setAttribute('role','group')
    signs.setAttribute('aria-label','Seçimler '+marks.split('').join(', '))
    Array.from('1X2').forEach((k,j)=>{
     const outcome=add(signs,'div','','outcome')
     add(outcome,'span',k,marks.includes(k)?'marked':'')
-    add(outcome,'small',weight===null?'—':pct(g.p[j]))
+    add(outcome,'small',odds(g,j))
    })
    add(row,'span',kind,'kind kind'+size)
    lines.push((i+1)+'. '+name+' · '+marks.split('').join('/')+' · '+kind+(weight===null?' (manuel)':''))
@@ -478,4 +509,4 @@ function budgetView(){
 const useBudgetWeek=budgetView()
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='3.5'
+document.documentElement.dataset.totoVersion='3.6'

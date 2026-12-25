@@ -121,6 +121,18 @@ class Lifecycle(unittest.TestCase):
         for g in u.read_state()[0]['games']:
             self.assertEqual(g['p'],[.4,.35,.25])
             self.assertEqual(g['result'],'X')
+    def test_old_closed_form_is_immutable(self):
+        self.seed()
+        state=u.read_state()
+        g=state[0]['games'][0]
+        g.update(engine=u.ENGINE,models={'Form35':[.3,.4,.3]})
+        u.write_json(u.path,state)
+        self.clock.now.return_value=datetime.fromisoformat(self.close)
+        self.assertEqual(u.update()['mode'],'archive')
+        closed=u.read_state()[0]['games'][0]
+        self.assertEqual(closed['engine'],u.ENGINE)
+        self.assertEqual(closed['p'],g['p'])
+
     def test_early_result(self):
         self.games[0].update(u.outcome(dict(fullTimeWin=1,noterWin=1)))
         with self.assertRaises(ValueError):u.update()
@@ -169,6 +181,21 @@ assert.equal(f.readFunds('999.999.999 TL'),999999999)
 const g=Array.from({length:15},()=>({p:[.6,.3,.1]}))
 for(const [b,c] of [[10,10],[19,10],[20,20],[999999999,590490]])assert.equal(f.planCoupon(g,b).cost,c)
 assert.equal(f.planCoupon(g,999999999,0).cost,143489070)
+const dates=Array.from({length:15},(_,i)=>({p:[[.3,.5,.2],[.3,.2,.5],[.5,.2,.3]][i%3],models:{Draw35:[.9,.05,.05]}}))
+const before=JSON.stringify(dates)
+assert.equal(f.planCoupon(dates,10).rows.map(x=>x.marks).join(''),'X21'.repeat(5))
+for(let s=5;s<=15;s++)for(let d=0;d<=15-s;d++){
+ const t=15-s-d,price=f.couponPrice(s,d,t)
+ const plan=f.planCoupon(dates,price.total,5,{},price.columns)
+ assert.equal(plan.cost,price.total)
+ assert.deepEqual([1,2,3].map(n=>plan.rows.filter(r=>r.size===n).length),[s,d,t])
+ plan.rows.forEach(({marks,size},i)=>{
+  const p=dates[i].p
+  const order=[0,1,2].sort((a,b)=>p[b]-p[a])
+  assert.equal(marks,order.slice(0,size).sort().map(j=>'1X2'[j]).join(''))
+ })
+}
+assert.equal(before,JSON.stringify(dates))
 g[0].p=null
 assert.throws(()=>f.planCoupon(g,10))
 const r=f.planCoupon(g,30,5,{0:'X'})
@@ -264,10 +291,12 @@ class Trial35(unittest.TestCase):
         self.assertEqual(self.models['Draw35'][1],self.models['Form35'][1])
         self.assertAlmostEqual(self.models['Draw35'][0]/self.models['Draw35'][2],self.p[0]/self.p[2])
 
-    def test_unchanged_main(self):
+    def test_form_primary(self):
         g=fixture()
         u.predict(g,{},dict(E0=self.fit),datetime.now(u.TZ))
-        self.assertEqual(g['p'],self.p)
+        self.assertEqual(g['p'],self.models['Form35'])
+        self.assertEqual(g['engine'],'Form35')
+        self.assertEqual(g['models']['BaseV3'],self.p)
         self.assertEqual(g['insight35'],self.info)
         self.assertEqual(g['models']['Form35'],self.models['Form35'])
 
@@ -278,6 +307,35 @@ class Trial35(unittest.TestCase):
         u.predict(fresh,g,{},datetime.now(u.TZ))
         self.assertTrue(fresh['cached'])
         self.assertEqual(fresh['insight35'],g['insight35'])
+
+        self.assertEqual(fresh['engine'],'Form35')
+        self.assertEqual(fresh['p'],self.models['Form35'])
+        self.assertEqual(fresh['models']['BaseV3'],self.p)
+        self.assertEqual(fresh['computedAt'],g['computedAt'])
+
+    def test_previous_form_cache(self):
+        old=dict(fixture(),league='E0',engine=u.ENGINE,p=self.p,models=dict(self.models))
+        g=fixture()
+        u.predict(g,old,{},datetime.now(u.TZ))
+        self.assertEqual(g['p'],self.models['Form35'])
+        self.assertTrue(g['cached'])
+        self.assertNotIn('BaseV3',old['models'])
+        self.assertIn('Form 3.5',g['source'])
+
+    def test_bad_primary(self):
+        state=json.loads(Path('program.json').read_text(encoding='utf-8-sig'))
+        g=state[0]['games'][0]
+        g.update(p=[.5,.2,.3],engine='Form35',models={'Form35':[.3,.2,.5]})
+        with self.assertRaisesRegex(ValueError,'Form 3.5'):u.validate(state)
+
+    def test_short_training_fallback(self):
+        g=fixture()
+        fit=e.League(self.rows[-60:],self.day)
+        fit.audit={}
+        u.predict(g,{},dict(E0=fit),datetime.now(u.TZ))
+        self.assertEqual(g['engine'],u.ENGINE)
+        self.assertIn('Yedek',g['source'])
+        self.assertEqual(g['p'],e.variants(fit,'hull','liverpool')['V3'])
 
     def test_diagnostic_error_isolated(self):
         g=fixture()

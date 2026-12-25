@@ -1,4 +1,4 @@
-"""Spor Toto V3.5. Forecasts freeze at sales close."""
+"""Spor Toto V3.6. Forecasts freeze at sales close."""
 import json
 import os
 import csv
@@ -17,7 +17,7 @@ TZ = ZoneInfo('Europe/Istanbul')
 # Also work with the previous workflow during the two-step installation.
 path = Path('program.json') if os.getenv('TOTO_ROOT')=='1' or not Path('docs/program.json').exists() else Path('docs/program.json')
 STATUS = Path('status.json')
-VERSION = '3.5'
+VERSION = '3.6'
 ENGINE = 'V3-AD180-R8'
 DATA_ERRORS = (ValueError, TypeError, KeyError, AttributeError, subprocess.CalledProcessError, csv.Error)
 
@@ -182,6 +182,16 @@ def leagues(games,day):
             print(c,'ana veri',end,'ek skor',len(extra),'durum',status)
     return result
 
+def select_primary(g):
+    """Publish one distribution per fixture. Only called for the open round."""
+    if not valid(g['p']):return
+    models=dict(g.get('models') or {})
+    if g['engine']==ENGINE and valid(models.get('Form35')):
+        models['BaseV3']=g['p']
+        g.update(engine='Form35',p=models['Form35'],models=models)
+    label={'Form35':'Form 3.5',ENGINE:'Yedek · V3','daily':'Yedek · Günlük'}[g['engine']]
+    g['source']=label+(' · Son geçerli hesap' if g.get('cached') else '')
+
 def predict(g,prev,fits,now):
     c=league_code(g)
     g.update(p=None,source='Veri yetersiz',engine='none')
@@ -198,13 +208,13 @@ def predict(g,prev,fits,now):
         options={}
     p=options.get('V3')
     through=str(fit.rows[-1][0]) if fit and fit.rows else ''
-    cached=prev.get('engine')==ENGINE and (not valid(p) or (prev.get('dataThrough') or '')>through)
+    cached=prev.get('engine') in (ENGINE,'Form35') and (not valid(p) or (prev.get('dataThrough') or '')>through)
     if valid(p) and not cached:
         g.update(p=p,source='V3 · Hücum / savunma',engine=ENGINE,league=c,
                  dataThrough=through,sample=[fit.names[h],fit.names[a]],
                  models={k:v for k,v in options.items() if k!='V3' and valid(v)},
                  audit=fit.audit,computedDay=fit.day.isoformat())
-        # Diagnostic models are isolated. An unavailable diagnostic must not remove V3.
+        # Keep the V3 distribution if form training is unavailable.
         try:
             extra,details=analyze35(fit,h,a,p)
             if all(valid(q) for q in extra.values()):
@@ -223,8 +233,9 @@ def predict(g,prev,fits,now):
     if cached:
         for k in ('p','engine','league','dataThrough','sample','models','audit','computedDay','computedAt','insight35'):
             if k in prev:g[k]=prev[k]
-        g.update(source='Son geçerli hesap · '+('V3' if prev['engine']==ENGINE else 'Günlük'),cached=True)
-    elif g['p']:
+        g['cached']=True
+    select_primary(g)
+    if not cached and g['p']:
         unchanged=all(g.get(k)==prev.get(k) for k in ('p','engine','dataThrough','computedDay','models','sample','insight35'))
         g['computedAt']=(prev.get('computedAt') if unchanged else None) or now.isoformat(timespec='seconds')
 
@@ -238,6 +249,8 @@ def validate(state):
         for g in w['games']:
             if 'p' not in g or (g['p'] is not None and not valid(g['p'])):raise ValueError('Geçersiz olasılık')
             if g.get('models') and (not g['p'] or not all(valid(v) for v in g['models'].values())): raise ValueError('Model hatası')
+            if g.get('engine')=='Form35' and (not valid(g['p']) or g['p']!=(g.get('models') or {}).get('Form35')):
+                raise ValueError('Ana tahmin Form 3.5 ile uyuşmuyor')
             if g.get('result') not in (None,'1','X','2'): raise ValueError('Sonuç kodu')
             if g.get('resultKind')=='regular':
                 sc=g.get('score')
@@ -320,7 +333,7 @@ def update():
     mode=('archive' if not current else 'empty' if len(missing)==15 else
           'partial' if missing else 'cached' if cached else 'ok')
     write_json(path,state)
-    return dict(mode=mode,checkedAt=end.isoformat(timespec='seconds'),missing=missing,
+    return dict(mode=mode,formCount=sum(g.get('engine')=='Form35' for g in active['games']),checkedAt=end.isoformat(timespec='seconds'),missing=missing,
                 cached=cached,resultDelays=late,roundId=active['id'],version=VERSION)
 
 def run():
@@ -335,14 +348,14 @@ def run():
     write_json(STATUS,info)
     if path.parent==Path('docs'):write_json(path.parent/'status.json',info)
     count=sum(g['p'] is not None for g in read_state()[0]['games'])
-    analysed=sum('Draw35' in g.get('models',{}) for g in read_state()[0]['games'])
-    print('V3.5 • Beraberlik ve form',analysed,'/ 15')
-    print('V3.5',info['mode'],count,'/ 15',info)
+    analysed=sum(g.get('engine')=='Form35' for g in read_state()[0]['games'])
+    print('V3.6 • Ana model Form 3.5',analysed,'/ 15')
+    print('V3.6',info['mode'],count,'/ 15',info)
     if info['mode'] in ('empty','offline','partial','cached') or info.get('resultDelays'):
         print('::warning::Veri kontrolü gerekli. Durum',info['mode'],'Eksik maçlar',info.get('missing',[]))
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as f:
-            f.write(f"### Spor Toto V3.5 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 form ve beraberlik analizi · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
+            f.write(f"### Spor Toto V3.6 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 Form 3.5 · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
     return info
 
 if __name__=='__main__':
@@ -350,4 +363,10 @@ if __name__=='__main__':
         state=read_state()
         info=json.loads(STATUS.read_text())
         if not state or info['version']!=VERSION or state[0]['id']!=info['roundId'] or info['mode'] not in {'empty','partial','offline','archive','ok','cached'}:raise ValueError('Durum ve program farklı')
+        if info['mode'] not in ('offline','archive'):
+            games=state[0]['games']
+            if info.get('formCount')!=sum(g.get('engine')=='Form35' for g in games):
+                raise ValueError('Form 3.5 sayısı uyuşmuyor')
+            if any(valid((g.get('models') or {}).get('Form35')) and g.get('engine')!='Form35' for g in games):
+                raise ValueError('Açık programda form modeli etkin değil')
     else:run()
