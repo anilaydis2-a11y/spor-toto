@@ -164,6 +164,47 @@ class Interface(unittest.TestCase):
         self.assertNotIn('riskLine',h)
         for el in re.findall(r"\$\('([^']+)'\)",j):
             self.assertIn('id="'+el+'"',h)
+    def test_strategy_control(self):
+        html=Path('index.html').read_text()
+        self.assertEqual(re.findall('name="target" value="([0-9]+)"',html),['15','14','13','12'])
+        self.assertIn('name="target" value="15" checked',html)
+
+    def test_strategy_math(self):
+        subprocess.run(['node','-e',"""
+const src=require('fs').readFileSync('app.js','utf8'),assert=require('assert/strict')
+const plan=Function(src.slice(src.indexOf('const validP='),src.indexOf('const resultText='))+
+src.slice(src.indexOf('const MAX_COLUMNS='),src.indexOf('function initCoupon'))+
+src.slice(src.indexOf('function planCoupon'),src.indexOf('function budgetView'))+'return planCoupon')()
+const g=Array.from({length:15},(_,i)=>({p:[[.42,.32,.26],[.39,.24,.37],[.71,.15,.14],[.44,.30,.26]][i%4]}))
+const best=[0,0,0,0]
+function brute(i,cols,pmf){
+ if(i===15){
+  let cum=0
+  for(let k=0;k<4;k++){
+   cum+=pmf[k]
+   best[k]=Math.max(best[k],cum)
+  }
+  return
+ }
+ const p=[...g[i].p].sort((a,b)=>b-a)
+ for(let n=1;n<=3&&cols*n<=12;n++){
+  const q=p.slice(0,n).reduce((s,x)=>s+x,0)
+  brute(i+1,cols*n,pmf.map((v,j)=>q*v+(1-q)*(pmf[j-1]||0)))
+ }
+}
+brute(0,1,[1,0,0,0])
+for(let k=0;k<=3;k++){
+ const x=plan(g,120,{},null,15-k)
+ assert(Math.abs(x.coverage-best[k])<1e-12)
+ assert(x.cost<=120&&x.rows.length===15)
+ assert(plan(g,999999999,{},null,15-k).columns<=2500)
+}
+assert.throws(()=>plan(g,100,{},null,11))
+g[0].p=null
+assert.throws(()=>plan(g,100,{0:'X'},null,13))
+assert.equal(plan(g,100,{0:'X'}).coverage,null)
+"""],check=True)
+
     def test_js(self):
         subprocess.run(['node','--check','app.js'],check=True)
         subprocess.run(['node','-e',"""

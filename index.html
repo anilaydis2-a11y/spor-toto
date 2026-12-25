@@ -138,8 +138,20 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 #examples table{font-variant-numeric:tabular-nums}
 #examples td,#examples th{text-align:right;white-space:nowrap}
 @media(max-width:550px){#examples td,#examples th{padding:7px 3px;font-size:11px}.capNote{font-size:12px;padding:10px}.capNote strong{font-size:13px}}
+#strategy{border:0;min-width:0;margin:0 0 16px;padding:0}
+#strategy legend{font-size:16px;font-weight:700;padding:0}
+.targetOptions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px;border-radius:12px;background:#edf4f0;margin:9px 0}
+.targetOptions label{position:relative;cursor:pointer}
+.targetOptions input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:inherit}
+.targetOptions span{display:block;border-radius:9px;text-align:center;font-weight:750;color:#345847;line-height:42px;font-size:16px}
+.targetOptions input:checked+span{color:white;background:#10483a}
+.targetOptions input:focus-visible+span{outline:3px solid #37916e;outline-offset:1px}
+.targetOptions input:disabled+span{opacity:.45}
+.targetOptions input:disabled{cursor:not-allowed}
+#strategyHint{color:#466757;font-size:13px}
+#planWeek{overflow-wrap:anywhere}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.7</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.8</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
 <main><section><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <div class="tools"><select id="weeks" aria-label="Haftalık program"></select><button disabled id="copy">Tahminleri kopyala</button></div>
@@ -165,7 +177,7 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V3.7 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V3.8 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
@@ -201,6 +213,16 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 </div>
 <div id="budgetPanel" role="tabpanel" aria-labelledby="budgetTab" hidden>
 <form id="budgetForm" novalidate>
+<fieldset id="strategy" aria-describedby="strategyHint">
+<legend>Kupon stratejisi</legend>
+<div class="targetOptions">
+<label><input type="radio" name="target" value="15" checked><span>15</span></label>
+<label><input type="radio" name="target" value="14"><span>14+</span></label>
+<label><input type="radio" name="target" value="13"><span>13+</span></label>
+<label><input type="radio" name="target" value="12"><span>12+</span></label>
+</div>
+<div id="strategyHint" aria-live="polite">En az bir kolonda 15 maçın tamamını bilme olasılığını artırmayı hedefler.</div>
+</fieldset>
 <label for="funds" class="budgetLabel">Toplam kupon bütçesi</label>
 <div id="manualData"></div>
 <div class="entry"><div class="amount"><input id="funds" inputmode="numeric" type="text" autocomplete="off" placeholder="Örn. 1.000" aria-describedby="fundsHelp fundsError"><span>TL</span></div><button type="submit">Kupon oluştur</button></div>
@@ -221,18 +243,18 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <div id="planGames"></div>
 </article>
 </div>
-<aside><details><summary>En düşük risk nasıl hesaplanıyor?</summary>
-<p>Tekli seçim en yüksek olasılıklı sonucu, çiftli seçim en yüksek iki sonucu, üçlü seçim 1, X ve 2’nin tamamını kapsar. İşaretlenen sonuçların olasılıkları her maç için toplanır. Maçların bağımsız olduğu varsayılarak 15 değer çarpılır. Risk, en az bir maçın bu seçimlerin dışında kalma olasılığıdır.</p>
-<p>Her çiftli kolon sayısını ikiye, her üçlü üçe katlar. Bütçeye ve kupon başına 2.500 kolon sınırına uyan tam kombinasyonlar arasında en yüksek kapsama seçilir. Eşitlikte daha ucuz kupon tercih edilir. Tüm bütçenin harcanması gerekmez.</p>
+<aside><details><summary>Kupon hedefi nasıl hesaplanıyor?</summary>
+<p>Tekli seçim en yüksek olasılıklı sonucu, çiftli seçim en yüksek iki sonucu, üçlü seçim 1, X ve 2’nin tamamını kapsar. İşaretlenen sonuçların olasılıkları her maç için toplanır. Maçların bağımsız olduğu varsayılır. 15 hedefi için bu 15 değer çarpılır. 14+, 13+ ve 12+ hedeflerinde sırasıyla en fazla bir, iki ve üç maçın seçimlerin dışında kaldığı durumların olasılıkları toplanır. Örneğin 13+ hedefi 13, 14 ve 15 doğruyu kapsar.</p>
+<p>Her çiftli kolon sayısını ikiye, her üçlü üçe katlar. Bütçeye ve kupon başına 2.500 kolon sınırına uyan tam kombinasyonlar arasında seçilen hedefe ulaşma olasılığı en yüksek olan kupon seçilir. Farklı hedefler aynı kuponu verebilir. Eşitlikte daha ucuz kupon tercih edilir. Tüm bütçenin harcanması gerekmez.</p>
 <p>Tahmini eksik maçlarda seçtiğiniz sabit tekli, yalnızca fiyat hesabına girer. Sistem diğer maçları mevcut olasılıklarla değerlendirir. Eşit olasılıklarda kupon için 1, X, 2 sırası kullanılır. Kapsama oranı kâr veya ikramiye olasılığını göstermez. Diğer bayi limitleri, iptal ve özel sonuç kararları hesaba katılmaz. Bu araç kupon göndermez ve ödeme almaz.</p></details></aside>
 </div>
 <footer>Saatler Türkiye saatidir. Tahminler kapanışta sabitlenir. Yüzdeler yuvarlama nedeniyle tam 100 etmeyebilir. 18+</footer></main>
-<script src="app.js?v=3.7"></script>
+<script src="app.js?v=3.8"></script>
 <script>
-if(document.documentElement.dataset.totoVersion!=='3.7'){
+if(document.documentElement.dataset.totoVersion!=='3.8'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V3.7 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ message.textContent="V3.8 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
  document.getElementById('budgetForm').replaceWith(message)
 }
 </script></html>

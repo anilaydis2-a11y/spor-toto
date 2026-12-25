@@ -36,7 +36,7 @@ function statusLine(w){
  $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tüm sekmelerde aynı tahminler')+'  |  '+parts.join('  |  ')
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='3.7')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='3.8')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -52,7 +52,7 @@ function statusLine(w){
  if(at)add(el,'span','Son hesap · '+fmt(at))
  else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().at(-1)))
 }
-const offline=()=>!health||health.version!=='3.7'||health.mode==='offline'
+const offline=()=>!health||health.version!=='3.8'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
@@ -386,15 +386,23 @@ function initCoupon(){
 const setCouponWeek=initCoupon()
 
 // A fixed choice count is best served by the highest-probability outcomes.
-// For each price, keep the best prefix. Future factors do not depend on its marks.
-function planCoupon(games,budget,manual={},exactColumns=null){
+// For each price, retain every non-dominated CDF of misses up to the chosen limit.
+function planCoupon(games,budget,manual={},exactColumns=null,target=15){
+ if(![12,13,14,15].includes(target))throw Error('Geçersiz kupon hedefi.')
+ const misses=15-target
+ // cdf[j] = P(at most j misses). Extending by a match combines adjacent
+ // entries with nonnegative weights, preserving componentwise dominance.
+ const dominates=(a,b)=>a.cdf.every((v,j)=>v>=b.cdf[j])
  if(!Number.isSafeInteger(budget)||budget<10||budget>999999999)throw Error('Geçersiz bütçe.')
  if(!Array.isArray(games)||games.length!==15)throw Error('Hesaplama için 15 maçlık program gerekli.')
- let states=new Map([[1,{columns:1,coverage:1,rows:[]}]])
+ let states=new Map([[1,[{columns:1,cdf:Array(misses+1).fill(1),rows:[]}] ]])
+ let partial=false
  games.forEach(({p},i)=>{
   if(!validP(p)){
    if(!['1','X','2'].includes(manual[i]))throw Error((i+1)+'. maç için tekli seçim gerekli.')
-   for(const state of states.values())state.rows.push({size:1,marks:manual[i],manual:true,weight:null})
+   if(misses)throw Error('Bu hedef için 15 maçın da tahmini gerekli.')
+   partial=true
+   for(const group of states.values())for(const state of group)state.rows.push({size:1,marks:manual[i],manual:true,weight:null})
    return
   }
   const sum=p[0]+p[1]+p[2]
@@ -404,25 +412,32 @@ function planCoupon(games,budget,manual={},exactColumns=null){
    const chosen=order.slice(0,k).sort((a,b)=>a-b)
    const weight=k===3?1:Math.min(1,chosen.reduce((s,j)=>s+p[j],0)/sum)
    const row={size:k,weight,marks:chosen.map(j=>'1X2'[j]).join('')}
-   for(const prev of states.values()){
-    const columns=prev.columns*k
+   for(const [count,group] of states){
+    const columns=count*k
     if(columns>MAX_COLUMNS||columns*COLUMN_TL>budget)continue
-    const coverage=prev.coverage*weight
-    const old=next.get(columns)
-    if(!old||coverage>old.coverage)next.set(columns,{columns,coverage,rows:[...prev.rows,row]})
+    let frontier=next.get(columns)||[]
+    for(const prev of group){
+     const cdf=prev.cdf.map((v,j)=>weight*v+(1-weight)*(j?prev.cdf[j-1]:0))
+     const candidate={columns,cdf,rows:[...prev.rows,row]}
+     if(frontier.some(old=>dominates(old,candidate)))continue
+     frontier=frontier.filter(old=>!dominates(candidate,old))
+     frontier.push(candidate)
+    }
+    next.set(columns,frontier)
    }
   }
   states=next
  })
  // 2^d * 3^t uniquely fixes both counts, so equal-price paths have the same constraints.
  let best=null
- for(const state of states.values()){
+ for(const group of states.values())for(const state of group){
+  state.coverage=state.cdf[misses]
   if(exactColumns!==null&&state.columns!==exactColumns)continue
   if(!best||state.coverage>best.coverage+1e-14||
       (Math.abs(state.coverage-best.coverage)<=1e-14&&state.columns<best.columns))best=state
  }
  if(!best)throw Error('Bu dağılım uygulanamıyor.')
- return {...best,cost:best.columns*COLUMN_TL,remaining:budget-best.columns*COLUMN_TL}
+ return {...best,target,coverage:partial?null:best.coverage,cost:best.columns*COLUMN_TL,remaining:budget-best.columns*COLUMN_TL}
 }
 function readFunds(raw){
  const s=raw.trim().replace(/\s*(tl|₺)$/i,'').trim()
@@ -431,7 +446,7 @@ function readFunds(raw){
  return Number.isSafeInteger(n)&&n>=10&&n<=999999999?n:null
 }
 function budgetView(){
- let week=null,serial=0,manual={},needs=[]
+ let week=null,serial=0,manual={},needs=[],previousMarks=''
  const input=$('funds'),result=$('plan'),err=$('fundsError')
  const number=n=>n.toLocaleString('tr-TR')
  const money=n=>number(n)+' TL'
@@ -442,11 +457,27 @@ function budgetView(){
   $('planCopy').textContent='Listeyi kopyala'
   input.removeAttribute('aria-invalid')
  }
+ const targets=[...$('strategy').querySelectorAll('input')]
+ const currentTarget=()=>Number(targets.find(r=>r.checked).value)
+ const title=n=>n===15?'15 doğru':n+'+ doğru'
+ function explain(){
+  const n=currentTarget()
+  $('strategyHint').textContent=needs.length?'Eksik tahmin var. 14+, 13+ ve 12+ için tüm maçların olasılıkları gerekli.':
+   n===15?'En az bir kolonda 15 maçın tamamını bilme olasılığını artırmayı hedefler.':
+   'En az bir kolonda '+n+' veya daha fazla doğru hedeflenir. En fazla '+(15-n)+' maç seçimlerin dışında kalabilir.'
+ }
+ for(const radio of targets)radio.onchange=()=>{
+  explain()
+  if(!result.hidden)run(true)
+ }
  function configure(w){
   week=w;manual={};needs=[];clear()
   const el=$('manualData')
   el.replaceChildren()
   w.games.forEach((g,i)=>{if(!validP(g.p))needs.push(i)})
+  for(const r of targets)r.disabled=needs.length>0&&r.value!=='15'
+  if(needs.length)targets[0].checked=true
+  explain()
   if(needs.length===15){
    add(el,'strong','Hiçbir maçın tahmini doğrulanamadı. Otomatik kupon beklemede. Maliyet için Kupon Hesapla sekmesini kullanın.')
   }else if(needs.length){
@@ -466,7 +497,7 @@ function budgetView(){
   if(!$('budgetMessage').textContent.includes('Kapanmış program'))$('budgetMessage').textContent='Kapanmış program · Yalnızca örnek hesap. '+$('budgetMessage').textContent
   $('planCopy').textContent='Arşivi kopyala'
  }
- function run(){
+ function run(changedTarget=false){
   clear()
   const budget=readFunds(input.value)
   if(budget===null){
@@ -479,7 +510,7 @@ function budgetView(){
   if(needs.length===15){err.textContent='Tahminler bekleniyor.';return}
   const absent=needs.filter(i=>!manual[i])
   if(absent.length){err.textContent=absent.map(i=>(i+1)+'. maç').join(', ')+' için tekli seçim gerekli.';return}
-  try{plan=planCoupon(week.games,budget,manual)}
+  try{plan=planCoupon(week.games,budget,manual,null,currentTarget())}
   catch(e){err.textContent=e.message;return}
   input.value=number(budget)
   $('spend').textContent=money(plan.cost)
@@ -487,6 +518,9 @@ function budgetView(){
   $('colCount').textContent=number(plan.columns)
   $('comboTypes').textContent=['tekli','çiftli','üçlü'].map((name,i)=>plan.rows.filter(r=>r.size===i+1).length+' '+name).join(' · ')
   const notes=[]
+  const marks=plan.rows.map(row=>row.marks).join(' ')
+  if(changedTarget&&marks===previousMarks)notes.push('Bu bütçede iki hedef için de aynı seçimler öne çıkıyor.')
+  previousMarks=marks
   if(offline())notes.push('Program doğrulanamadı. Bu liste yalnızca örnektir.')
   if(needs.length)notes.push(needs.length+' seçim size ait. Bu maçların olasılıkları bilinmiyor.')
   if(week.games.some(g=>g.p&&!pick(g.p)))notes.push('Eşit ilk tercihlerde 1, X, 2 sırası kullanıldı.')
@@ -495,9 +529,10 @@ function budgetView(){
   if(week.games.some(g=>g.cached))notes.unshift('Bazı maçlarda son geçerli hesap kullanıldı.')
   if(Date.now()>=Date.parse(week.close))notes.unshift('Kapanmış program · Yalnızca örnek hesap.')
   $('budgetMessage').textContent=notes.join(' ')
-  $('planWeek').textContent=week.name
+  const caption=week.name+' · '+title(plan.target)
+  $('planWeek').textContent=caption
   $('planGames').replaceChildren()
-  const lines=[week.name+' · '+number(plan.columns)+' kolon · '+money(plan.cost)]
+  const lines=[caption+' · '+number(plan.columns)+' kolon · '+money(plan.cost)]
   plan.rows.forEach(({size,weight,marks},i)=>{
    const g=week.games[i],name=g.home+' – '+g.away,kind=['','Tekli','Çiftli','Üçlü'][size]
    const row=add($('planGames'),'div','','budgetGrid')
@@ -532,4 +567,4 @@ function budgetView(){
 const useBudgetWeek=budgetView()
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='3.7'
+document.documentElement.dataset.totoVersion='3.8'
