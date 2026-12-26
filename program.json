@@ -1,5 +1,1137 @@
 [
  {
+  "id": 1553,
+  "name": "25. Oyun Programı",
+  "close": "2026-12-29T22:25:00+03:00",
+  "games": [
+   {
+    "home": "Hull City",
+    "away": "Leeds United",
+    "time": "2026-12-29T22:30:00+03:00",
+    "id": 3414427,
+    "feed": "round",
+    "homeId": 343,
+    "awayId": 355,
+    "tournament": 43,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": [
+     0.41338529055395806,
+     0.301640790312232,
+     0.2849739191338099
+    ],
+    "source": "Form 3.5",
+    "engine": "Form35",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     16,
+     54
+    ],
+    "models": {
+     "Elo": [
+      0.4238441284028499,
+      0.2648936170212766,
+      0.31126225457587353
+     ],
+     "Mix": [
+      0.41700459407015406,
+      0.2788215552405412,
+      0.30417385068930475
+     ],
+     "DC": [
+      0.4025104888820166,
+      0.308058635170689,
+      0.2894308759472944
+     ],
+     "Lig": [
+      0.4103084053952633,
+      0.312605253562733,
+      0.2770863410420037
+     ],
+     "X": [
+      0.4033342372243755,
+      0.3045279289159031,
+      0.2921378338597214
+     ],
+     "Draw35": [
+      0.4050086133710086,
+      0.301640790312232,
+      0.2933505963167594
+     ],
+     "Form35": [
+      0.41338529055395806,
+      0.301640790312232,
+      0.2849739191338099
+     ],
+     "BaseV3": [
+      0.4101650597374582,
+      0.2927494934598058,
+      0.29708544680273596
+     ]
+    },
+    "audit": {
+     "primaryThrough": "2026-12-21",
+     "added": 0,
+     "status": "primary"
+    },
+    "computedDay": "2026-12-26",
+    "insight35": {
+     "goals": [
+      1.1875,
+      0.9644
+     ],
+     "home": {
+      "n": 5,
+      "points": 10,
+      "draws": 1,
+      "gf": 9,
+      "ga": 5,
+      "form": "GBGGM"
+     },
+     "away": {
+      "n": 5,
+      "points": 10,
+      "draws": 1,
+      "gf": 8,
+      "ga": 3,
+      "form": "GMGBG"
+     },
+     "trained": 776,
+     "leagueDraws": 47,
+     "leagueGames": 160,
+     "through": "2026-12-21"
+    },
+    "computedAt": "2026-12-26T19:41:55+03:00"
+   },
+   {
+    "home": "Tottenham",
+    "away": "Brighton",
+    "time": "2026-12-29T22:30:00+03:00",
+    "id": 3414426,
+    "feed": "round",
+    "homeId": 226,
+    "awayId": 219,
+    "tournament": 43,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": [
+     0.2499694504832425,
+     0.306386450402738,
+     0.4436440991140195
+    ],
+    "source": "Form 3.5",
+    "engine": "Form35",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     92
+    ],
+    "models": {
+     "Elo": [
+      0.28703917555510616,
+      0.2648936170212766,
+      0.44806720742361716
+     ],
+     "Mix": [
+      0.2785553967209038,
+      0.2686944573876228,
+      0.45275014589147333
+     ],
+     "DC": [
+      0.2627207406596986,
+      0.2871970522079748,
+      0.45008220713232655
+     ],
+     "Lig": [
+      0.2735074258078795,
+      0.29457613280425204,
+      0.43191644138786844
+     ],
+     "X": [
+      0.26442452072740863,
+      0.28770715070457864,
+      0.4478683285680126
+     ],
+     "Draw35": [
+      0.25749020308671466,
+      0.306386450402738,
+      0.4361233465105473
+     ],
+     "Form35": [
+      0.2499694504832425,
+      0.306386450402738,
+      0.4436440991140195
+     ],
+     "BaseV3": [
+      0.2700716178867015,
+      0.272495297753969,
+      0.45743308435932944
+     ]
+    },
+    "audit": {
+     "primaryThrough": "2026-12-21",
+     "added": 0,
+     "status": "primary"
+    },
+    "computedDay": "2026-12-26",
+    "insight35": {
+     "goals": [
+      0.9893,
+      1.3756
+     ],
+     "home": {
+      "n": 5,
+      "points": 5,
+      "draws": 2,
+      "gf": 5,
+      "ga": 6,
+      "form": "GBBMM"
+     },
+     "away": {
+      "n": 5,
+      "points": 8,
+      "draws": 2,
+      "gf": 6,
+      "ga": 2,
+      "form": "MBBGG"
+     },
+     "trained": 776,
+     "leagueDraws": 47,
+     "leagueGames": 160,
+     "through": "2026-12-21"
+    },
+    "computedAt": "2026-12-26T19:41:55+03:00"
+   },
+   {
+    "home": "Everton",
+    "away": "Manchester City",
+    "time": "2026-12-29T23:15:00+03:00",
+    "id": 3414425,
+    "feed": "round",
+    "homeId": 221,
+    "awayId": 223,
+    "tournament": 43,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": [
+     0.23945961575879623,
+     0.27105275892876524,
+     0.48948762531243856
+    ],
+    "source": "Form 3.5",
+    "engine": "Form35",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     92
+    ],
+    "models": {
+     "Elo": [
+      0.2063440444447043,
+      0.2648936170212766,
+      0.5287623385340191
+     ],
+     "Mix": [
+      0.23487574556229318,
+      0.2538268168047751,
+      0.5112974376329318
+     ],
+     "DC": [
+      0.25681144575534454,
+      0.25595201843734866,
+      0.48723653580730686
+     ],
+     "Lig": [
+      0.26797097103029394,
+      0.2636241716074888,
+      0.46840485736221726
+     ],
+     "X": [
+      0.25690644331257323,
+      0.26144900865767084,
+      0.4816445480297559
+     ],
+     "Draw35": [
+      0.2535657595229209,
+      0.27105275892876524,
+      0.47538148154831383
+     ],
+     "Form35": [
+      0.23945961575879623,
+      0.27105275892876524,
+      0.48948762531243856
+     ],
+     "BaseV3": [
+      0.2634074466798821,
+      0.24276001658827354,
+      0.4938325367318444
+     ]
+    },
+    "audit": {
+     "primaryThrough": "2026-12-21",
+     "added": 0,
+     "status": "primary"
+    },
+    "computedDay": "2026-12-26",
+    "insight35": {
+     "goals": [
+      1.1497,
+      1.6644
+     ],
+     "home": {
+      "n": 5,
+      "points": 2,
+      "draws": 2,
+      "gf": 6,
+      "ga": 9,
+      "form": "BMBMM"
+     },
+     "away": {
+      "n": 5,
+      "points": 9,
+      "draws": 3,
+      "gf": 10,
+      "ga": 7,
+      "form": "BGBBG"
+     },
+     "trained": 776,
+     "leagueDraws": 47,
+     "leagueGames": 160,
+     "through": "2026-12-21"
+    },
+    "computedAt": "2026-12-26T19:41:55+03:00"
+   },
+   {
+    "home": "Coventry",
+    "away": "Brentford",
+    "time": "2026-12-30T22:30:00+03:00",
+    "id": 3416406,
+    "feed": "round",
+    "homeId": 128,
+    "awayId": 340,
+    "tournament": 43,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": [
+     0.17913482629754418,
+     0.23246517971465283,
+     0.588399993987803
+    ],
+    "source": "Form 3.5",
+    "engine": "Form35",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     16,
+     92
+    ],
+    "models": {
+     "Elo": [
+      0.2802277960373113,
+      0.2648936170212766,
+      0.45487858694141214
+     ],
+     "Mix": [
+      0.244377094900499,
+      0.23706040720045035,
+      0.5185624978990506
+     ],
+     "DC": [
+      0.20307619858475603,
+      0.22012758773748542,
+      0.5767962136777586
+     ],
+     "Lig": [
+      0.2139329948193456,
+      0.22913068000971917,
+      0.5569363251709352
+     ],
+     "X": [
+      0.20204795902247932,
+      0.23379468691624058,
+      0.56415735406128
+     ],
+     "Draw35": [
+      0.2023985494086323,
+      0.23246517971465283,
+      0.5651362708767148
+     ],
+     "Form35": [
+      0.17913482629754418,
+      0.23246517971465283,
+      0.588399993987803
+     ],
+     "BaseV3": [
+      0.2085263937636867,
+      0.20922719737962406,
+      0.5822464088566892
+     ]
+    },
+    "audit": {
+     "primaryThrough": "2026-12-21",
+     "added": 0,
+     "status": "primary"
+    },
+    "computedDay": "2026-12-26",
+    "insight35": {
+     "goals": [
+      1.1657,
+      2.0722
+     ],
+     "home": {
+      "n": 5,
+      "points": 4,
+      "draws": 1,
+      "gf": 4,
+      "ga": 13,
+      "form": "MGMMB"
+     },
+     "away": {
+      "n": 5,
+      "points": 8,
+      "draws": 2,
+      "gf": 9,
+      "ga": 6,
+      "form": "GBBGM"
+     },
+     "trained": 776,
+     "leagueDraws": 47,
+     "leagueGames": 160,
+     "through": "2026-12-21"
+    },
+    "computedAt": "2026-12-26T19:41:55+03:00"
+   },
+   {
+    "home": "Crystal Palace",
+    "away": "Bournemouth",
+    "time": "2026-12-30T22:30:00+03:00",
+    "id": 3416412,
+    "feed": "round",
+    "homeId": 220,
+    "awayId": 214,
+    "tournament": 43,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": [
+     0.32034123629812106,
+     0.26083403987434894,
+     0.41882472382753
+    ],
+    "source": "Form 3.5",
+    "engine": "Form35",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     92
+    ],
+    "models": {
+     "Elo": [
+      0.24769530701048384,
+      0.2648936170212766,
+      0.4874110759682395
+     ],
+     "Mix": [
+      0.28250657952711083,
+      0.2518536839732547,
+      0.4656397364996344
+     ],
+     "DC": [
+      0.31100575069711833,
+      0.2514379536184717,
+      0.4375562956844099
+     ],
+     "Lig": [
+      0.32179607999337095,
+      0.2585198775658151,
+      0.41968404244081386
+     ],
+     "X": [
+      0.31047008557455585,
+      0.2552402634572102,
+      0.434289650968234
+     ],
+     "Draw35": [
+      0.3081381922703127,
+      0.26083403987434894,
+      0.4310277678553384
+     ],
+     "Form35": [
+      0.32034123629812106,
+      0.26083403987434894,
+      0.41882472382753
+     ],
+     "BaseV3": [
+      0.3173178520437378,
+      0.2388137509252328,
+      0.44386839703102937
+     ]
+    },
+    "audit": {
+     "primaryThrough": "2026-12-21",
+     "added": 0,
+     "status": "primary"
+    },
+    "computedDay": "2026-12-26",
+    "insight35": {
+     "goals": [
+      1.3711,
+      1.6612
+     ],
+     "home": {
+      "n": 5,
+      "points": 5,
+      "draws": 2,
+      "gf": 10,
+      "ga": 11,
+      "form": "MMBGB"
+     },
+     "away": {
+      "n": 5,
+      "points": 5,
+      "draws": 2,
+      "gf": 4,
+      "ga": 8,
+      "form": "GBMMB"
+     },
+     "trained": 776,
+     "leagueDraws": 47,
+     "leagueGames": 160,
+     "through": "2026-12-21"
+    },
+    "computedAt": "2026-12-26T19:41:55+03:00"
+   },
+   {
+    "home": "Fulham",
+    "away": "Arsenal",
+    "time": "2026-12-30T22:30:00+03:00",
+    "id": 3416409,
+    "feed": "round",
+    "homeId": 346,
+    "awayId": 229,
+    "tournament": 43,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": [
+     0.17981882647428102,
+     0.2847965684465865,
+     0.5353846050791325
+    ],
+    "source": "Form 3.5",
+    "engine": "Form35",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     92
+    ],
+    "models": {
+     "Elo": [
+      0.1187603447396818,
+      0.2648936170212766,
+      0.6163460382390415
+     ],
+     "Mix": [
+      0.16304644089901715,
+      0.2611854703353431,
+      0.5757680887656398
+     ],
+     "DC": [
+      0.2004304198939269,
+      0.2712815579782608,
+      0.5282880221278123
+     ],
+     "Lig": [
+      0.2113125632490809,
+      0.2801207048070088,
+      0.5085667319439103
+     ],
+     "X": [
+      0.201892436346974,
+      0.276960026157857,
+      0.5211475374951691
+     ],
+     "Draw35": [
+      0.19970426048886697,
+      0.2847965684465865,
+      0.5154991710645466
+     ],
+     "Form35": [
+      0.17981882647428102,
+      0.2847965684465865,
+      0.5353846050791325
+     ],
+     "BaseV3": [
+      0.2073325370583525,
+      0.2574773236494097,
+      0.5351901392922379
+     ]
+    },
+    "audit": {
+     "primaryThrough": "2026-12-21",
+     "added": 0,
+     "status": "primary"
+    },
+    "computedDay": "2026-12-26",
+    "insight35": {
+     "goals": [
+      0.8478,
+      1.5361
+     ],
+     "home": {
+      "n": 5,
+      "points": 2,
+      "draws": 2,
+      "gf": 4,
+      "ga": 10,
+      "form": "MBBMM"
+     },
+     "away": {
+      "n": 5,
+      "points": 9,
+      "draws": 3,
+      "gf": 11,
+      "ga": 7,
+      "form": "BBBGG"
+     },
+     "trained": 776,
+     "leagueDraws": 47,
+     "leagueGames": 160,
+     "through": "2026-12-21"
+    },
+    "computedAt": "2026-12-26T19:41:55+03:00"
+   },
+   {
+    "home": "Manchester United",
+    "away": "Sunderland",
+    "time": "2026-12-30T22:30:00+03:00",
+    "id": 3416411,
+    "feed": "round",
+    "homeId": 232,
+    "awayId": 118,
+    "tournament": 43,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": [
+     0.4848727533275508,
+     0.25424781152179027,
+     0.26087943515065887
+    ],
+    "source": "Form 3.5",
+    "engine": "Form35",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     54
+    ],
+    "models": {
+     "Elo": [
+      0.4806562847188002,
+      0.2648936170212766,
+      0.25445009825992326
+     ],
+     "Mix": [
+      0.4837435050755068,
+      0.2540510364859088,
+      0.2622054584385844
+     ],
+     "DC": [
+      0.4802310177374803,
+      0.25640787134000737,
+      0.26336111092251235
+     ],
+     "Lig": [
+      0.48773606049536067,
+      0.2600961505624034,
+      0.25216778894223585
+     ],
+     "X": [
+      0.47503635516912895,
+      0.2615431238673334,
+      0.2634205209635377
+     ],
+     "Draw35": [
+      0.47972930163419036,
+      0.25424781152179027,
+      0.2660228868440193
+     ],
+     "Form35": [
+      0.4848727533275508,
+      0.25424781152179027,
+      0.26087943515065887
+     ],
+     "BaseV3": [
+      0.48683072543221345,
+      0.24320845595054102,
+      0.2699608186172455
+     ]
+    },
+    "audit": {
+     "primaryThrough": "2026-12-21",
+     "added": 0,
+     "status": "primary"
+    },
+    "computedDay": "2026-12-26",
+    "insight35": {
+     "goals": [
+      1.6556,
+      1.1709
+     ],
+     "home": {
+      "n": 5,
+      "points": 3,
+      "draws": 0,
+      "gf": 7,
+      "ga": 12,
+      "form": "MMGMM"
+     },
+     "away": {
+      "n": 5,
+      "points": 5,
+      "draws": 2,
+      "gf": 6,
+      "ga": 8,
+      "form": "MMGBB"
+     },
+     "trained": 776,
+     "leagueDraws": 47,
+     "leagueGames": 160,
+     "through": "2026-12-21"
+    },
+    "computedAt": "2026-12-26T19:41:55+03:00"
+   },
+   {
+    "home": "Newcastle United",
+    "away": "Nottingham Forest",
+    "time": "2026-12-30T22:30:00+03:00",
+    "id": 3416407,
+    "feed": "round",
+    "homeId": 228,
+    "awayId": 356,
+    "tournament": 43,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": [
+     0.47669083736407275,
+     0.27585634833705674,
+     0.2474528142988705
+    ],
+    "source": "Form 3.5",
+    "engine": "Form35",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     92
+    ],
+    "models": {
+     "Elo": [
+      0.5050781433060125,
+      0.2648936170212766,
+      0.23002823967271088
+     ],
+     "Mix": [
+      0.4857855747380984,
+      0.259196435022116,
+      0.2550179902397856
+     ],
+     "DC": [
+      0.4595657762909694,
+      0.26735371278138514,
+      0.2730805109276454
+     ],
+     "Lig": [
+      0.46735371883724797,
+      0.27109756568956667,
+      0.26154871547318537
+     ],
+     "X": [
+      0.45606582562292747,
+      0.2701852439476554,
+      0.2737489304294171
+     ],
+     "Draw35": [
+      0.4525219168651267,
+      0.27585634833705674,
+      0.27162173479781654
+     ],
+     "Form35": [
+      0.47669083736407275,
+      0.27585634833705674,
+      0.2474528142988705
+     ],
+     "BaseV3": [
+      0.4664930061701843,
+      0.2534992530229554,
+      0.2800077408068603
+     ]
+    },
+    "audit": {
+     "primaryThrough": "2026-12-21",
+     "added": 0,
+     "status": "primary"
+    },
+    "computedDay": "2026-12-26",
+    "insight35": {
+     "goals": [
+      1.5392,
+      1.1336
+     ],
+     "home": {
+      "n": 5,
+      "points": 12,
+      "draws": 0,
+      "gf": 10,
+      "ga": 3,
+      "form": "GGMGG"
+     },
+     "away": {
+      "n": 5,
+      "points": 9,
+      "draws": 3,
+      "gf": 8,
+      "ga": 6,
+      "form": "GBBBG"
+     },
+     "trained": 776,
+     "leagueDraws": 47,
+     "leagueGames": 160,
+     "through": "2026-12-21"
+    },
+    "computedAt": "2026-12-26T19:41:55+03:00"
+   },
+   {
+    "home": "Aston Villa",
+    "away": "Liverpool",
+    "time": "2026-12-30T23:15:00+03:00",
+    "id": 3416408,
+    "feed": "round",
+    "homeId": 227,
+    "awayId": 224,
+    "tournament": 43,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": [
+     0.4443038248882476,
+     0.26661170242250615,
+     0.2890844726892463
+    ],
+    "source": "Form 3.5",
+    "engine": "Form35",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     92,
+     92
+    ],
+    "models": {
+     "Elo": [
+      0.44455798068998786,
+      0.2648936170212766,
+      0.2905484022887356
+     ],
+     "Mix": [
+      0.4342057304330669,
+      0.25339576883671733,
+      0.3123985007302157
+     ],
+     "DC": [
+      0.41743125899484884,
+      0.2547423630147524,
+      0.3278263779903987
+     ],
+     "Lig": [
+      0.4265377889194892,
+      0.25984972601586565,
+      0.31361248506464523
+     ],
+     "X": [
+      0.4154321137638165,
+      0.2569603318077392,
+      0.32760755442844425
+     ],
+     "Draw35": [
+      0.4100360501795327,
+      0.26661170242250615,
+      0.3233522473979612
+     ],
+     "Form35": [
+      0.4443038248882476,
+      0.26661170242250615,
+      0.2890844726892463
+     ],
+     "BaseV3": [
+      0.423853480176146,
+      0.24189792065215807,
+      0.33424859917169586
+     ]
+    },
+    "audit": {
+     "primaryThrough": "2026-12-21",
+     "added": 0,
+     "status": "primary"
+    },
+    "computedDay": "2026-12-26",
+    "insight35": {
+     "goals": [
+      1.5991,
+      1.3952
+     ],
+     "home": {
+      "n": 5,
+      "points": 11,
+      "draws": 2,
+      "gf": 15,
+      "ga": 6,
+      "form": "BGBGG"
+     },
+     "away": {
+      "n": 5,
+      "points": 8,
+      "draws": 2,
+      "gf": 5,
+      "ga": 6,
+      "form": "BGMBG"
+     },
+     "trained": 776,
+     "leagueDraws": 47,
+     "leagueGames": 160,
+     "through": "2026-12-21"
+    },
+    "computedAt": "2026-12-26T19:41:55+03:00"
+   },
+   {
+    "home": "Ipswich Town",
+    "away": "Chelsea",
+    "time": "2026-12-30T23:15:00+03:00",
+    "id": 3416410,
+    "feed": "round",
+    "homeId": 117,
+    "awayId": 233,
+    "tournament": 43,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": [
+     0.22673810229594138,
+     0.2190110224561855,
+     0.5542508752478731
+    ],
+    "source": "Form 3.5",
+    "engine": "Form35",
+    "league": "E0",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     54,
+     92
+    ],
+    "models": {
+     "Elo": [
+      0.2493030675736845,
+      0.2648936170212766,
+      0.48580331540503896
+     ],
+     "Mix": [
+      0.25203602838463096,
+      0.2370008139588367,
+      0.5109631576565323
+     ],
+     "DC": [
+      0.2497229873122617,
+      0.21920001466302827,
+      0.53107699802471
+     ],
+     "Lig": [
+      0.26054274487120505,
+      0.22827137732245517,
+      0.5111858778063398
+     ],
+     "X": [
+      0.2472719839292978,
+      0.2323813355898364,
+      0.5203466804808656
+     ],
+     "Draw35": [
+      0.2515789451948296,
+      0.2190110224561855,
+      0.5294100323489849
+     ],
+     "Form35": [
+      0.22673810229594138,
+      0.2190110224561855,
+      0.5542508752478731
+     ],
+     "BaseV3": [
+      0.25476898919557744,
+      0.2091080108963968,
+      0.5361229999080257
+     ]
+    },
+    "audit": {
+     "primaryThrough": "2026-12-21",
+     "added": 0,
+     "status": "primary"
+    },
+    "computedDay": "2026-12-26",
+    "insight35": {
+     "goals": [
+      1.4138,
+      2.1141
+     ],
+     "home": {
+      "n": 5,
+      "points": 1,
+      "draws": 1,
+      "gf": 3,
+      "ga": 13,
+      "form": "BMMMM"
+     },
+     "away": {
+      "n": 5,
+      "points": 7,
+      "draws": 1,
+      "gf": 10,
+      "ga": 9,
+      "form": "MGGBM"
+     },
+     "trained": 776,
+     "leagueDraws": 47,
+     "leagueGames": 160,
+     "through": "2026-12-21"
+    },
+    "computedAt": "2026-12-26T19:41:55+03:00"
+   },
+   {
+    "home": "Benfica",
+    "away": "Sporting Lizbon",
+    "time": "2026-12-29T23:45:00+03:00",
+    "id": 3409915,
+    "feed": "round",
+    "homeId": 1139,
+    "awayId": 1144,
+    "tournament": 566,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": null,
+    "source": "Veri yetersiz",
+    "engine": "none",
+    "reason": "Turnuva ve lig eşleşmesi doğrulanamadı."
+   },
+   {
+    "home": "Swansea City",
+    "away": "Queens Park Rangers",
+    "time": "2026-12-29T22:45:00+03:00",
+    "id": 3414398,
+    "feed": "round",
+    "homeId": 342,
+    "awayId": 357,
+    "tournament": 52,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": null,
+    "source": "Veri yetersiz",
+    "engine": "none",
+    "reason": "Turnuva ve lig eşleşmesi doğrulanamadı."
+   },
+   {
+    "home": "Watford",
+    "away": "Wolverhampton",
+    "time": "2026-12-29T22:45:00+03:00",
+    "id": 3414409,
+    "feed": "round",
+    "homeId": 218,
+    "awayId": 231,
+    "tournament": 52,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": null,
+    "source": "Veri yetersiz",
+    "engine": "none",
+    "reason": "Turnuva ve lig eşleşmesi doğrulanamadı."
+   },
+   {
+    "home": "Birmingham",
+    "away": "Cardiff City",
+    "time": "2026-12-29T23:00:00+03:00",
+    "id": 3414405,
+    "feed": "round",
+    "homeId": 341,
+    "awayId": 352,
+    "tournament": 52,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": null,
+    "source": "Veri yetersiz",
+    "engine": "none",
+    "reason": "Turnuva ve lig eşleşmesi doğrulanamadı."
+   },
+   {
+    "home": "Southampton",
+    "away": "West Ham",
+    "time": "2026-12-29T23:15:00+03:00",
+    "id": 3414400,
+    "feed": "round",
+    "homeId": 217,
+    "awayId": 222,
+    "tournament": 52,
+    "result": null,
+    "decisionCode": null,
+    "noterFlag": null,
+    "score": null,
+    "resultKind": "pending",
+    "p": null,
+    "source": "Veri yetersiz",
+    "engine": "none",
+    "reason": "Turnuva ve lig eşleşmesi doğrulanamadı."
+   }
+  ]
+ },
+ {
   "id": 1552,
   "name": "24. Oyun Programı",
   "close": "2026-12-26T15:25:00+03:00",
@@ -13,14 +1145,14 @@
     "homeId": 227,
     "awayId": 355,
     "tournament": 43,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "1",
+    "decisionCode": "1",
+    "noterFlag": 0,
     "score": [
      2,
      0
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.4359070500611676,
      0.276435434264151,
@@ -1046,14 +2178,14 @@
     "homeId": 462,
     "awayId": 469,
     "tournament": 148,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "X",
+    "decisionCode": "X",
+    "noterFlag": 0,
     "score": [
      2,
      2
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.6412238303356442,
      0.20078856627120517,
