@@ -16,7 +16,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     0,
+     0
+    ],
     "resultKind": "pending",
     "p": [
      0.4359070500611676,
@@ -1046,7 +1049,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     0,
+     0
+    ],
     "resultKind": "pending",
     "p": [
      0.6412238303356442,
