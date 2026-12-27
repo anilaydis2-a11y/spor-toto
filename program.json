@@ -1997,7 +1997,7 @@
     "decisionCode": null,
     "noterFlag": null,
     "score": [
-     0,
+     2,
      0
     ],
     "resultKind": "pending",
@@ -2523,7 +2523,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     1,
+     0
+    ],
     "resultKind": "pending",
     "p": [
      0.47436575083628396,
@@ -2626,7 +2629,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     0,
+     0
+    ],
     "resultKind": "pending",
     "p": [
      0.31961195801755754,
