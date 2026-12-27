@@ -23,7 +23,7 @@
      0.3016131353231377,
      0.28501006803587253
     ],
-    "source": "Form 3.5 · Son geçerli hesap",
+    "source": "Form 3.5",
     "engine": "Form35",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -79,7 +79,6 @@
      "status": "primary"
     },
     "computedDay": "2026-12-27",
-    "computedAt": "2026-12-27T00:10:24+03:00",
     "insight35": {
      "goals": [
       1.1878,
@@ -106,7 +105,7 @@
      "leagueGames": 160,
      "through": "2026-12-21"
     },
-    "cached": true
+    "computedAt": "2026-12-27T00:10:24+03:00"
    },
    {
     "home": "Tottenham",
@@ -127,7 +126,7 @@
      0.30638699782041545,
      0.4435322542639394
     ],
-    "source": "Form 3.5 · Son geçerli hesap",
+    "source": "Form 3.5",
     "engine": "Form35",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -183,7 +182,6 @@
      "status": "primary"
     },
     "computedDay": "2026-12-27",
-    "computedAt": "2026-12-27T00:10:24+03:00",
     "insight35": {
      "goals": [
       0.9896,
@@ -210,7 +208,7 @@
      "leagueGames": 160,
      "through": "2026-12-21"
     },
-    "cached": true
+    "computedAt": "2026-12-27T00:10:24+03:00"
    },
    {
     "home": "Everton",
@@ -231,7 +229,7 @@
      0.27106778062390263,
      0.4893666039072733
     ],
-    "source": "Form 3.5 · Son geçerli hesap",
+    "source": "Form 3.5",
     "engine": "Form35",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -287,7 +285,6 @@
      "status": "primary"
     },
     "computedDay": "2026-12-27",
-    "computedAt": "2026-12-27T00:10:24+03:00",
     "insight35": {
      "goals": [
       1.15,
@@ -314,7 +311,7 @@
      "leagueGames": 160,
      "through": "2026-12-21"
     },
-    "cached": true
+    "computedAt": "2026-12-27T00:10:24+03:00"
    },
    {
     "home": "Coventry",
@@ -335,7 +332,7 @@
      0.23252364564324904,
      0.5881524157289904
     ],
-    "source": "Form 3.5 · Son geçerli hesap",
+    "source": "Form 3.5",
     "engine": "Form35",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -391,7 +388,6 @@
      "status": "primary"
     },
     "computedDay": "2026-12-27",
-    "computedAt": "2026-12-27T00:10:24+03:00",
     "insight35": {
      "goals": [
       1.166,
@@ -418,7 +414,7 @@
      "leagueGames": 160,
      "through": "2026-12-21"
     },
-    "cached": true
+    "computedAt": "2026-12-27T00:10:24+03:00"
    },
    {
     "home": "Crystal Palace",
@@ -439,7 +435,7 @@
      0.2608539279542692,
      0.418725278784934
     ],
-    "source": "Form 3.5 · Son geçerli hesap",
+    "source": "Form 3.5",
     "engine": "Form35",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -495,7 +491,6 @@
      "status": "primary"
     },
     "computedDay": "2026-12-27",
-    "computedAt": "2026-12-27T00:10:24+03:00",
     "insight35": {
      "goals": [
       1.3712,
@@ -522,7 +517,7 @@
      "leagueGames": 160,
      "through": "2026-12-21"
     },
-    "cached": true
+    "computedAt": "2026-12-27T00:10:24+03:00"
    },
    {
     "home": "Fulham",
@@ -543,7 +538,7 @@
      0.28480498142826405,
      0.535234506175112
     ],
-    "source": "Form 3.5 · Son geçerli hesap",
+    "source": "Form 3.5",
     "engine": "Form35",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -599,7 +594,6 @@
      "status": "primary"
     },
     "computedDay": "2026-12-27",
-    "computedAt": "2026-12-27T00:10:24+03:00",
     "insight35": {
      "goals": [
       0.8483,
@@ -626,7 +620,7 @@
      "leagueGames": 160,
      "through": "2026-12-21"
     },
-    "cached": true
+    "computedAt": "2026-12-27T00:10:24+03:00"
    },
    {
     "home": "Manchester United",
@@ -647,7 +641,7 @@
      0.25425053488243043,
      0.26092476625549615
     ],
-    "source": "Form 3.5 · Son geçerli hesap",
+    "source": "Form 3.5",
     "engine": "Form35",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -703,7 +697,6 @@
      "status": "primary"
     },
     "computedDay": "2026-12-27",
-    "computedAt": "2026-12-27T00:10:24+03:00",
     "insight35": {
      "goals": [
       1.6556,
@@ -730,7 +723,7 @@
      "leagueGames": 160,
      "through": "2026-12-21"
     },
-    "cached": true
+    "computedAt": "2026-12-27T00:10:24+03:00"
    },
    {
     "home": "Newcastle United",
@@ -751,7 +744,7 @@
      0.27585468911055355,
      0.24746526814905667
     ],
-    "source": "Form 3.5 · Son geçerli hesap",
+    "source": "Form 3.5",
     "engine": "Form35",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -807,7 +800,6 @@
      "status": "primary"
     },
     "computedDay": "2026-12-27",
-    "computedAt": "2026-12-27T00:10:24+03:00",
     "insight35": {
      "goals": [
       1.5392,
@@ -834,7 +826,7 @@
      "leagueGames": 160,
      "through": "2026-12-21"
     },
-    "cached": true
+    "computedAt": "2026-12-27T00:10:24+03:00"
    },
    {
     "home": "Aston Villa",
@@ -855,7 +847,7 @@
      0.2666126012772249,
      0.28905257782759647
     ],
-    "source": "Form 3.5 · Son geçerli hesap",
+    "source": "Form 3.5",
     "engine": "Form35",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -911,7 +903,6 @@
      "status": "primary"
     },
     "computedDay": "2026-12-27",
-    "computedAt": "2026-12-27T00:10:24+03:00",
     "insight35": {
      "goals": [
       1.5991,
@@ -938,7 +929,7 @@
      "leagueGames": 160,
      "through": "2026-12-21"
     },
-    "cached": true
+    "computedAt": "2026-12-27T00:10:24+03:00"
    },
    {
     "home": "Ipswich Town",
@@ -959,7 +950,7 @@
      0.21906576999489866,
      0.554021044762599
     ],
-    "source": "Form 3.5 · Son geçerli hesap",
+    "source": "Form 3.5",
     "engine": "Form35",
     "league": "E0",
     "dataThrough": "2026-12-21",
@@ -1015,7 +1006,6 @@
      "status": "primary"
     },
     "computedDay": "2026-12-27",
-    "computedAt": "2026-12-27T00:10:24+03:00",
     "insight35": {
      "goals": [
       1.414,
@@ -1042,7 +1032,7 @@
      "leagueGames": 160,
      "through": "2026-12-21"
     },
-    "cached": true
+    "computedAt": "2026-12-27T00:10:24+03:00"
    },
    {
     "home": "Benfica",
