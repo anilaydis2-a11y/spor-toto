@@ -1887,14 +1887,14 @@
     "homeId": 128,
     "awayId": 233,
     "tournament": 43,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "2",
+    "decisionCode": "2",
+    "noterFlag": 0,
     "score": [
      1,
      3
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.24668330296806992,
      0.21994091542242217,
@@ -1993,14 +1993,14 @@
     "homeId": 232,
     "awayId": 356,
     "tournament": 43,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "1",
+    "decisionCode": "1",
+    "noterFlag": 0,
     "score": [
      2,
      0
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.38463588392165643,
      0.2659078237877135,
@@ -2099,14 +2099,14 @@
     "homeId": 220,
     "awayId": 229,
     "tournament": 43,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "X",
+    "decisionCode": "X",
+    "noterFlag": 0,
     "score": [
      1,
      1
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.15751588894058452,
      0.23918258037496712,
@@ -2523,14 +2523,14 @@
     "homeId": 470,
     "awayId": 460,
     "tournament": 148,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "1",
+    "decisionCode": "1",
+    "noterFlag": 0,
     "score": [
      3,
      0
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.47436575083628396,
      0.2695503077962211,
@@ -2629,14 +2629,14 @@
     "homeId": 461,
     "awayId": 466,
     "tournament": 148,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "1",
+    "decisionCode": "1",
+    "noterFlag": 0,
     "score": [
      2,
      1
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.31961195801755754,
      0.2464563744577508,
