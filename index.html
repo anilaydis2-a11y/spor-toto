@@ -291,8 +291,14 @@ body.reviewOpen{overflow:hidden}
 .reviewStart{width:100%}.reviewStart button{flex:1;font-size:13px;padding:9px 5px}
 }
 @media(max-height:570px){#review[open]{display:block;overflow-y:auto}#rvList{overflow:visible}}
+.reviewBar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;margin-bottom:15px;border-bottom:1px solid #dce8e1}
+.reviewBar span{font-size:14px;color:#285647;font-weight:550;line-height:1.45;font-variant-numeric:tabular-nums}
+.reviewBar .reviewBtn{background:#105440;color:#fff;border-color:#105440;min-height:44px;padding:10px 18px;flex:none}
+.reviewBar .reviewBtn:enabled:hover{background:#0a3e30}
+.reviewBar .reviewBtn:disabled{background:#edf4ef;border-color:#ccded4;color:#4f685f;opacity:1;cursor:not-allowed}
+@media(max-width:520px){.reviewBar{flex-direction:column;align-items:stretch;gap:8px}.reviewBar span{text-align:center;text-wrap:balance}}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.2</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.2.1</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
 <main><!--static-list--><!--/static-list--><div id="interactive"><section id="forecastHero"><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <section id="scoreHero" hidden>
@@ -301,7 +307,7 @@ body.reviewOpen{overflow:hidden}
 <div id="scoreStrip" aria-hidden="true"></div><div id="scoreLine"></div>
 </section>
 <div class="tools" id="scoreTools" hidden><select id="resultsWeek" aria-label="Sonuçları gösterilecek program"></select><strong id="scoreAll"></strong></div>
-<div class="tools" id="forecastTools"><select id="weeks" aria-label="Haftalık program"></select><div class="reviewStart"><button disabled id="copy">Tahminleri kopyala</button><button id="rvMain" type="button" class="reviewBtn" hidden>Bilyoner listesi</button></div></div>
+<div class="tools" id="forecastTools"><select id="weeks" aria-label="Haftalık program"></select><div class="reviewStart"><button disabled id="copy">Tahminleri kopyala</button><button id="rvMain" type="button" class="reviewBtn" hidden>Bilyoner Listesi</button></div></div>
 <div id="health" role="status"></div>
 <div id="modelLine"></div>
 <div id="notice" role="status"></div>
@@ -327,11 +333,15 @@ body.reviewOpen{overflow:hidden}
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V4.2 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V4.2.1 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
 <div class="calc-body">
+<div class="reviewBar">
+<span role="status" id="rvManualHint">Program yükleniyor…</span>
+<button id="rvManual" type="button" class="reviewBtn" aria-describedby="rvManualHint" aria-haspopup="dialog" disabled>Bilyoner Listesi</button>
+</div>
 <div class="capNote"><strong>Tek kupon · En fazla 2.500 kolon</strong><span>4 tekli ve 11 çiftli 2.048 kolon oluşturur. 3 tekliyle en az 4.096 kolon gerekir.</span></div>
 <div id="calc-tabs"><button type="button" id="byCount" aria-pressed="true">Hızlı hesap</button><button type="button" id="byGame" aria-pressed="false">Maç maç seç</button></div>
 <div id="quickPanel">
@@ -342,7 +352,7 @@ body.reviewOpen{overflow:hidden}
 <label>Üçlü<select id="triples" aria-label="Üçlü maç sayısı"></select></label>
 </div>
 </div>
-<p id="manualHint" hidden>Yeşil yüzde, Tümü sekmesinin ilk tercihidir. İsterseniz seçimleri değiştirin. Sıfırla, her maç için ana tahmini geri getirir. Eşitlik veya eksik tahminde “Tekli” yalnızca fiyat hesabı içindir.</p>
+<p id="manualHint" hidden>Yeşil yüzde, Tümü sekmesinin ilk tercihidir. İsterseniz seçimleri değiştirin. Sıfırla, her maç için ana tahmini geri getirir. Eşitlik veya eksik tahminde “Seçin” yalnızca fiyat hesabında tekli sayılır.</p>
 <div class="totalBox" aria-live="polite" aria-atomic="true">
 <div class="priceGrid"><div>Kolon sayısı<strong id="columns"></strong></div><div>Toplam tutar<strong id="cost"></strong></div></div>
 <div id="breakdown"></div>
@@ -352,7 +362,7 @@ body.reviewOpen{overflow:hidden}
 <div id="quickApply"><button type="button" id="applyCounts" disabled>Dağılımı maçlara uygula</button><p>Seçtiğiniz sayılara göre Tümü tahminlerinden bir liste oluşturur. Mevcut maç seçimleriniz değişir. Eksik tahminde yalnızca fiyat hesaplanır.</p></div>
 <div class="calc-actions"><span>Her kolonda 15 maç · Tam kombinasyon</span><button type="button" id="calcReset">Sıfırla</button></div>
 <div id="customPanel" hidden>
-<button id="rvManual" type="button" class="reviewBtn" hidden>Bilyoner listesi</button><div id="limitText" role="status"></div>
+<div id="limitText" role="status"></div>
 <div id="gameList"></div>
 </div>
 <details id="examples"><summary>Geçerli tüm dağılımlar <span>▾</span></summary>
@@ -363,6 +373,10 @@ body.reviewOpen{overflow:hidden}
 </div>
 <div id="budgetPanel" role="tabpanel" aria-labelledby="budgetTab" hidden>
 <form id="budgetForm" novalidate>
+<div class="reviewBar">
+<span role="status" id="rvBudgetHint">Program yükleniyor…</span>
+<button id="rvBudget" type="button" class="reviewBtn" aria-describedby="rvBudgetHint" aria-haspopup="dialog" disabled>Bilyoner Listesi</button>
+</div>
 <fieldset id="strategy" aria-describedby="strategyHint">
 <legend>Kupon stratejisi</legend>
 <div class="targetOptions">
@@ -387,7 +401,7 @@ body.reviewOpen{overflow:hidden}
 <div id="comboTypes"></div>
 </div>
 <div class="tip" id="budgetMessage"></div>
-<div class="flex"><strong id="planWeek"></strong><div class="reviewStart"><button id="planCopy" type="button">Listeyi kopyala</button><button id="rvBudget" type="button" class="reviewBtn" hidden>Bilyoner listesi</button></div></div>
+<div class="flex"><strong id="planWeek"></strong><div class="reviewStart"><button id="planCopy" type="button">Listeyi kopyala</button></div></div>
 <article>
 <div class="budgetGrid head"><span>#</span><span>Karşılaşma</span><span>Seçim ve olasılık</span><span>Tür</span></div>
 <div id="planGames"></div>
@@ -439,12 +453,12 @@ body.reviewOpen{overflow:hidden}
 <div class="rvButtons"><button type="button" id="rvSave">Listeyi indir</button><a id="rvOpen" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.bilyoner.com/spor-toto">Bilyoner’i aç</a></div>
 <small>www.bilyoner.com · Yeni sekme · 18+ · Tutarı onaylamadan önce kontrol edin.</small>
 </div></dialog>
-<!--release--><script src="app.js?v=4.2"></script><!--/release-->
+<!--release--><script src="app.js?v=4.2.1"></script><!--/release-->
 <script>
-if(document.documentElement.dataset.totoVersion!=='4.2'){
+if(document.documentElement.dataset.totoVersion!=='4.2.1'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V4.2 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ message.textContent="V4.2.1 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
  if(!document.getElementById('plain'))document.querySelector('main').prepend(message)
 }
 </script></html>

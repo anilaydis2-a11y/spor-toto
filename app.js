@@ -39,7 +39,7 @@ function statusLine(w){
  $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tahmin ve kuponlarda ortak model')+'  |  '+parts.join('  |  ')
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='4.2')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='4.2.1')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -55,7 +55,7 @@ function statusLine(w){
  if(at)add(el,'span','Son hesap · '+fmt(at))
  else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().slice(-1)[0]))
 }
-const offline=()=>!health||health.version!=='4.2'||health.mode==='offline'
+const offline=()=>!health||health.version!=='4.2.1'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
@@ -453,7 +453,7 @@ function renderReport(){
  $('scoreAll').textContent='Tüm arşiv · '+summaryText(all)
  const delayed=health?.resultDelays?.includes(w.id)
  const stamp=health?.resultsCheckedAt||health?.checkedAt
- const note=!health||health.version!=='4.2'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
+ const note=!health||health.version!=='4.2.1'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
  $('scoreStamp').textContent=[note,stamp?'Son kontrol · '+fmt(stamp):''].filter(Boolean).join(' ')
  const filters=$('scoreFilters'),box=$('scoreRows')
  filters.replaceChildren()
@@ -619,7 +619,10 @@ function show(w){
  const s=Math.ceil((Date.parse(w.close)-Date.now())/1000)
  $('clock').textContent=s<=0?'Program kapandı · Tahminler sabitlendi':'Kalan süre · '+Math.floor(s/3600)+' sa '+Math.floor(s%3600/60)+' dk '+s%60+' sn'
  btn.disabled=s<=0||n!==15||offline()
- if(s<=0&&!shownClosed)expireReview()
+ if(s<=0&&!shownClosed){
+  expireReview()
+  for(const id of ['rvManual','rvBudget'])reviewState(id,false,'Program kapandı. Liste kullanılamıyor.')
+ }
  if(s<=0&&window.updateClosedPlan)window.updateClosedPlan()
  if(s<=0&&!shownClosed){
   shownClosed=true
@@ -649,7 +652,7 @@ async function loadRelease(){
  if(block){
   try{
    const pair=JSON.parse(block.textContent)
-   if(pair[0][0].id===pair[1].roundId&&pair[1].version==='4.2')return pair
+   if(pair[0][0].id===pair[1].roundId&&pair[1].version==='4.2.1')return pair
   }catch(e){console.error(e)}
  }
  return Promise.all([loadJson('program.json'),loadJson('status.json').catch(()=>null)])
@@ -684,27 +687,39 @@ function reviewSummary(marks){
  try{return {...couponPrice(...counts),counts}}catch{return null}
 }
 function reviewAllowed(w,info,now){
- return !!w&&info?.roundId===w.id&&info.version==='4.2'&&['ok','partial','cached'].includes(info.mode)&&
+ return !!w&&info?.roundId===w.id&&info.version==='4.2.1'&&['ok','partial','cached'].includes(info.mode)&&
   Number.isFinite(Date.parse(w.close))&&now<Date.parse(w.close)&&w.games?.length===15
 }
 const reviewButtons=new Map()
 let reviewActive=null
-function setReview(id,w,marks,source){
- const el=$(id)
+function reviewState(id,ready,message){
+ const button=$(id),hint=$(id+'Hint')
+ if(!button)return
+ button.hidden=!ready&&!hint
+ button.disabled=!ready
+ if(!ready)button.onclick=null
+ if(hint)hint.textContent=message
+}
+function setReview(id,w,marks,source,missing=''){
  const summary=reviewSummary(marks)
- if(!el)return
- if(!summary||!reviewAllowed(w,health,Date.now())){
-  reviewButtons.delete(id);el.hidden=true;el.onclick=null;return
+ const allowed=reviewAllowed(w,health,Date.now())
+ if(!summary||!allowed){
+  reviewButtons.delete(id)
+  reviewState(id,false,allowed?missing:'Liste yalnızca doğrulanmış açık programda kullanılabilir.')
+  return
  }
  const data={w,marks:marks.slice(),source,summary}
  const last=reviewButtons.get(id)
- data.done=last&&last.w===w&&last.marks.join(' ')===marks.join(' ')?last.done:new Set()
+ data.done=last&&last.w===w&&last.source===source&&last.marks.join(' ')===marks.join(' ')?last.done:new Set()
  reviewButtons.set(id,data)
- el.hidden=false
- el.onclick=()=>openReview(data)
+ reviewState(id,true,source+' · '+reviewPrice(summary))
+ $(id).onclick=()=>openReview(data)
+}
+function reviewPrice(summary){
+ return summary.columns.toLocaleString('tr-TR')+' kolon · '+summary.total.toLocaleString('tr-TR')+' TL'
 }
 function expireReview(){
- for(const [id,data] of reviewButtons)if(!reviewAllowed(data.w,health,Date.now()))$(id).hidden=true
+ for(const [id,data] of reviewButtons)if(!reviewAllowed(data.w,health,Date.now()))setReview(id,data.w,null,'')
  if(reviewActive&&!reviewAllowed(reviewActive.w,health,Date.now())){
   $('rvOpen').removeAttribute('href')
   $('rvOpen').setAttribute('aria-disabled','true')
@@ -716,7 +731,7 @@ function openReview(data){
  if(!reviewAllowed(data.w,health,Date.now())){expireReview();return}
  reviewActive=data
  const {w,marks,done,source,summary}=data,dialog=$('review'),list=$('rvList')
- const price=summary.columns.toLocaleString('tr-TR')+' kolon · '+summary.total.toLocaleString('tr-TR')+' TL'
+ const price=reviewPrice(summary)
  const caption=w.name+' · Kapanış '+fmt(w.close)
  $('rvWeek').textContent=caption
  $('rvInfo').textContent=source+' · '+price
@@ -801,7 +816,12 @@ function distributions(){
  return list.sort((a,b)=>a.columns-b.columns)
 }
 const optionsByCost=distributions()
+function quickSelections(week,price){
+ if(!week||week.games.length!==15||!week.games.every(g=>validP(g.p)))return null
+ return planCoupon(week.games,price.total,{},price.columns).rows.map(row=>row.marks)
+}
 function initCoupon(){
+ let quickMarks=null
  const money=n=>n.toLocaleString('tr-TR')+' TL'
  const number=n=>n.toLocaleString('tr-TR')
  const single=$('singles'),double=$('doubles'),triple=$('triples')
@@ -837,7 +857,14 @@ function initCoupon(){
     }
    })
   }
-  setReview('rvManual',week,manual?marks:null,'Maç maç seç')
+  if(manual){
+   const missing=marks.filter(m=>m==='-').length
+   setReview('rvManual',week,marks,'Maç maç seç',missing+' maç için seçim yapın.')
+  }else{
+   quickMarks=quickSelections(week,{columns,total})
+   $('applyCounts').disabled=!quickMarks
+   setReview('rvManual',week,quickMarks,'Hızlı hesap','Eksik tahmin var. Maç maç seç bölümünde seçimlerinizi tamamlayın.')
+  }
   $('limitText').textContent=restricted?'2.500 kolonu aşan tercihler kapalı. Yeni seçim için başka bir maçın seçeneklerini azaltabilirsiniz.':''
  }
  function quick(){
@@ -890,10 +917,8 @@ function initCoupon(){
  double.onchange=()=>{triple.value=String(15-Number(single.value)-Number(double.value));totals()}
  triple.onchange=()=>{double.value=String(15-Number(single.value)-Number(triple.value));totals()}
  $('applyCounts').onclick=()=>{
-  if(!week||!week.games.every(g=>validP(g.p)))return
-  const price=couponPrice(+single.value,+double.value,+triple.value)
-  // Prime factors of the column count uniquely specify the requested distribution.
-  marks=planCoupon(week.games,price.total,{},price.columns).rows.map(row=>row.marks)
+  if(!quickMarks)return
+  marks=quickMarks.slice()
   switchTo(true);drawGames()
   $('byGame').focus()
  }
@@ -906,7 +931,6 @@ function initCoupon(){
  quick();drawGames()
  return w=>{
   week=w;marks=defaults();drawGames()
-  $('applyCounts').disabled=!w.games.every(g=>validP(g.p))
  }
 }
 const setCouponWeek=optionalTool(initCoupon,'calculator')
@@ -978,7 +1002,7 @@ function budgetView(){
  const money=n=>number(n)+' TL'
  function clear(){
   serial++
-  setReview('rvBudget',null,null,'')
+  setReview('rvBudget',week,null,'','Listeyi açmak için bütçeyi girip “Kupon oluştur”a basın.')
   result.hidden=true
   err.textContent=''
   $('planCopy').textContent='Listeyi kopyala'
@@ -1085,7 +1109,7 @@ function budgetView(){
    try{await navigator.clipboard.writeText(copyText);if(id===serial)$('planCopy').textContent='Kopyalandı ✓'}
    catch{prompt('Listeyi kopyalayın',copyText)}
   }
-  setReview('rvBudget',week,plan.rows.map(r=>r.marks),'Bakiyeli · '+title(plan.target))
+  setReview('rvBudget',week,plan.rows.map(r=>r.marks),'Bakiyeli Kupon · '+title(plan.target))
   result.hidden=false;window.updateClosedPlan()
  }
  $('budgetForm').onsubmit=e=>{e.preventDefault();run()}
@@ -1095,6 +1119,7 @@ function budgetView(){
 const useBudgetWeek=optionalTool(budgetView,'budgetPanel')
 if(location.hash==='#sonuclar')selectView($('resultsTab'))
 if(location.hash==='#piyasa')selectView($('marketTab'))
+if(location.hash==='#kupon')selectView($('couponTab'))
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='4.2'
+document.documentElement.dataset.totoVersion='4.2.1'

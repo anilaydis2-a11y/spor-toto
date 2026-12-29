@@ -274,6 +274,38 @@ class Market(unittest.TestCase):
             self.assertFalse(self.market.oley_extra(self.week,now+timedelta(hours=3)))
             self.assertFalse(self.market.oley_extra(dict(self.week,id=78),now))
 
+class Review421(unittest.TestCase):
+    def test_buttons_in_both_panels(self):
+        html=Path('index.html').read_text()
+        for panel,end,btn in [('calculator','quickPanel','rvManual'),('budgetPanel','strategy','rvBudget')]:
+            area=html.split('id="'+panel+'"')[1].split('id="'+end+'"')[0]
+            self.assertEqual(html.count('id="'+btn+'"'),1)
+            self.assertIn('id="'+btn+'"',area)
+            self.assertIn('Bilyoner Listesi</button>',area)
+            self.assertNotIn('hidden',area.split('<div class="reviewBar">')[1].split('</div>')[0])
+
+    def check_list(self,body):
+        subprocess.run(['node','-e',"""
+const src=require('fs').readFileSync('app.js','utf8'),assert=require('assert/strict')
+const f=Function(src.slice(src.indexOf('const validP='),src.indexOf('const resultText='))+
+src.slice(src.indexOf('const MAX_COLUMNS='),src.indexOf('function initCoupon'))+
+src.slice(src.indexOf('function planCoupon'),src.indexOf('function budgetView'))+
+src.slice(src.indexOf('function reviewSummary'),src.indexOf('const reviewButtons='))+
+'return {quickSelections,reviewSummary,optionsByCost}')()
+const w={games:Array.from({length:15},(_,i)=>({p:[[.35,.5,.15],[.2,.25,.55],[.71,.15,.14]][i%3]}))}
+""" +body],check=True)
+    def test_quick_all_prices(self):
+        self.check_list("""
+for(const p of f.optionsByCost){
+ const picks=f.quickSelections(w,p)
+ assert.deepEqual(f.reviewSummary(picks),{counts:[p.s,p.d,p.t],columns:p.columns,total:p.total})
+}""")
+    def test_no_automatic_fill_if_missing(self):
+        self.check_list("w.games[3].p=null;assert.equal(f.quickSelections(w,f.optionsByCost[0]),null)")
+    def test_independent_quick_list(self):
+        self.check_list("const a=f.quickSelections(w,f.optionsByCost[0]);a[0]='1X';assert.equal(f.quickSelections(w,f.optionsByCost[0]).join(''),'X21'.repeat(5))")
+
+
 class Review42(unittest.TestCase):
     def js(self,body):
         subprocess.run(['node','-e',"""
