@@ -1,6 +1,14 @@
-# On Beş · Spor Toto V4.0
+# On Beş · Spor Toto V4.1
 
 Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları üretir. Bahis göndermez ve ödeme almaz. Geçmiş performans gelecekteki sonuçları garanti etmez.
+
+## V4.1 · Ligler ve güncel sonuçlar
+
+- Spor Toto’nun yeni bülten biçiminde 52 İngiltere Championship (E1), 566 Portekiz üst ligi (P1) olarak eşleştirildi. Eski biçimin kodları aynı kaldı. İki takımın da ilgili ligde güncel sezon kaydı aranır. Swansea City, Cardiff City ve Queens Park Rangers gibi adlar veri sağlayıcının yazımıyla eşleştirilir.
+- Form 3.5 yine tahminler deposunun geçmişini kullanır. Football-Data üzerinden sadece takımlar, tarih ve normal süre skorları okunur. Ana verinin bu sezonki geçmişi tam örtüşürse daha yeni ve hesap gününden önceki bitmiş maçlar eklenir. Tekrarlanan satır, çelişki, aynı gün iki maç veya tanınmayan yeni takım varsa ek sonuçlar kullanılmaz.
+- lig_skorlari.json, 25. program için kontrol edilen 26 eksik lig skorunun yedeğidir. İngiltere Premier Lig 27 Aralık, Championship 26 Aralık, Portekiz 28 Aralık 2026 tarihine kadar. Çevrimiçi ek kaynak boşsa, ana kayıtla aynıysa veya erişilemiyorsa yalnızca aynı sezon ve birebir aynı geçmişle çalışır. Veri çelişirse yedek devreye girmez. Sezon geçmişi değiştiğinde eski yedek otomatik devre dışı kalır. Bu dosyayı elle güncellemek gerekmez.
+- Maç detaylarında son lig skoru ve varsa eklenen skor sayısı gösterilir. Son skor en az yedi gün gerideyse tarih uyarısı korunur. Lig aralarında bu normal olabilir. Sonuçlar, kupon kuralları ve olasılık hesabı korunur. Piyasa kısaltmaları yalnızca tercih ekranında kullanılır. Oranlar model girdisi değildir.
+- Kaynaklar https://github.com/anilaydis2-a11y/tahminler/tree/main/data ve https://www.football-data.co.uk/data.php. Bu paket tahminler deposunda değişiklik gerektirmez.
 
 ## V4.0 · Sonuçlar
 
@@ -49,7 +57,7 @@ Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları �
 
 ## Tümü ve kupon hesaplarında ortak tahmin
 
-- Form 3.5 artık açık programdaki ana modeldir. Sürüm numarası V4.0 olan site, V3.5 ile gelen toto_engine.py dosyasının analyze35 hesabını kullanır. update.py maçın ana olasılıklarını program.json içindeki p alanına [1, X, 2] sırasıyla kaydeder. Ana model Form35 ise p ile models.Form35 birebir aynı olmalıdır. V3 karşılaştırma için models.BaseV3 alanında saklanır.
+- Form 3.5 artık açık programdaki ana modeldir. Sürüm numarası V4.1 olan site, V3.5 ile gelen toto_engine.py dosyasının analyze35 hesabını kullanır. update.py maçın ana olasılıklarını program.json içindeki p alanına [1, X, 2] sırasıyla kaydeder. Ana model Form35 ise p ile models.Form35 birebir aynı olmalıdır. V3 karşılaştırma için models.BaseV3 alanında saklanır.
 - Tümü, Beraberlik analizi, Kupon Hesapla ve Bakiyeli Kupon, ekranda ve seçim yaparken yalnızca p alanını kullanır. Ekran her yüzdeyi bir ondalığa yuvarlar. Bu nedenle toplam %99,9 veya %100,1 olabilir. Hesaplamalar yuvarlanmamış değerlerle yapılır. Maç ayrıntısında diğer modellerin değerleri sadece karşılaştırma için gösterilir.
 - Form 3.5 her lig için gol beklentilerini ve takımların son beş lig maçını kullanır. X olasılığı son puan farkı, gol temposu ve beraberlik eğilimi gibi bilgilerle tahmin edilir. İkinci lojistik model kalan olasılığı ev ve deplasman arasında dağıtır. Gol beklentisi hücum ve savunma verisine dayanır. Son maçlar eskiden yeniye sıralanır.
 - Eğitimde gol beklentileri ilgili ayın ilk gününden önceki lig skorlarıyla hesaplanır. Form bilgileri maç gününden önceki sonuçlardan çıkarılır. En az 100 eğitim örneği ve 60 beraberlik dışı örnek gerekir. Form hesaplanamadığında V3, lig tahmini yoksa ve eşleşme güvenliyse günlük yedek kullanılabilir. Önceden hesaplanmış aynı maça ait son geçerli kayıt korunabilir. Kaynak ve uyarılar maç satırında görünür. Açık program doğrulanamazsa son dosya aynen gösterilir.
@@ -59,9 +67,9 @@ Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları �
 
 ## Kurulum ve günlük kullanım
 
-- V3.9.1 kurulu depoda index.html, app.js, update.py, test.py ve README.md dosyalarını ana dizine birlikte yükleyin. toto_engine.py dosyasını koruyun. program.json ve aliases.json korunmalıdır. .github/workflows/toto.yml, TOTO-YML.txt ile aynı olmalıdır. GitHub Pages kaynağı GitHub Actions olmalıdır.
+- V4.0 kurulu depoda index.html, app.js, update.py, toto_engine.py, piyasa.py, lig_skorlari.json, test.py ve README.md dosyalarını ana dizine birlikte yükleyin. program.json ve aliases.json korunmalıdır. .github/workflows/toto.yml, TOTO-YML.txt ile aynı olmalıdır. GitHub Pages kaynağı GitHub Actions olmalıdır.
 - Actions → Spor Toto V3.4 → Run workflow ile elle çalıştırılabilir. main dalına her gönderimde ve her saatin 11. ve 41. dakikalarında kontrol planlanır. GitHub zamanlamayı geciktirebilir.
-- test.py çevrimdışı 70 test çalıştırır. update.py kökteki program.json arşivini günceller. Güncel doğrulama bilgisi status.json olarak üretilir. Her kontrolde saati yeniden yayımlamak için _site dizini sıfırdan kurulur. Yalnız değişen program.json depoya kaydedilir.
+- test.py çevrimdışı 81 test çalıştırır. update.py kökteki program.json arşivini günceller. Güncel doğrulama bilgisi status.json olarak üretilir. Her kontrolde saati yeniden yayımlamak için _site dizini sıfırdan kurulur. Yalnız değişen program.json depoya kaydedilir.
 - Pages için index.html, app.js, program.json ve status.json birlikte kullanılır. status.json ve _site dizinini ana dala eklemeniz gerekmez. Önceki sürümden kalan editor.html, editor.js, ayarlar.json, program.csv ve ornek.csv bu akışta kullanılmaz.
 - Çalışma özetinde eksik veya önbellekten gelen maçların numaraları ve bekleyen programlar görülür. Veri sorunu çözüldüğünde iş akışını baştan çalıştırın. Sadece health görevini tekrarlamak aynı uyarıyı verir. GitHub Actions yetkisi ya da dal koruma sorunu varsa update günlüğünde git push adımını inceleyin.
 
@@ -69,7 +77,7 @@ Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları �
 
 - Kaynak webapi.sportoto.gov.tr üzerindeki GameRound ve GameMatch/GetGameMatches servisleridir. Kapanışı en yakın açık programdan sıra korunarak 15 farklı maç alınır. Kaynakta saat dilimi belirtilmemişse Türkiye saati kullanılır.
 - tournamentId tek başına güvenilir değildir. gameRoundId sıfırsa eski biçim, istenen program numarasıysa yeni biçim kullanılır. Örneğin 45 yalnız yeni biçimde Almanya ile eşleştirilir. LEAGUES tablosunda doğrulanmamış liglere otomatik tahmin üretilmez. Bu yaklaşım yeni turnuvalarda kapsama oranını düşürebilir. Lig ve takım eşleştirmeleri doğrulandıktan sonra tabloya eklenmelidir.
-- Form modelinin temelindeki V3-AD180-R8, tahminler/main/data dizininde önceki iki sezon ve mevcut sezonun hesap gününden önceki skorlarını kullanır. Belçika B1 için en az yedi günlük gecikmede Football-Data ek skorları geçmişle karşılaştırılır. Örtüşme veya takım kontrolü geçmezse ek skorlar reddedilir. V3 tabanının ağırlıkları V3.3.2 ile aynıdır.
+- Form modelinin temelindeki V3-AD180-R8, tahminler/main/data dizininde önceki iki sezon ve mevcut sezonun hesap gününden önceki skorlarını kullanır. Desteklenen liglerde sezon içinde en az 20 skor ve son skor üzerinden en az iki takvim günü varsa Football-Data ek skorları geçmişle karşılaştırılır. Örtüşme veya takım kontrolü geçmezse ek skorlar reddedilir. V3 tabanının ağırlıkları V3.3.2 ile aynıdır.
 - Aynı maç için doğrulanmış son hesap korunabilir. Günlük yedek için tahminler/main/predictions/YYYY-MM-DD.json içinde fixture.league_code, tarih ve iki takım tekil eşleşmelidir. Karşılaştırma modelleri ana seçimleri değiştirmez. Son hesap saati kaydedilen tahmin sürümüne, kontrol saati yayınlanan son program kontrolüne aittir. İki saati aşan kontroller için uyarı görünür.
 - Kapanıştan sonra tahminler değiştirilmez. Son beş kapanmış program ve varsa daha eski bekleyen bir program dönüşümlü denetlenir. Maç kimliği, turnuva, saat, normalize edilmiş takım adları ve mevcut kulüp kimlikleri doğrulanır. Değişen kimlikler elle incelenene kadar sonuç bağlanmaz. Eski kayıtların doğrulanmamış sonuçları başarıya katılmaz.
 - Yalnız normal skor ile fullTimeWin uyumluysa ve özel karar işareti yoksa sonuç isabete girer. noterWin işaretinde görünen kod ayrı tutulur. Kesin kupon sonucu için resmî ilanı kontrol edin. Model karşılaştırmasına tüm modellerin tekil tercih yaptığı ortak maçlar girer. Eşit olasılıklar ana seçimde boş bırakılır. Bütçe hesabında eşitlik sırası 1, X, 2’dir.

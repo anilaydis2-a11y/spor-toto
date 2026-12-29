@@ -36,7 +36,7 @@ function statusLine(w){
  $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tahmin ve kuponlarda ortak model')+'  |  '+parts.join('  |  ')
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='4.0')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='4.1')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -52,7 +52,7 @@ function statusLine(w){
  if(at)add(el,'span','Son hesap · '+fmt(at))
  else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().at(-1)))
 }
-const offline=()=>!health||health.version!=='4.0'||health.mode==='offline'
+const offline=()=>!health||health.version!=='4.1'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
@@ -151,7 +151,7 @@ function performance(data){
 }
 // Views below receive fixture identities and published preferences only.
 const marketSites=['Bilyoner','Nesine','Misli','Oley','Tuttur','İddaa']
-const marketKeys={"braga":"spbraga","sportinglizbon":"splisbon","sportingcp":"splisbon","leedsunited":"leeds","ipswichtown":"ipswich","hullcity":"hull","newcastleunited":"newcastle","manchesterunited":"manunited","manchestercity":"mancity","nottinghamforest":"nottmforest","standardliege":"standard","unionsaintgilloise":"stgilloise","unionstgilloise":"stgilloise","kaagent":"gent","zultewaregem":"waregem","istanbulbasaksehir":"buyuksehyr","basaksehir":"buyuksehyr","ramsbasaksehir":"buyuksehyr","amedsportiffaaliyetler":"amedspor","arcacorumfk":"corum","corendonalanyaspor":"alanyaspor","erzurumsporfk":"erzurumspor","gaziantepfk":"gaziantep","naturadunyasigenclerbirligi":"genclerbirligi","tumosankonyaspor":"konyaspor","ikaseyupspor":"eyupspor","caykurrizespor":"rizespor","goztepe":"goztep","metroholdingkayserispor":"kayserispor","misirlicomtrfatihkaragumruk":"karagumruk","fatihkaragumruk":"karagumruk","bayerleverkusen":"leverkusen","bleverkusen":"leverkusen","bayernmunih":"bayernmunich","borussiadortmund":"dortmund","bdortmund":"dortmund","eintrachtfrankfurt":"einfrankfurt","hamburgersv":"hamburg","vfbstuttgart":"stuttgart","leipzig":"rbleipzig","mainz05":"mainz","tsghoffenheim":"hoffenheim","vflwolfsburg":"wolfsburg","marsilya":"marseille","olympiquelyon":"lyon","parisstgermain":"parissg","parissaintgermain":"parissg","afcbournemouth":"bournemouth","brightonhovealbion":"brighton","tottenhamhotspur":"tottenham","westhamunited":"westham","wolverhampton":"wolves","athleticbilbao":"athbilbao","atleticomadrid":"athmadrid","celtavigo":"celta","deportivoalaves":"alaves","espanyol":"espanol","racingsantander":"santander","rayovallecano":"vallecano","realbetis":"betis","realoviedo":"oviedo","realsociedad":"sociedad","acmilan":"milan","asroma":"roma","como1907":"como","herthabscberlin":"herthaberlin","amedsf":"amedspor","amedsportif":"amedspor","abilbao":"athbilbao","amadrid":"athmadrid","bmunih":"bayernmunich","alanya":"alanyaspor","efrankfurt":"einfrankfurt","erzurum":"erzurumspor","eyup":"eyupspor","gaziantepas":"gaziantep","kocaeli":"kocaelispor","leedsutd":"leeds","manccity":"mancity","mancutd":"manunited","newcastleutd":"newcastle","nforest":"nottmforest","psg":"parissg","rbetis":"betis","rmadrid":"realmadrid","rsociedad":"sociedad","samsun":"samsunspor","trabzon":"trabzonspor","konya":"konyaspor","wbremen":"werderbremen","caykurrize":"rizespor","usgilloise":"stgilloise"}
+const marketKeys={"swanseacity":"swansea","queensparkrangers":"qpr","cardiffcity":"cardiff","birminghamcity":"birmingham","cpalace":"crystalpalace","slizbon":"splisbon","qprangers":"qpr","whampton":"wolves","braga":"spbraga","sportinglizbon":"splisbon","sportingcp":"splisbon","leedsunited":"leeds","ipswichtown":"ipswich","hullcity":"hull","newcastleunited":"newcastle","manchesterunited":"manunited","manchestercity":"mancity","nottinghamforest":"nottmforest","standardliege":"standard","unionsaintgilloise":"stgilloise","unionstgilloise":"stgilloise","kaagent":"gent","zultewaregem":"waregem","istanbulbasaksehir":"buyuksehyr","basaksehir":"buyuksehyr","ramsbasaksehir":"buyuksehyr","amedsportiffaaliyetler":"amedspor","arcacorumfk":"corum","corendonalanyaspor":"alanyaspor","erzurumsporfk":"erzurumspor","gaziantepfk":"gaziantep","naturadunyasigenclerbirligi":"genclerbirligi","tumosankonyaspor":"konyaspor","ikaseyupspor":"eyupspor","caykurrizespor":"rizespor","goztepe":"goztep","metroholdingkayserispor":"kayserispor","misirlicomtrfatihkaragumruk":"karagumruk","fatihkaragumruk":"karagumruk","bayerleverkusen":"leverkusen","bleverkusen":"leverkusen","bayernmunih":"bayernmunich","borussiadortmund":"dortmund","bdortmund":"dortmund","eintrachtfrankfurt":"einfrankfurt","hamburgersv":"hamburg","vfbstuttgart":"stuttgart","leipzig":"rbleipzig","mainz05":"mainz","tsghoffenheim":"hoffenheim","vflwolfsburg":"wolfsburg","marsilya":"marseille","olympiquelyon":"lyon","parisstgermain":"parissg","parissaintgermain":"parissg","afcbournemouth":"bournemouth","brightonhovealbion":"brighton","tottenhamhotspur":"tottenham","westhamunited":"westham","wolverhampton":"wolves","athleticbilbao":"athbilbao","atleticomadrid":"athmadrid","celtavigo":"celta","deportivoalaves":"alaves","espanyol":"espanol","racingsantander":"santander","rayovallecano":"vallecano","realbetis":"betis","realoviedo":"oviedo","realsociedad":"sociedad","acmilan":"milan","asroma":"roma","como1907":"como","herthabscberlin":"herthaberlin","amedsf":"amedspor","amedsportif":"amedspor","abilbao":"athbilbao","amadrid":"athmadrid","bmunih":"bayernmunich","alanya":"alanyaspor","efrankfurt":"einfrankfurt","erzurum":"erzurumspor","eyup":"eyupspor","gaziantepas":"gaziantep","kocaeli":"kocaelispor","leedsutd":"leeds","manccity":"mancity","mancutd":"manunited","newcastleutd":"newcastle","nforest":"nottmforest","psg":"parissg","rbetis":"betis","rmadrid":"realmadrid","rsociedad":"sociedad","samsun":"samsunspor","trabzon":"trabzonspor","konya":"konyaspor","wbremen":"werderbremen","caykurrize":"rizespor","usgilloise":"stgilloise"}
 const shareOK=v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x)&&x>=0&&x<=100)&&Math.abs(v.reduce((s,x)=>s+x,0)-100)<=2
 function teamToken(text){
  const k=text.toLowerCase().replaceAll('ı','i').normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'')
@@ -450,7 +450,7 @@ function renderReport(){
  $('scoreAll').textContent='Tüm arşiv · '+summaryText(all)
  const delayed=health?.resultDelays?.includes(w.id)
  const stamp=health?.resultsCheckedAt||health?.checkedAt
- const note=!health||health.version!=='4.0'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
+ const note=!health||health.version!=='4.1'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
  $('scoreStamp').textContent=[note,stamp?'Son kontrol · '+fmt(stamp):''].filter(Boolean).join(' ')
  const filters=$('scoreFilters'),box=$('scoreRows')
  filters.replaceChildren()
@@ -570,7 +570,8 @@ function show(w){
     }
    }
  }
- if(warning)add(teams,'span','Veriyi kontrol edin','flag warn')
+ if(g.audit?.status==='snapshot'&&!warning)add(teams,'span','Kayıtlı skorlar · '+day(g.dataThrough),'flag')
+ if(warning)add(teams,'span',g.cached?'Önceki hesap':g.audit?.status==='conflict'?'Skor kaynakları uyuşmuyor':stale?'Son lig skoru · '+day(g.dataThrough):'Ek kaynak çevrimdışı','flag warn')
  Array.from('1X2').forEach((k,j)=>add(r,'span',odds(g,j),c===k?'pill on':'pill'))
  add(r,'span','＋','plus')
  const body=add(match,'div','','inside')
@@ -589,8 +590,9 @@ function show(w){
    }
    add(body,'p','Karşılaştırma modelleri ana seçimi değiştirmez.')
  }
- if(g.dataThrough)add(body,'p',g.league+' · Ligde son skor '+day(g.dataThrough)+(g.sample?' · Ev sahibi '+g.sample[0]+', deplasman '+g.sample[1]+' geçmiş maç':''))
- if(g.audit?.added)add(body,'p','Ana veri '+day(g.audit.primaryThrough)+' · Football-Data ile '+g.audit.added+' ek maç sonucu kullanıldı.')
+ if(g.dataThrough)add(body,'p',({E0:'Premier League',E1:'Championship',P1:'Portekiz Liga Portugal'}[g.league]||g.league)+' · Ligde son skor '+day(g.dataThrough)+(g.sample?' · Ev sahibi '+g.sample[0]+', deplasman '+g.sample[1]+' geçmiş maç':''))
+ if(g.audit?.added)add(body,'p','Ana veri '+day(g.audit.primaryThrough)+(g.audit.status==='snapshot'?' · Football-Data kaydından ':' · Football-Data ile ')+g.audit.added+' ek maç sonucu kullanıldı.')
+ if(g.audit?.status==='snapshot')add(body,'p','Yeni skorlar çevrimiçi doğrulanamadı. Aynı sezonun daha önce doğrulanan skorları kullanıldı.')
  if(g.audit?.status==='conflict')add(body,'p','Kaynaklar uyuşmadığı için ek skorlar alınmadı.')
  if(g.audit?.status==='offline')add(body,'p','Ek kaynağa ulaşılamadı.')
  if(g.cached)add(body,'p','Yeni veri doğrulanamadı. Son geçerli hesap korundu.')
@@ -950,4 +952,4 @@ if(location.hash==='#sonuclar')selectView($('resultsTab'))
 if(location.hash==='#piyasa')selectView($('marketTab'))
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='4.0'
+document.documentElement.dataset.totoVersion='4.1'

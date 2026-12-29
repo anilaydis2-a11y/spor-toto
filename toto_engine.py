@@ -9,13 +9,14 @@ from collections import defaultdict, Counter
 # The two Sportoto response formats do not share a tournament ID space.
 LEAGUES = {
     'legacy': {70:'T1',36:'E0',80:'B1',6:'D1',44:'SP1',56:'I1',26:'F1',165:'N1',95:'P1'},
-    'round': {1:'T1',43:'E0',148:'B1',45:'D1',143:'I1',381:'F1'},
+    'round': {1:'T1',43:'E0',52:'E1',566:'P1',148:'B1',45:'D1',143:'I1',381:'F1'},
 }
 
 def league_code(game):
     return LEAGUES.get(game.get('feed'), {}).get(game.get('tournament'))
 
 ALIASES=dict(
+ swanseacity='swansea',queensparkrangers='qpr',cardiffcity='cardiff',birminghamcity='birmingham',
  braga='spbraga',sportinglizbon='splisbon',sportingcp='splisbon',
  leedsunited='leeds',ipswichtown='ipswich',hullcity='hull',newcastleunited='newcastle',
  manchesterunited='manunited',manchestercity='mancity',nottinghamforest='nottmforest',

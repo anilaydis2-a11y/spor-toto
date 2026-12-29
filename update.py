@@ -1,4 +1,4 @@
-"""Spor Toto V4.0. Forecasts freeze at sales close."""
+"""Spor Toto V4.1. Forecasts freeze at sales close."""
 import json
 import os
 import csv
@@ -17,7 +17,7 @@ TZ = ZoneInfo('Europe/Istanbul')
 # Also work with the previous workflow during the two-step installation.
 path = Path('program.json') if os.getenv('TOTO_ROOT')=='1' or not Path('docs/program.json').exists() else Path('docs/program.json')
 STATUS = Path('status.json')
-VERSION = '4.0'
+VERSION = '4.1'
 ENGINE = 'V3-AD180-R8'
 DATA_ERRORS = (ValueError, TypeError, KeyError, AttributeError, subprocess.CalledProcessError, csv.Error)
 
@@ -143,6 +143,7 @@ def supplement(primary, extra, day):
     # Require full agreement on the primary history and append later days only.
     known=set(r for r in primary if r[0]<day)
     candidate=[r for r in extra if r[0]<day]
+    if len({r[:3] for r in candidate})!=len(candidate):return [], 'conflict'
     if len(known)<20 or not known.issubset(set(candidate)):
         return [], 'conflict'
     last=max(r[0] for r in known)
@@ -150,11 +151,48 @@ def supplement(primary, extra, day):
         return [], 'conflict'
     teams={t for r in known for t in r[1:3]}
     add=[r for r in candidate if r[0]>last]
-    if len({r[:3] for r in add})!=len(add) or any(not {r[1],r[2]}<=teams for r in add):
+    if any(not {r[1],r[2]}<=teams for r in add):
         return [], 'conflict'
     if len({(r[0],t) for r in add for t in r[1:3]})!=2*len(add):
         return [], 'conflict'
     return add, 'extended' if add else 'same'
+
+def season_signature(rows):
+    import hashlib
+    return hashlib.sha256(json.dumps(sorted(rows),default=str,separators=(',',':')).encode()).hexdigest()
+
+def saved_extension(c,primary,day):
+    # Only the exact, previously checked primary season is eligible.
+    file=Path('lig_skorlari.json')
+    if not file.is_file():return []
+    try:
+        data=json.loads(file.read_text(encoding='utf-8-sig'))[filename(c,season(day))]
+        if season_signature(primary)!=data['base'] or season_signature(data['scores'])!=data['check']:return []
+        extra=[]
+        for when,h,a,x,y in data['scores']:
+            d=datetime.strptime(when,'%Y-%m-%d').date()
+            if season(d)!=season(day) or d>=day or h==a or not h or not a:return []
+            if any(type(v) is not int or v<0 for v in (x,y)):return []
+            extra.append((d,h,a,x,y))
+        return supplement(primary,primary+extra,day)[0]
+    except (OSError,ValueError,KeyError,TypeError,AttributeError):
+        return []
+
+def extend_history(c,primary,day,end):
+    # Only use results from finished days. Compare the entire common season.
+    if (day-end).days<2 or len(primary)<20:return [],'primary'
+    tag=filename(c,season(day)).split('_')[1][:4]
+    try:
+        text=read(f'https://www.football-data.co.uk/mmz4281/{tag}/{c}.csv')
+        candidate=list(parse(text,c))
+        if not candidate:raise ValueError('CSV boş')
+        extra,status=supplement(primary,candidate,day)
+    except DATA_ERRORS:
+        extra,status=[],'offline'
+    if status in ('same','offline'):
+        backup=saved_extension(c,primary,day)
+        if backup:return backup,'snapshot'
+    return extra,status
 
 def leagues(games,day):
     codes=sorted({league_code(g) for g in games} - {None})
@@ -167,19 +205,12 @@ def leagues(games,day):
         if all(blocks):
             end=max((r[0] for r in blocks[-1] if r[0]<day),default=None)
             if not end:continue
-            extra,status=[],'primary'
-            if c=='B1' and (day-end).days>=7:
-                tag=filename(c,season(day)).split('_')[1][:4]
-                try:
-                    text=read(f'https://www.football-data.co.uk/mmz4281/{tag}/B1.csv')
-                    extra,status=supplement(blocks[-1],list(parse(text,c)),day)
-                except DATA_ERRORS:
-                    status='offline'
+            extra,status=extend_history(c,blocks[-1],day,end)
             merged=clean([r for block in blocks for r in block]+extra)
             if not merged: continue
             result[c]=League(merged,day)
             result[c].audit=dict(primaryThrough=end.isoformat(),added=len(extra),status=status)
-            print(c,'ana veri',end,'ek skor',len(extra),'durum',status)
+            print(c,'ana veri',end,'ek skor',len(extra),'durum',status,'son skor',result[c].rows[-1][0])
     return result
 
 def select_primary(g):
@@ -229,7 +260,9 @@ def predict(g,prev,fits,now):
         elif prev.get('engine')=='daily':
             cached=True
         else:
-            g['reason']='Lig verisi veya eşleşen günlük tahmin bulunamadı.'
+            if not fit:g['reason']=c+' lig geçmişi yüklenemedi ve günlük tahmin bulunamadı.'
+            elif not {h,a}<=fit.active:g['reason']=c+' liginde bu sezon için takım eşleşmesi doğrulanamadı.'
+            else:g['reason']='Geçerli maç geçmişi veya eşleşen günlük tahmin bulunamadı.'
     if cached:
         for k in ('p','engine','league','dataThrough','sample','models','audit','computedDay','computedAt','insight35'):
             if k in prev:g[k]=prev[k]
@@ -383,13 +416,13 @@ def run():
     if path.parent==Path('docs'):write_json(path.parent/'status.json',info)
     count=sum(g['p'] is not None for g in read_state()[0]['games'])
     analysed=sum(g.get('engine')=='Form35' for g in read_state()[0]['games'])
-    print('V4.0 • Ana model Form 3.5',analysed,'/ 15')
-    print('V4.0',info['mode'],count,'/ 15',{k:v for k,v in info.items() if k!='market'})
+    print('V4.1 • Ana model Form 3.5',analysed,'/ 15')
+    print('V4.1',info['mode'],count,'/ 15',{k:v for k,v in info.items() if k!='market'})
     if info['mode'] in ('empty','offline','partial','cached') or info.get('resultDelays'):
         print('::warning::Veri kontrolü gerekli. Durum',info['mode'],'Eksik maçlar',info.get('missing',[]))
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as f:
-            f.write(f"### Spor Toto V4.0 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 Form 3.5 · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
+            f.write(f"### Spor Toto V4.1 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 Form 3.5 · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
             if report:f.write('\nSonuçlar · '+report+'\n')
             if info.get('market'):
                 rows=info['market']['sources']

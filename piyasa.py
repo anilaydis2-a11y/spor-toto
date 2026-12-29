@@ -15,6 +15,7 @@ TZ = ZoneInfo('Europe/Istanbul')
 PROVIDERS = ('Bilyoner','Nesine','Misli','Oley','Tuttur','İddaa')
 # These names only match the public bulletin. Never change the model's aliases.
 SHORT = {
+ 'cpalace':'crystalpalace','slizbon':'splisbon','qprangers':'qpr','whampton':'wolves',
  'herthabscberlin':'herthaberlin','amedsf':'amedspor','amedsportif':'amedspor','abilbao':'athbilbao','amadrid':'athmadrid',
  'bmunih':'bayernmunich','alanya':'alanyaspor','efrankfurt':'einfrankfurt',
  'erzurum':'erzurumspor','eyup':'eyupspor','gaziantepas':'gaziantep',

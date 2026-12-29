@@ -450,6 +450,66 @@ class Test31(unittest.TestCase):
             fits=u.leagues([dict(feed="round",tournament=148),dict(feed="round",tournament=43)],self.now)
             self.assertEqual(set(fits),{'B1','E0'})
 
+class Fix41(unittest.TestCase):
+    def test_new_round_ids(self):
+        for code,num in [('E1',52),('P1',566)]:
+            self.assertEqual(e.league_code(dict(feed='round',tournament=num)),code)
+            self.assertIsNone(e.league_code(dict(feed='legacy',tournament=num)))
+
+    def test_official_teams(self):
+        for a,b in [('Swansea City','Swansea'),('Queens Park Rangers','QPR'),('Cardiff City','Cardiff'),
+                    ('Wolverhampton','Wolves'),('Sporting Lizbon','Sp Lisbon'),('Birmingham City','Birmingham')]:
+            self.assertEqual(e.key(a),e.key(b))
+
+    def test_market_aliases(self):
+        import piyasa
+        for a,b in [('Q.P. Rangers','Queens Park Rangers'),('S.Lizbon','Sporting Lizbon'),
+                    ('W.Hampton','Wolverhampton'),('C.Palace','Crystal Palace')]:
+            self.assertEqual(piyasa.team(a),piyasa.team(b))
+        self.assertNotEqual(e.key('C.Palace'),e.key('Crystal Palace'))
+
+    def setUp(self):
+        self.day=date(2026,12,29)
+        self.rows=[(self.day-timedelta(days=i),'a','b',1,0) for i in range(40,10,-1)]
+        self.more=[(self.day-timedelta(days=2),'b','a',2,2)]
+        self.saved={'E0_2627.csv':dict(base=u.season_signature(self.rows),scores=self.more,check=u.season_signature(self.more))}
+
+    def fallback(self,c='E0',primary=None,when=None,source=None):
+        with patch.object(Path,'is_file',return_value=True),patch.object(Path,'read_text',return_value=json.dumps(self.saved,default=str)),patch.object(u,'read',side_effect=ValueError('offline') if source is None else None),patch.object(u,'parse',return_value=source):
+            return u.extend_history(c,primary or self.rows,when or self.day,self.rows[-1][0])
+
+    def test_extra_urls(self):
+        for c in ('E0','E1','P1','B1'):
+            with patch.object(u,'read',return_value='csv') as request,patch.object(u,'parse',return_value=self.rows+self.more):
+                self.assertEqual(u.extend_history(c,self.rows,self.day,self.rows[-1][0]),(self.more,'extended'))
+                self.assertTrue(request.call_args.args[0].endswith('/2627/'+c+'.csv'))
+
+    def test_snapshot_works(self):
+        self.assertEqual(self.fallback(),(self.more,'snapshot'))
+        self.assertEqual(self.fallback(source=self.rows),(self.more,'snapshot'))
+
+    def test_wrong_base_or_league(self):
+        self.assertEqual(self.fallback(primary=self.rows[:-1]),([], 'offline'))
+        self.assertEqual(self.fallback(c='E1'),([], 'offline'))
+
+    def test_conflict_does_not_use_backup(self):
+        self.assertEqual(self.fallback(source=self.rows[2:]+self.more),([], 'conflict'))
+
+    def test_cutoff(self):
+        self.assertEqual(self.fallback(when=self.more[0][0]),([], 'offline'))
+        self.assertFalse(u.supplement(self.rows,self.rows+self.more,self.more[0][0])[0])
+
+    def test_altered_file(self):
+        self.saved['E0_2627.csv']['scores']=[(self.more[0][0],'b','a',4,4)]
+        self.assertFalse(self.fallback()[0])
+
+    def test_recent_history(self):
+        with patch.object(u,'read',side_effect=AssertionError):
+            self.assertEqual(u.extend_history('E0',self.rows,self.day,self.day-timedelta(days=1)),([], 'primary'))
+
+    def test_same_day_duplicate(self):
+        self.assertEqual(u.supplement(self.rows,self.rows+self.rows[:1],self.day),([], 'conflict'))
+
 class Trial35(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
