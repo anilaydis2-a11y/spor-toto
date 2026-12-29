@@ -72,8 +72,12 @@ class Data(unittest.TestCase):
         d=date.today()
         self.assertFalse(e.clean([(d,'a','b',1,0),(d,'a','b',2,0)]))
 
+@patch.dict(u.os.environ,{'GITHUB_REPOSITORY':''})
 class Lifecycle(unittest.TestCase):
     def setUp(self):
+        loader=patch('medya.fresh',return_value=([],[]))
+        loader.start()
+        self.addCleanup(loader.stop)
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         for attr,name in [('path','program.json'),('STATUS','status.json')]:
@@ -720,5 +724,63 @@ class Trial35(unittest.TestCase):
         g=state[0]['games'][0]
         g.update(p=[.4,.3,.3],models={'Draw35':[.8,.3,.1]})
         with self.assertRaises(ValueError):u.validate(state)
+
+class Press43(unittest.TestCase):
+    def setUp(self):
+        import medya as m
+        self.m=m
+        self.g=dict(fixture(),away='Leeds United',time='2026-12-29T22:30:00+03:00')
+        self.w=dict(id=4225,close='2026-12-29T22:25:00+03:00',games=[self.g])
+        self.now=m.stamp('2026-12-29T12:00:00+03:00')
+        self.close=m.stamp(self.w['close'])
+        self.u='https://www.sportsmole.co.uk/football/hull-city/preview/hull-city-vs-leeds-prediction-example.html'
+        self.v=m.evidence('Sports Mole',self.u,self.now,['1-1'])
+        self.doc='<script>{"datePublished":"2026-12-28T09:00:00Z"}</script><div class="date">Dec 29, 2026 7.30pm</div><h2>We say: Hull City 1-1 Leeds United</h2>'
+    def article(self,doc):
+        return self.m.article('Sports Mole',self.g,self.u,doc)
+    def test_score(self):self.assertEqual(self.article(self.doc)['votes'],['X'])
+    def test_wrong_time(self):self.assertIsNone(self.article(self.doc.replace('7.30','7.45')))
+    def test_reverse(self):self.assertIsNone(self.article(self.doc.replace('Hull City 1-1 Leeds United','Leeds 1-1 Hull City')))
+    def test_no_result_from_odds(self):self.assertIsNone(self.article(self.doc.replace('We say:','Odds:')))
+    def test_data_security(self):
+        for url in ('javascript:alert(1)','https://www.sportsmole.co.uk.fake.example/','http://www.sportsmole.co.uk/'):
+            self.assertFalse(self.m.valid(self.g,dict(self.v,url=url,seen=self.now.isoformat()),self.now,self.close))
+    def test_mismatched_pick(self):
+        self.assertFalse(self.m.valid(self.g,dict(self.v,votes=['1'],seen=self.now.isoformat()),self.now,self.close))
+    def test_closed(self):
+        with patch('medya.fresh') as f,patch('medya.public_records',return_value={}):
+            self.m.collect([self.w],True,lambda:self.close)
+            f.assert_not_called()
+    def test_cache(self):
+        with patch('medya.fresh',return_value=([(self.g,self.v),(self.g,self.v)],[])),patch('medya.public_records',return_value={}):
+            storage=self.m.collect([self.w],True,lambda:self.now)
+        with patch('medya.public_records',return_value=storage):
+            def n():
+                return len(self.m.collect([self.w],False,lambda:self.close)['4225']['entries']['7']['sources'])
+            self.assertEqual(n(),1)
+            self.g['away']='Liverpool'
+            self.assertEqual(n(),0)
+    def test_future(self):
+        t=self.now+timedelta(seconds=2)
+        self.assertFalse(self.m.valid(self.g,dict(self.v,at=t.isoformat(),seen=self.now.isoformat()),self.now,self.close))
+    def test_wrong_country(self):
+        self.assertFalse(self.m.valid(dict(self.g,tournament=1),dict(self.v,seen=self.now.isoformat()),self.now,self.close))
+    def test_no_late_download(self):
+        seq=iter([self.now,self.close])
+        with patch('medya.fresh',return_value=([(self.g,self.v)],[])),patch('medya.public_records',return_value={}):
+            self.assertEqual(self.m.collect([self.w],True,lambda:next(seq)),{})
+    def test_tr(self):
+        g=dict(self.g,home='Galatasaray',away='Fenerbahçe',tournament=1)
+        xml='<rss><channel><item><title>Galatasaray - Fenerbahçe derbisi için skor tahmini: 2-1 - Fanatik</title><link>https://news.google.com/rss/articles/demo</link><source url="https://www.fanatik.com.tr">Fanatik</source><pubDate>Tue, 29 Dec 2026 06:00:00 GMT</pubDate></item></channel></rss>'
+        self.assertEqual(list(self.m.headlines(g,xml))[0]['votes'],['1'])
+        self.assertFalse(list(self.m.headlines(g,xml.replace('skor tahmini','maç sonucu'))))
+    def test_two_writers(self):
+        v=self.m.evidence('The72','https://the72.co.uk/',self.now,['0-1','1-1'])
+        self.assertEqual(v['votes'],['2','X'])
+    def test_seen_after_close(self):
+        self.assertFalse(self.m.valid(self.g,dict(self.v,seen=self.close.isoformat()),self.close,self.close))
+    def test_medya_tab(self):
+        self.assertIn('aria-controls="mediaPanel"',Path('index.html').read_text())
+        self.assertIn('#medya',Path('app.js').read_text())
 
 if __name__=='__main__': unittest.main()

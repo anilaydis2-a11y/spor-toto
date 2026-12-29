@@ -303,8 +303,34 @@ body.reviewOpen{overflow:hidden}
 #androidApk:focus-visible{outline:3px solid white;outline-offset:3px}
 header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 @media(max-width:430px){header nav .brand small{display:none}.webLinks{gap:10px}#androidApk{padding-inline:10px}header .brand{gap:6px;letter-spacing:1px}}
+#mediaPanel{margin:13px 0}
+.pressIntro{padding:17px 19px;margin-bottom:12px}
+.pressBar,.pressLink{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pressIntro h2{margin:0 0 3px;font-size:19px}
+.pressIntro p,.pressEvidence p{font-size:14px;color:#38594f;margin:9px 0;line-height:1.55}
+#pressStatus,.pressIntro summary{font-size:14px;font-weight:650;color:#155745}
+.pressIntro summary{padding-top:10px;border-top:1px solid #deebe5}
+.pressIntro details:not([open]) summary::after{content:" ＋"}
+.pressIntro details[open] summary::after{content:" −"}
+#pressRows{border:1px solid #dbe5df;border-radius:15px;background:#fff;overflow:hidden}
+.pressRow+.pressRow{border-top:1px solid #deebe5}
+.pressRow summary{display:grid;grid-template-columns:24px minmax(0,1fr) repeat(3,68px) 18px;align-items:center;gap:8px;padding:14px 16px}
+.pressRow summary::after{content:"＋";font-weight:700;color:#2c6254}
+.pressRow[open] summary::after{content:"−"}
+.pressRow[open] summary{background:#f4f9f6}
+.pressRow small{display:block;font-size:13px;font-weight:500;color:#49685e;margin-top:4px}
+.pressFixture{font-weight:700;overflow-wrap:anywhere}
+.pressOdd{display:grid;text-align:center;font-size:14px;gap:3px;font-variant-numeric:tabular-nums}
+.pressOdd b{background:#eaf1ee;padding:5px;border-radius:7px;color:#35554c}
+.pressLead{font-weight:750;color:#0a5139}.pressLead b{background:#105442;color:#d5ff9b}
+.pressEvidence{padding:0 18px 9px 48px;background:#f4f9f6}
+.pressLink{border-top:1px solid #deebe5;padding:10px 0;font-size:14px}
+.pressLink a{color:#07523e;text-underline-offset:3px;font-weight:650}
+.pressLink span{color:#3c6055}.pressEmpty{padding:16px;color:#526e63}
+@media(max-width:860px){.flex:has(.filters){flex-wrap:wrap}.filters{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.filters button{padding:8px 3px;min-height:39px;white-space:normal}#resultsTab{grid-column:auto}}
+@media(max-width:610px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.pressRow summary{grid-template-columns:21px minmax(0,1fr) 18px;gap:6px;padding:12px}.pressRow summary::after{grid-area:1/3}.pressOdds{display:contents}.pressOdd{grid-row:2}.pressRow summary{grid-template-columns:repeat(3,minmax(0,1fr))}.pressRow summary::after{justify-self:end}.pressRow .num{grid-area:1/1;align-self:start}.pressFixture{grid-area:1/1/2/4;margin:0 19px 4px 27px;font-size:14px}.pressIntro,.pressEvidence{padding:13px}.pressLink{gap:6px}.pressLink span{width:100%}#pressFilter{width:100%}.pressIntro h2{font-size:17px}.pressRow small{font-size:12px}}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.2.2</small></div><div class="webLinks"><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a><a id="androidApk" href="https://raw.githubusercontent.com/anilaydis2-a11y/spor-toto/73c36664703f1d3ef10fc58e82a575fd7d3fcfe0/OnBes-1.2.apk" download="OnBes-1.2.apk" type="application/vnd.android.package-archive" aria-label="On Beş Android 1.2 APK indir" title="On Beş 1.2 · Android 9 ve üzeri" referrerpolicy="no-referrer">APK indir</a></div></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.3.0</small></div><div class="webLinks"><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a><a id="androidApk" href="https://raw.githubusercontent.com/anilaydis2-a11y/spor-toto/73c36664703f1d3ef10fc58e82a575fd7d3fcfe0/OnBes-1.2.apk" download="OnBes-1.2.apk" type="application/vnd.android.package-archive" aria-label="On Beş Android 1.2 APK indir" title="On Beş 1.2 · Android 9 ve üzeri" referrerpolicy="no-referrer">APK indir</a></div></nav></header>
 <main><!--static-list--><!--/static-list--><div id="interactive"><section id="forecastHero"><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <section id="scoreHero" hidden>
@@ -323,6 +349,7 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <button role="tab" id="couponTab" aria-selected="false" aria-controls="calculator" tabindex="-1">Kupon Hesapla</button>
 <button role="tab" id="budgetTab" aria-selected="false" aria-controls="budgetPanel" tabindex="-1">Bakiyeli Kupon</button>
 <button role="tab" id="marketTab" aria-selected="false" aria-controls="marketPanel" tabindex="-1">Piyasa Tahminleri</button>
+<button role="tab" id="mediaTab" aria-selected="false" aria-controls="mediaPanel" tabindex="-1">Medya Tahminleri</button>
 <button role="tab" id="resultsTab" aria-selected="false" aria-controls="resultsPanel" tabindex="-1">Sonuçlar</button>
 </div><strong id="summary" aria-live="polite"></strong></div>
 <div id="matchesPanel" role="tabpanel" aria-labelledby="allTab">
@@ -339,7 +366,7 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V4.2.2 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V4.3.0 ana tahmin ve kuponlarda aynı modeli kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
@@ -426,6 +453,19 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <p>Her satır bir platformun kullanıcı tercihlerini gösterir. Koyu yeşil kutular en çok işaretlenen sonuçlardır. Bu yüzdeler tahmin motorunu ve kupon seçimlerini etkilemez. Yuvarlama nedeniyle toplam %100’den farklı olabilir.</p>
 <div id="marketSources"></div></article>
 <div id="marketCards"></div></div>
+<div id="mediaPanel" role="tabpanel" aria-labelledby="mediaTab" hidden>
+ <article class="pressIntro">
+  <div class="pressBar"><div><h2>Yerel basının maç tahminleri</h2><div id="pressStatus" role="status">Yayınlar yükleniyor…</div></div>
+  <select id="pressFilter" aria-label="Medya tahminlerini filtrele"><option value="all">Tüm maçlar</option><option value="agree">Ortak görüş</option><option value="split">Farklı görüşler</option><option value="empty">Eksik veri</option></select></div>
+  <p>Yüzdeler yerel spor yayınlarının 1/X/2 eğilimini gösterir. Taraftar anketi veya ölçülmüş kazanma olasılığı değildir. Ana tahmin ve kuponlar değişmez.</p>
+  <details><summary>Yüzdeler nasıl hesaplanıyor?</summary>
+  <p>Bir maç için en az iki farklı yayın gerekir. Her yayın bir oy ağırlığındadır. Aynı yayındaki farklı yazarların seçimleri bu oyu paylaşır. Skor tahmininde 1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir.</p>
+  <p>Az sayıda görüşün %100 kesinlik gibi görünmesini önlemek için her seçeneğe birer başlangıç oyu eklenir. İki yayın aynı takımı seçerse dağılım %60, %20, %20 olur. İki farklı seçimde öne çıkan iki sonuç %40’ar alır. Bu düzeltme geçmiş sonuçlarla kalibre edilmedi.</p>
+  <p>Kaynak bağlantıları maç satırında açılır. Yalnızca kapanış öncesi açık tahminler sayılır. Bazı yayınların tahmin bölümleri bahis içeriği barındırabilir. Oranlar ve kullanıcı tercihleri hesaba katılmaz.</p>
+  </details>
+ </article>
+ <div id="pressRows"></div>
+</div>
 <div id="resultsPanel" role="tabpanel" aria-labelledby="resultsTab" hidden>
 <article id="noResults">Henüz kapanmış program yok. İlk programın sonuçları doğrulandıkça burada görünecek.</article>
 <div id="scoreContent" hidden>
@@ -459,12 +499,12 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <div class="rvButtons"><button type="button" id="rvSave">Listeyi indir</button><a id="rvOpen" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.bilyoner.com/">Bilyoner’i aç</a></div>
 <small>Bilyoner ana sayfası · Yeni sekme · 18+ · Tutarı onaylamadan önce kontrol edin.</small>
 </div></dialog>
-<!--release--><script src="app.js?v=4.2.2"></script><!--/release-->
+<!--release--><script src="app.js?v=4.3.0"></script><!--/release-->
 <script>
-if(document.documentElement.dataset.totoVersion!=='4.2.2'){
+if(document.documentElement.dataset.totoVersion!=='4.3.0'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V4.2.2 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ message.textContent="V4.3.0 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
  if(!document.getElementById('plain'))document.querySelector('main').prepend(message)
 }
 </script></html>
