@@ -297,8 +297,13 @@ body.reviewOpen{overflow:hidden}
 .reviewBar .reviewBtn:enabled:hover{background:#0a3e30}
 .reviewBar .reviewBtn:disabled{background:#edf4ef;border-color:#ccded4;color:#4f685f;opacity:1;cursor:not-allowed}
 @media(max-width:520px){.reviewBar{flex-direction:column;align-items:stretch;gap:8px}.reviewBar span{text-align:center;text-wrap:balance}}
+.webLinks{display:flex;gap:15px;align-items:center}
+#androidApk{background:#c2fb81;color:#10382d;font-weight:700;padding:10px 15px;border-radius:9px;white-space:nowrap;font-size:14px}
+#androidApk:hover{background:#dcffad}
+@media(max-width:405px){header nav .brand small{display:none}.webLinks{gap:10px}#androidApk{padding:10px}.brand{gap:6px}}
+@media(max-width:340px){header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:8px}}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.2.2</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.2.2</small></div><div class="webLinks"><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a><a id="androidApk" href="https://raw.githubusercontent.com/anilaydis2-a11y/spor-toto/main/OnBes-1.2.apk" download="OnBes-1.2.apk" type="application/vnd.android.package-archive" aria-label="On Beş Android 1.2 APK indir" referrerpolicy="no-referrer">APK indir</a></div></nav></header>
 <main><!--static-list--><!--/static-list--><div id="interactive"><section id="forecastHero"><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <section id="scoreHero" hidden>
