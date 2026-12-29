@@ -181,11 +181,80 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 #marketFeedback:not(:empty){color:#775013;font-size:13px;margin-top:10px}
 .marketOld{color:#855009;background:#fff1ce;border-radius:5px;padding:3px 5px;margin-right:4px}
 @media(max-width:555px){.marketActions{width:100%}#marketFilter{min-width:0;flex:1}}
+#lastResult{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:#e4f3e7;border-color:#b7d7bf;padding:12px 15px;margin-bottom:12px;font-weight:650;color:#124735;font-size:14px}
+#lastResult strong{white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+#scoreHero{padding:24px 27px 19px;background:#103e34}
+.scoreTop,#scoreNumbers,#scoreBreakdown,#historyList button{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#scoreHero h1{margin:7px 0 0;font-size:clamp(25px,4.3vw,36px)}
+#scoreRound{font-weight:650;color:#cdf69f;font-size:14px}
+#scoreNumbers{gap:28px;font-variant-numeric:tabular-nums}
+#scoreNumbers span{font-size:14px;color:#e4f2eb}
+#scoreNumbers strong{display:block;font-size:32px;line-height:1.2;letter-spacing:-1px}
+#scorePct{color:#bffa87}
+#scoreStrip{display:grid;grid-template-columns:repeat(15,1fr);gap:5px;margin:21px 0 9px}
+#scoreStrip span{text-align:center;line-height:27px;font-size:13px;font-weight:700;border-radius:5px}
+#scoreLine{font-size:14px;font-weight:550}
+#scoreAll,#scoreFilters{font-size:14px}
+#scoreFilters{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
+#scoreFilters button{padding:7px 12px;font-weight:600}
+.scoreGrid{display:grid;grid-template-columns:26px minmax(0,1fr) 90px 85px 76px 105px;gap:7px;align-items:center;text-align:center;padding:12px 17px;font-variant-numeric:tabular-nums}
+.scoreGrid>*:nth-child(2){text-align:left;overflow-wrap:anywhere}
+.scoreHead{background:#e4ede7;font-size:13px;font-weight:700}
+.scoreRow+.scoreRow{border-top:1px solid #e4ece7}
+.scoreRow small{display:block;font-size:13px;color:#4b695f;margin-top:3px}
+.scoreMatch strong{font-weight:650}
+.scorePick b,.scoreCode{font-size:16px}
+.scoreValue{font-size:17px;white-space:nowrap}
+.scoreMark{border-radius:7px;font-size:14px;font-weight:700;padding:6px 2px}
+#scoreStrip .hit{background:#bcf487;color:#0d422c}
+#scoreStrip .miss{background:#ffb99e;color:#6c2714}
+.scoreMark.hit{background:#ddf4e6;color:#0a6040}
+.scoreMark.miss{background:#fce7df;color:#98371c}
+.scoreMark.skip,#scoreStrip .skip{background:#e0e6eb;color:#394f5b}
+.scoreMark.wait,#scoreStrip .wait{background:#fff1c7;color:#805816}
+.scoreDetail,#noResults{margin:14px 0;padding:18px}
+.scoreDetail h2{font-size:18px;margin:0 0 14px}
+.scoreDetail p{font-size:14px;color:#456057;margin:11px 0 0}
+#scoreBreakdown>div{flex:1;font-size:14px}
+#scoreBreakdown span{display:block;margin-top:3px}
+#historyList button{width:100%;text-align:left;margin-top:6px;font-size:14px;flex-wrap:wrap}
+#historyList button[aria-current=true]{background:#e9f5ec;border-color:#add2ba}
+@media(max-width:760px){
+.scoreGrid{grid-template-columns:22px minmax(0,1fr) 62px 52px 49px 89px;padding:11px 9px;gap:5px;font-size:14px}
+#scoreNumbers{gap:16px}#scoreNumbers strong{font-size:27px}
+}
+@media(max-width:640px){
+.filters{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:5px}.filters button{font-size:13px;min-height:38px;padding:7px 3px}#resultsTab{grid-column:1/-1}
+#scoreHero{padding:18px 15px 14px}.scoreTop{display:block}#scoreNumbers{margin-top:14px;justify-content:flex-start;gap:36px}
+#scoreStrip{gap:3px;margin-top:15px}#scoreStrip span{font-size:12px;line-height:23px;border-radius:4px}
+#scoreLine,#scoreAll,#scoreFilters button,#lastResult{font-size:13px}
+#scoreFilters button{padding:7px 9px}
+.scoreGrid{grid-template-columns:19px minmax(0,1fr) 47px 40px 40px;gap:5px;padding:11px 10px}
+.scoreHead{font-size:12px}.scoreHead span:last-child{display:none}
+.scoreRow{grid-template-rows:auto auto;row-gap:6px}
+.scoreMark{grid-column:2/-1;grid-row:2;justify-self:start;font-size:12px;padding:3px 10px}
+.scoreRow small{font-size:12px}.scoreValue{font-size:15px}
+#scoreBreakdown{display:grid;gap:9px}#scoreBreakdown>div{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#scoreBreakdown span{margin:0}#scoreTools select{width:100%}
+#lastResult{flex-wrap:wrap;padding:10px}
+}
+@media(max-width:385px){
+.scoreGrid{grid-template-columns:17px minmax(0,1fr) 44px 31px 36px;gap:3px;padding:10px 5px}
+.scoreMatch strong{font-size:13px}.scoreMatch small{font-size:11px}
+#scoreStrip{gap:2px}#scoreHero{padding:14px 10px}
+.filters button{font-size:12px}
+}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V3.9.1</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
-<main><section><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.0</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
+<main><section id="forecastHero"><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
-<div class="tools"><select id="weeks" aria-label="Haftalık program"></select><button disabled id="copy">Tahminleri kopyala</button></div>
+<section id="scoreHero" hidden>
+<div class="scoreTop"><div><div id="scoreRound"></div><h1>Haftanın sonuçları</h1></div>
+<div id="scoreNumbers" aria-live="polite"><div><span>Doğru tahmin</span><strong id="scoreCount"></strong></div><div><span>İsabet oranı</span><strong id="scorePct"></strong></div></div></div>
+<div id="scoreStrip" aria-hidden="true"></div><div id="scoreLine"></div>
+</section>
+<div class="tools" id="scoreTools" hidden><select id="resultsWeek" aria-label="Sonuçları gösterilecek program"></select><strong id="scoreAll"></strong></div>
+<div class="tools" id="forecastTools"><select id="weeks" aria-label="Haftalık program"></select><button disabled id="copy">Tahminleri kopyala</button></div>
 <div id="health" role="status"></div>
 <div id="modelLine"></div>
 <div id="notice" role="status"></div>
@@ -195,8 +264,10 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <button role="tab" id="couponTab" aria-selected="false" aria-controls="calculator" tabindex="-1">Kupon Hesapla</button>
 <button role="tab" id="budgetTab" aria-selected="false" aria-controls="budgetPanel" tabindex="-1">Bakiyeli Kupon</button>
 <button role="tab" id="marketTab" aria-selected="false" aria-controls="marketPanel" tabindex="-1">Piyasa Tahminleri</button>
+<button role="tab" id="resultsTab" aria-selected="false" aria-controls="resultsPanel" tabindex="-1">Sonuçlar</button>
 </div><strong id="summary" aria-live="polite"></strong></div>
 <div id="matchesPanel" role="tabpanel" aria-labelledby="allTab">
+<button id="lastResult" type="button" hidden></button>
 <details id="drawBox" hidden>
 <summary><span class="xLogo">X</span><span>Beraberlik analizi</span><span id="drawCount"></span></summary>
 <div class="drawContent">
@@ -209,7 +280,7 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V3.9.1 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V4.0 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
@@ -288,13 +359,30 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <p>Her satır bir platformun kullanıcı tercihlerini gösterir. Koyu yeşil kutular en çok işaretlenen sonuçlardır. Bu yüzdeler tahmin motorunu ve kupon seçimlerini etkilemez. Yuvarlama nedeniyle toplam %100’den farklı olabilir.</p>
 <div id="marketSources"></div></article>
 <div id="marketCards"></div></div>
+<div id="resultsPanel" role="tabpanel" aria-labelledby="resultsTab" hidden>
+<article id="noResults">Henüz kapanmış program yok. İlk programın sonuçları doğrulandıkça burada görünecek.</article>
+<div id="scoreContent" hidden>
+<div id="scoreFilters" role="group" aria-label="Maçları sonuca göre filtrele"></div>
+<article class="scoreBoard">
+<div class="scoreGrid scoreHead"><span>#</span><span>Karşılaşma</span><span>Tahmin</span><span>Skor</span><span>Sonuç</span><span>Durum</span></div>
+<div id="scoreRows"></div>
+</article>
+<article class="scoreDetail">
+<h2>Gerçekleşen sonuca göre isabet</h2>
+<div id="scoreBreakdown"></div>
+<p>Her maçta kapanışta en yüksek olasılığa sahip tek seçim, doğrulanmış normal süre sonucuyla karşılaştırılır. Tahminin altındaki yüzde o seçime verilen olasılıktır.</p>
+<p>İsabet, doğru sayısının değerlendirilen maç sayısına oranıdır. Bekleyen sonuçlar, özel kararlar, eksik tahminler ve en yüksek olasılığın eşit olduğu maçlar hesaba katılmaz. Kişisel kupon seçimleri bu oranı değiştirmez.</p>
+</article>
+<article class="scoreDetail"><h2>Haftalık arşiv</h2><div id="historyList"></div>
+<p id="scoreStamp"></p></article>
+</div></div>
 <footer>Saatler Türkiye saatidir. Tahminler kapanışta sabitlenir. Yüzdeler yuvarlama nedeniyle tam 100 etmeyebilir. 18+</footer></main>
-<script src="app.js?v=3.9.1"></script>
+<script src="app.js?v=4.0"></script>
 <script>
-if(document.documentElement.dataset.totoVersion!=='3.9.1'){
+if(document.documentElement.dataset.totoVersion!=='4.0'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V3.9.1 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ message.textContent="V4.0 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
  document.getElementById('budgetForm').replaceWith(message)
 }
 </script></html>

@@ -1,6 +1,14 @@
-# On Beş · Spor Toto V3.9.1
+# On Beş · Spor Toto V4.0
 
 Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları üretir. Bahis göndermez ve ödeme almaz. Geçmiş performans gelecekteki sonuçları garanti etmez.
+
+## V4.0 · Sonuçlar
+
+- Tümü sekmesinde Sonuçları gör bağlantısı bulunur. Sonuçlar sekmesi veya #sonuclar adresi, arşivde en az bir tahmini değerlendirilebilen en yeni kapanmış programı açar. Henüz değerlendirilen tahmin yoksa en yeni kapanmış hafta açılır. Diğer haftalar tarih seçicisinden veya haftalık arşivden açılır. Sonuçlara bakmak açık programdaki kuponu değiştirmez.
+- Her maçın kapanışta saklanan ana 1/X/2 olasılıklarından en yüksek olan tek tercih normal süre skoruyla karşılaştırılır. Eşit en yüksek olasılık, eksik tahmin ve özel kararlar hariç tutulur. Uyuşmayan ve doğrulanmayan skorlar bekler. Sonuç, Spor Toto tarafından bildirilen normal süre skoru ve maç sonucu kodu uyuştuğunda değerlendirilir.
+- Haftalık isabet doğru / (doğru + yanlış) olarak hesaplanır. Payda sıfırsa çizgi gösterilir. Tüm arşiv oranının paydası tüm haftalardaki değerlendirilen maçların toplamıdır. Dağılım satırları gerçek maç sonucuna göre gruplanır. Filtreler yalnızca görünür listeyi değiştirir. Bu ekran kullanıcı kuponunun isabetini ölçmez.
+- Sonuçlar program.json içinde tutulur. Arşivdeki kapanmış tahminler yeniden hesaplanmaz. Kayıt bulunmayan haftalar için sonradan tahmin üretilmez. İlk beş kapanmış program ve varsa daha eski eksik haftalardan biri sırayla kontrol edilir. Yeni bülten alınamazsa kapalı programların sonuçları ayrıca denenir.
+- GitHub Actions yayınından sonra açık sayfayı yenileyin. Veriler yayın sıklığına ve resmî skorların açıklanmasına bağlıdır. Kaynak https://webapi.sportoto.gov.tr/api/GameMatch/GetGameMatches/?gameRoundId=1552 bağlantısındaki program numarasına göre değişir.
 
 ## V3.9.1 · Piyasa Tahminleri
 
@@ -41,7 +49,7 @@ Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları �
 
 ## Tümü ve kupon hesaplarında ortak tahmin
 
-- Form 3.5 artık açık programdaki ana modeldir. Sürüm numarası V3.9.1 olan site, V3.5 ile gelen toto_engine.py dosyasının analyze35 hesabını kullanır. update.py maçın ana olasılıklarını program.json içindeki p alanına [1, X, 2] sırasıyla kaydeder. Ana model Form35 ise p ile models.Form35 birebir aynı olmalıdır. V3 karşılaştırma için models.BaseV3 alanında saklanır.
+- Form 3.5 artık açık programdaki ana modeldir. Sürüm numarası V4.0 olan site, V3.5 ile gelen toto_engine.py dosyasının analyze35 hesabını kullanır. update.py maçın ana olasılıklarını program.json içindeki p alanına [1, X, 2] sırasıyla kaydeder. Ana model Form35 ise p ile models.Form35 birebir aynı olmalıdır. V3 karşılaştırma için models.BaseV3 alanında saklanır.
 - Tümü, Beraberlik analizi, Kupon Hesapla ve Bakiyeli Kupon, ekranda ve seçim yaparken yalnızca p alanını kullanır. Ekran her yüzdeyi bir ondalığa yuvarlar. Bu nedenle toplam %99,9 veya %100,1 olabilir. Hesaplamalar yuvarlanmamış değerlerle yapılır. Maç ayrıntısında diğer modellerin değerleri sadece karşılaştırma için gösterilir.
 - Form 3.5 her lig için gol beklentilerini ve takımların son beş lig maçını kullanır. X olasılığı son puan farkı, gol temposu ve beraberlik eğilimi gibi bilgilerle tahmin edilir. İkinci lojistik model kalan olasılığı ev ve deplasman arasında dağıtır. Gol beklentisi hücum ve savunma verisine dayanır. Son maçlar eskiden yeniye sıralanır.
 - Eğitimde gol beklentileri ilgili ayın ilk gününden önceki lig skorlarıyla hesaplanır. Form bilgileri maç gününden önceki sonuçlardan çıkarılır. En az 100 eğitim örneği ve 60 beraberlik dışı örnek gerekir. Form hesaplanamadığında V3, lig tahmini yoksa ve eşleşme güvenliyse günlük yedek kullanılabilir. Önceden hesaplanmış aynı maça ait son geçerli kayıt korunabilir. Kaynak ve uyarılar maç satırında görünür. Açık program doğrulanamazsa son dosya aynen gösterilir.
@@ -51,9 +59,9 @@ Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları �
 
 ## Kurulum ve günlük kullanım
 
-- V3.9 kurulu depoda index.html, app.js, update.py, piyasa.py, piyasa_yedek.json, test.py ve README.md dosyalarını ana dizine birlikte yükleyin. toto_engine.py dosyasını koruyun. program.json ve aliases.json korunmalıdır. .github/workflows/toto.yml, TOTO-YML.txt ile aynı olmalıdır. GitHub Pages kaynağı GitHub Actions olmalıdır.
+- V3.9.1 kurulu depoda index.html, app.js, update.py, test.py ve README.md dosyalarını ana dizine birlikte yükleyin. toto_engine.py dosyasını koruyun. program.json ve aliases.json korunmalıdır. .github/workflows/toto.yml, TOTO-YML.txt ile aynı olmalıdır. GitHub Pages kaynağı GitHub Actions olmalıdır.
 - Actions → Spor Toto V3.4 → Run workflow ile elle çalıştırılabilir. main dalına her gönderimde ve her saatin 11. ve 41. dakikalarında kontrol planlanır. GitHub zamanlamayı geciktirebilir.
-- test.py çevrimdışı 63 test çalıştırır. update.py kökteki program.json arşivini günceller. Güncel doğrulama bilgisi status.json olarak üretilir. Her kontrolde saati yeniden yayımlamak için _site dizini sıfırdan kurulur. Yalnız değişen program.json depoya kaydedilir.
+- test.py çevrimdışı 70 test çalıştırır. update.py kökteki program.json arşivini günceller. Güncel doğrulama bilgisi status.json olarak üretilir. Her kontrolde saati yeniden yayımlamak için _site dizini sıfırdan kurulur. Yalnız değişen program.json depoya kaydedilir.
 - Pages için index.html, app.js, program.json ve status.json birlikte kullanılır. status.json ve _site dizinini ana dala eklemeniz gerekmez. Önceki sürümden kalan editor.html, editor.js, ayarlar.json, program.csv ve ornek.csv bu akışta kullanılmaz.
 - Çalışma özetinde eksik veya önbellekten gelen maçların numaraları ve bekleyen programlar görülür. Veri sorunu çözüldüğünde iş akışını baştan çalıştırın. Sadece health görevini tekrarlamak aynı uyarıyı verir. GitHub Actions yetkisi ya da dal koruma sorunu varsa update günlüğünde git push adımını inceleyin.
 

@@ -158,6 +158,27 @@ class Lifecycle(unittest.TestCase):
         u.settle(state,datetime.fromisoformat(self.close)+timedelta(days=35))
         self.assertEqual(state[-1]['games'][0]['resultKind'],'special')
         self.assertIsNone(state[-1]['games'][0]['result'])
+    def test_result_when_round_list_fails(self):
+        self.seed()
+        old=u.read_state()[0]
+        self.clock.now.return_value=datetime.fromisoformat(self.close)+timedelta(days=2)
+        self.api.side_effect=ValueError('New round unavailable')
+        self.matches.return_value=[dict(g,**u.outcome(dict(fullTimeWin=1,score=dict(homeRegular=1,awayRegular=0)))) for g in self.games]
+        with patch.dict(u.os.environ,{'GITHUB_STEP_SUMMARY':''}),patch('builtins.print'):
+            self.assertEqual(u.run()['mode'],'offline')
+        for before,after in zip(old['games'],u.read_state()[0]['games']):
+            self.assertEqual(before['p'],after['p'])
+            self.assertEqual(after['result'],'1')
+
+    def test_keep_confirmed_result(self):
+        self.seed()
+        state=u.read_state()
+        self.matches.return_value=copy.deepcopy(state[0]['games'])
+        g=state[0]['games'][0]
+        g.update(u.outcome(dict(fullTimeWin=2,score=dict(homeRegular=0,awayRegular=2))))
+        u.settle(state,datetime.fromisoformat(self.close))
+        self.assertEqual(g['result'],'2')
+
     def test_archived_prediction(self):
         self.seed()
         old=u.read_state()
@@ -254,6 +275,26 @@ class Market(unittest.TestCase):
             self.assertFalse(self.market.oley_extra(dict(self.week,id=78),now))
 
 class Interface(unittest.TestCase):
+    def report(self,code):
+        subprocess.run(['node','-e',"""
+const src=require('fs').readFileSync('app.js','utf8'),assert=require('assert/strict')
+const {assess,tally,completedWeeks}=Function(src.slice(src.indexOf('const pct='),src.indexOf('const resultText='))+src.slice(src.indexOf('function assess('),src.indexOf('let archive='))+';return {assess,tally,completedWeeks}')()
+const close='2026-12-26T15:25:00+03:00',g={p:[.5,.3,.2],resultKind:'regular',score:[1,0],result:'1'}
+const check=over=>assess({...g,...over},close)
+"""+code],check=True)
+
+    def test_hits_and_misses(self):
+        self.report("const s=tally([check({}),check({score:[1,1],result:'X'}),check({score:[0,1],result:'2',p:[.1,.2,.7]})]); assert.equal(s.hit,2);assert.equal(s.rate,'%66,7');assert.equal(s.miss,1)")
+    def test_wait_and_skip(self):
+        self.report("const s=tally([check({resultKind:'pending'}),check({score:[1,2]}),check({resultKind:'special'}),check({p:null}),check({p:[.4,.4,.2]}),check({computedAt:close})]);assert.equal(s.total,0);assert.equal(s.rate,'—');assert.equal(s.wait,2);assert.equal(s.skip,4)")
+    def test_closed_only(self):
+        self.report("let w={close,games:[g]};assert.equal(completedWeeks([w],Date.parse(close)-1).length,0);assert.equal(completedWeeks([w],Date.parse(close))[0].s.hit,1)")
+    def test_weighted_archive(self):
+        self.report("const rows=completedWeeks([{close,games:[g]},{close,games:[g,{...g,p:[.1,.2,.7]}]}],Date.parse(close));assert.equal(tally(rows.flatMap(r=>r.rows)).rate,'%66,7')")
+    def test_results_tab(self):
+        self.assertIn('aria-controls="resultsPanel"',Path('index.html').read_text())
+        self.assertIn('#sonuclar',Path('app.js').read_text())
+
     def test_versions(self):
         h=Path('index.html').read_text()
         j=Path('app.js').read_text()
