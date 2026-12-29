@@ -1,4 +1,4 @@
-"""Spor Toto V4.1. Forecasts freeze at sales close."""
+"""Spor Toto V4.1.1. Forecasts freeze at sales close."""
 import json
 import os
 import csv
@@ -17,7 +17,7 @@ TZ = ZoneInfo('Europe/Istanbul')
 # Also work with the previous workflow during the two-step installation.
 path = Path('program.json') if os.getenv('TOTO_ROOT')=='1' or not Path('docs/program.json').exists() else Path('docs/program.json')
 STATUS = Path('status.json')
-VERSION = '4.1'
+VERSION = '4.1.1'
 ENGINE = 'V3-AD180-R8'
 DATA_ERRORS = (ValueError, TypeError, KeyError, AttributeError, subprocess.CalledProcessError, csv.Error)
 
@@ -416,19 +416,73 @@ def run():
     if path.parent==Path('docs'):write_json(path.parent/'status.json',info)
     count=sum(g['p'] is not None for g in read_state()[0]['games'])
     analysed=sum(g.get('engine')=='Form35' for g in read_state()[0]['games'])
-    print('V4.1 • Ana model Form 3.5',analysed,'/ 15')
-    print('V4.1',info['mode'],count,'/ 15',{k:v for k,v in info.items() if k!='market'})
+    print('V4.1.1 • Ana model Form 3.5',analysed,'/ 15')
+    print('V4.1.1',info['mode'],count,'/ 15',{k:v for k,v in info.items() if k!='market'})
     if info['mode'] in ('empty','offline','partial','cached') or info.get('resultDelays'):
         print('::warning::Veri kontrolü gerekli. Durum',info['mode'],'Eksik maçlar',info.get('missing',[]))
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as f:
-            f.write(f"### Spor Toto V4.1 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 Form 3.5 · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
+            f.write(f"### Spor Toto V4.1.1 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 Form 3.5 · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
             if report:f.write('\nSonuçlar · '+report+'\n')
             if info.get('market'):
                 rows=info['market']['sources']
                 summary=' · '.join(f"{p} {len(v['games'])}/15" + (" (son kayıt)" if v.get("backup") else "") for p,v in rows.items())
                 f.write("\nPiyasa · "+(summary or "Kaynak boş. Sekme açıldığında tarayıcıdan tekrar denenecek.")+"\n")
     return info
+
+def plain_report(week,info):
+    """The saved main picks are readable even before JavaScript starts."""
+    from html import escape
+    def cells(g):
+        values=g.get('p')
+        if not valid(values):return '<span>—</span>'*3
+        return ''.join('<span class="'+('on' if v==max(values) and values.count(v)==1 else '')+'">%'+
+                       f'{v*100:.1f}'.replace('.',',')+'</span>' for v in values)
+    out=['<article id="plain"><h2>'+escape(week['name'])+'</h2>',
+         '<p>Kapanış · '+stamp(week['close']).strftime('%d.%m.%Y %H:%M')+' · Yayın kaydı</p>',
+         '<div class="plainRow"><strong>Karşılaşma</strong><b>1</b><b>X</b><b>2</b></div>']
+    for i,g in enumerate(week['games'],1):
+        out.append('<div class="plainRow"><strong>'+str(i)+'. '+escape(g['home'])+' – '+escape(g['away'])+'</strong>'+cells(g)+'</div>')
+    market=info.get('market') or {}
+    if market.get('roundId')==week['id'] and market.get('close')==week['close'] and market.get('sources'):
+        from piyasa import valid as valid_share, identity
+        if market.get('fixtures')==identity(week):
+            out.append('<details id="plainMarket"><summary>Piyasa Tahminleri · Yayın kaydı</summary>')
+            for name,record in market['sources'].items():
+                out.append('<h3>'+escape(name)+' · '+stamp(record['at']).strftime('%d.%m.%Y %H:%M')+'</h3>')
+                out.append('<div class="plainRow"><strong>Karşılaşma</strong><b>1</b><b>X</b><b>2</b></div>')
+                for i,g in enumerate(week['games'],1):
+                    values=record['games'].get(str(g['id']))
+                    if not valid_share(values):continue
+                    line=''.join('<span>%'+format(v,'g').replace('.',',')+'</span>' for v in values)
+                    out.append('<div class="plainRow plainShare"><strong>'+str(i)+'. '+escape(g['home'])+' – '+escape(g['away'])+'</strong>'+line+'</div>')
+            out.append('</details>')
+    out.append('<p>Basit görünüm · Tüm sekmeleri açmak için güncel bir tarayıcıda JavaScript’i etkinleştirin.</p></article>')
+    return ''.join(out)
+
+def build_page(template,script,state,info):
+    # All three resources belong to one validated Pages publication.
+    import re
+    if re.search(r'</script',script,re.I):raise ValueError('Geçersiz betik')
+    def insert(key,body):
+        nonlocal template
+        start='<!--'+key+'-->'
+        end='<!--/'+key+'-->'
+        if template.count(start)!=1 or template.count(end)!=1:raise ValueError('Şablon eksik · '+key)
+        left,_,rest=template.partition(start)
+        _,sep,right=rest.partition(end)
+        if not sep:raise ValueError(key)
+        template=left+start+body+end+right
+    payload=json.dumps([state,info],ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<',r'\u003c')
+    insert('static-list',plain_report(state[0],info))
+    insert('release','<script type="application/json" id="release">'+payload+'</script>\n<script>\n'+script+'\n</script>')
+    return template
+
+def publish_page(state,info):
+    dest=Path('index.html')
+    page=build_page(dest.read_text(encoding='utf-8'),Path('app.js').read_text(encoding='utf-8'),state,info)
+    dest.write_text(page,encoding='utf-8')
+    print('Yayın hazır · HTML içinde',len(state[0]['games']),'maç ve',len(state),'program')
 
 if __name__=='__main__':
     if '--check' in sys.argv:
@@ -441,4 +495,6 @@ if __name__=='__main__':
                 raise ValueError('Form 3.5 sayısı uyuşmuyor')
             if any(valid((g.get('models') or {}).get('Form35')) and g.get('engine')!='Form35' for g in games):
                 raise ValueError('Açık programda form modeli etkin değil')
+        if os.environ.get('GITHUB_ACTIONS')=='true' or '--page' in sys.argv:
+            publish_page(state,info)
     else:run()

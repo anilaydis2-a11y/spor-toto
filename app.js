@@ -1,3 +1,6 @@
+if(!Element.prototype.replaceChildren){
+ Element.prototype.replaceChildren=function(...items){this.textContent='';this.append(...items)}
+}
 const $=id=>document.getElementById(id)
 function add(parent,tag,value,cls=''){
  const el=document.createElement(tag)
@@ -36,7 +39,7 @@ function statusLine(w){
  $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tahmin ve kuponlarda ortak model')+'  |  '+parts.join('  |  ')
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='4.1')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='4.1.1')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -48,11 +51,11 @@ function statusLine(w){
  if(problems.length)add(el,'strong',problems.join(' · '),'caution')
  else add(el,'strong',active&&Date.now()<Date.parse(w.close)?'Program doğrulandı':'Arşiv')
  if(stamp)add(el,'span','Son program kontrolü · '+fmt(stamp))
- const at=w.games.map(g=>g.computedAt).filter(Boolean).sort().at(-1)
+ const at=w.games.map(g=>g.computedAt).filter(Boolean).sort().slice(-1)[0]
  if(at)add(el,'span','Son hesap · '+fmt(at))
- else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().at(-1)))
+ else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().slice(-1)[0]))
 }
-const offline=()=>!health||health.version!=='4.1'||health.mode==='offline'
+const offline=()=>!health||health.version!=='4.1.1'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
@@ -154,8 +157,8 @@ const marketSites=['Bilyoner','Nesine','Misli','Oley','Tuttur','İddaa']
 const marketKeys={"swanseacity":"swansea","queensparkrangers":"qpr","cardiffcity":"cardiff","birminghamcity":"birmingham","cpalace":"crystalpalace","slizbon":"splisbon","qprangers":"qpr","whampton":"wolves","braga":"spbraga","sportinglizbon":"splisbon","sportingcp":"splisbon","leedsunited":"leeds","ipswichtown":"ipswich","hullcity":"hull","newcastleunited":"newcastle","manchesterunited":"manunited","manchestercity":"mancity","nottinghamforest":"nottmforest","standardliege":"standard","unionsaintgilloise":"stgilloise","unionstgilloise":"stgilloise","kaagent":"gent","zultewaregem":"waregem","istanbulbasaksehir":"buyuksehyr","basaksehir":"buyuksehyr","ramsbasaksehir":"buyuksehyr","amedsportiffaaliyetler":"amedspor","arcacorumfk":"corum","corendonalanyaspor":"alanyaspor","erzurumsporfk":"erzurumspor","gaziantepfk":"gaziantep","naturadunyasigenclerbirligi":"genclerbirligi","tumosankonyaspor":"konyaspor","ikaseyupspor":"eyupspor","caykurrizespor":"rizespor","goztepe":"goztep","metroholdingkayserispor":"kayserispor","misirlicomtrfatihkaragumruk":"karagumruk","fatihkaragumruk":"karagumruk","bayerleverkusen":"leverkusen","bleverkusen":"leverkusen","bayernmunih":"bayernmunich","borussiadortmund":"dortmund","bdortmund":"dortmund","eintrachtfrankfurt":"einfrankfurt","hamburgersv":"hamburg","vfbstuttgart":"stuttgart","leipzig":"rbleipzig","mainz05":"mainz","tsghoffenheim":"hoffenheim","vflwolfsburg":"wolfsburg","marsilya":"marseille","olympiquelyon":"lyon","parisstgermain":"parissg","parissaintgermain":"parissg","afcbournemouth":"bournemouth","brightonhovealbion":"brighton","tottenhamhotspur":"tottenham","westhamunited":"westham","wolverhampton":"wolves","athleticbilbao":"athbilbao","atleticomadrid":"athmadrid","celtavigo":"celta","deportivoalaves":"alaves","espanyol":"espanol","racingsantander":"santander","rayovallecano":"vallecano","realbetis":"betis","realoviedo":"oviedo","realsociedad":"sociedad","acmilan":"milan","asroma":"roma","como1907":"como","herthabscberlin":"herthaberlin","amedsf":"amedspor","amedsportif":"amedspor","abilbao":"athbilbao","amadrid":"athmadrid","bmunih":"bayernmunich","alanya":"alanyaspor","efrankfurt":"einfrankfurt","erzurum":"erzurumspor","eyup":"eyupspor","gaziantepas":"gaziantep","kocaeli":"kocaelispor","leedsutd":"leeds","manccity":"mancity","mancutd":"manunited","newcastleutd":"newcastle","nforest":"nottmforest","psg":"parissg","rbetis":"betis","rmadrid":"realmadrid","rsociedad":"sociedad","samsun":"samsunspor","trabzon":"trabzonspor","konya":"konyaspor","wbremen":"werderbremen","caykurrize":"rizespor","usgilloise":"stgilloise"}
 const shareOK=v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x)&&x>=0&&x<=100)&&Math.abs(v.reduce((s,x)=>s+x,0)-100)<=2
 function teamToken(text){
- const k=text.toLowerCase().replaceAll('ı','i').normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'')
- return Object.hasOwn(marketKeys,k)?marketKeys[k]:k
+ const k=text.toLowerCase().replace(/ı/g,'i').normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'')
+ return Object.prototype.hasOwnProperty.call(marketKeys,k)?marketKeys[k]:k
 }
 function readBulletin(text,w){
  // Keep all untrusted markup in an inert template. Only validated numbers leave it.
@@ -180,7 +183,7 @@ function readBulletin(text,w){
    if(!['1','X','2'].includes(side))continue
    const group=radio.parentElement
    const label=group.querySelector('label')
-   if(!label||Object.hasOwn(choices,side)){choices.bad=true;break}
+   if(!label||Object.prototype.hasOwnProperty.call(choices,side)){choices.bad=true;break}
    const values=new Map()
    for(const item of group.querySelectorAll('span.oynanma_orani')){
     const colour=[...item.classList].find(c=>c.endsWith('_kenar'))
@@ -201,7 +204,7 @@ function readBulletin(text,w){
    if(!name||[...colours.values()].filter(n=>n===name).length!==1)continue
    const v=['1','X','2'].map(k=>row[k].values.get(colour))
    if(!shareOK(v))continue
-   providers[name]??={source:'SporTotoHedef15',at:new Date().toISOString(),games:{},browser:true}
+   if(!providers[name])providers[name]={source:'SporTotoHedef15',at:new Date().toISOString(),games:{},browser:true}
    providers[name].games[game.id]=v
   }
  }
@@ -212,7 +215,7 @@ const cacheKey='onbes.market.v1'
 function marketSetup(w){
  marketContext?.abort?.abort()
  const m=health?.market,end=Date.parse(w.close)
- const active=health?.roundId===w.id&&health?.mode!=='offline'&&health?.mode!=='archive'&&Date.now()<end
+ const active=(health?health.roundId===w.id:archive[0]===w)&&health?.mode!=='offline'&&health?.mode!=='archive'&&Date.now()<end
  const validRound=m?.roundId===w.id&&m?.close===w.close&&(!m.fixtures||
   w.games.every(g=>JSON.stringify(m.fixtures[g.id])===JSON.stringify([g.time,g.home,g.away])))
  const fixtures=w.games.map(g=>[g.id,g.time,g.home,g.away])
@@ -230,8 +233,8 @@ function marketSetup(w){
    if(!state.sources[name]||at>Date.parse(state.sources[name].at))state.sources[name]={...rec,backup:cached||rec.backup}
   }
  }
- if(active&&validRound){
-  merge(m.sources,false)
+ if(active){
+  if(validRound)merge(m.sources,false)
   try{
    const cache=JSON.parse(localStorage.getItem(cacheKey))
    if(cache?.id===w.id&&cache.close===w.close&&JSON.stringify(cache.fixtures)===JSON.stringify(fixtures))merge(cache.sources,true)
@@ -446,11 +449,11 @@ function renderReport(){
   const cell=add(strip,'span',String(a.i+1),a.kind)
   cell.title=a.g.home+' – '+a.g.away+' · '+a.label
  }
- const all=tally(reports.flatMap(x=>x.rows))
+ const all=tally(reports.reduce((rows,x)=>rows.concat(x.rows),[]))
  $('scoreAll').textContent='Tüm arşiv · '+summaryText(all)
  const delayed=health?.resultDelays?.includes(w.id)
  const stamp=health?.resultsCheckedAt||health?.checkedAt
- const note=!health||health.version!=='4.1'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
+ const note=!health||health.version!=='4.1.1'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
  $('scoreStamp').textContent=[note,stamp?'Son kontrol · '+fmt(stamp):''].filter(Boolean).join(' ')
  const filters=$('scoreFilters'),box=$('scoreRows')
  filters.replaceChildren()
@@ -524,9 +527,19 @@ for(const tab of viewTabs){
  tab.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
   e.preventDefault()
-  const next=e.key==='Home'?viewTabs[0]:e.key==='End'?viewTabs.at(-1):viewTabs[(viewTabs.indexOf(tab)+(e.key==='ArrowRight'?1:-1)+viewTabs.length)%viewTabs.length]
+  const next=e.key==='Home'?viewTabs[0]:e.key==='End'?viewTabs[viewTabs.length-1]:viewTabs[(viewTabs.indexOf(tab)+(e.key==='ArrowRight'?1:-1)+viewTabs.length)%viewTabs.length]
   selectView(next);next.focus()
  }
+}
+function optionalTool(init,panel){
+ function failed(error){
+  console.error(panel,error)
+  $(panel).textContent='Bu hesaplayıcı başlatılamadı. Maçları Tümü sekmesinde görebilirsiniz.'
+ }
+ try{
+  const setWeek=init()
+  return week=>{try{setWeek(week)}catch(e){failed(e)}}
+ }catch(e){failed(e);return ()=>{}}
 }
 function show(w){
  statusLine(w)
@@ -534,9 +547,6 @@ function show(w){
   $('marketCards').replaceChildren()
   $('marketStatus').textContent='Piyasa verisi görüntülenemiyor.'
  }
- drawList(w)
- setCouponWeek(w)
- useBudgetWeek(w)
  clearInterval(timer)
  $('rows').replaceChildren()
  $('badge').textContent='SPOR TOTO · '+w.name
@@ -618,14 +628,31 @@ function show(w){
  if(health?.checkedAt&&Date.now()-Date.parse(health.checkedAt)>7200000&&!shownStale){shownStale=true;statusLine(w)}
  }
  tick();timer=setInterval(tick,1000)
+ try{drawList(w)}catch(e){$('drawBox').hidden=true;console.error(e)}
+ setCouponWeek(w)
+ useBudgetWeek(w)
  btn.onclick=async()=>{if(Date.now()>=Date.parse(w.close)||offline())return;try{await navigator.clipboard.writeText(picks.join(' '));btn.textContent='Kopyalandı ✓'}catch{prompt('Tahminler',picks.join(' '))}}
 }
 async function loadJson(name){
- const res=await fetch(name,{cache:'no-store'})
- if(!res.ok)throw Error('Yükleme hatası')
- return res.json()
+ const abort=new AbortController()
+ const timer=setTimeout(()=>abort.abort(),8000)
+ try{
+  const res=await fetch(name,{cache:'no-store',signal:abort.signal})
+  if(!res.ok)throw Error('Yükleme hatası')
+  return await res.json()
+ }finally{clearTimeout(timer)}
 }
-Promise.all([loadJson('program.json'),loadJson('status.json').catch(()=>null)]).then(([data,info])=>{
+async function loadRelease(){
+ const block=document.getElementById('release')
+ if(block){
+  try{
+   const pair=JSON.parse(block.textContent)
+   if(pair[0][0].id===pair[1].roundId&&pair[1].version==='4.1.1')return pair
+  }catch(e){console.error(e)}
+ }
+ return Promise.all([loadJson('program.json'),loadJson('status.json').catch(()=>null)])
+}
+loadRelease().then(([data,info])=>{
  if(!Array.isArray(data)||!data.length||data.some(w=>w.games?.length!==15))throw Error('Geçersiz program')
  health=info?.roundId===data[0].id?info:null
  for(const w of data)for(const g of w.games)if(!validP(g.p)){g.p=null;g.models=null}
@@ -637,8 +664,16 @@ Promise.all([loadJson('program.json'),loadJson('status.json').catch(()=>null)]).
   updateResultLink(resultWeek)
  }
  archive=data
- show(data[0]);performance(data);prepareReports()
-}).catch(()=>{$('dates').textContent='Program yüklenemedi. Sayfayı yenileyin.'})
+ show(data[0])
+ const plain=document.getElementById('plain')
+ if(plain)plain.hidden=true
+ try{prepareReports()}catch(e){console.error(e)}
+ try{performance(data)}catch(e){console.error(e)}
+}).catch(error=>{
+ console.error('Program yüklenemedi',error)
+ $('dates').textContent='Program yüklenemedi. Sayfayı yenileyin.'
+ $('marketStatus').textContent='Program yüklenemediği için eşleştirme yapılamadı.'
+})
 
 // Full-cover pricing only. These selections never modify the prediction data.
 const MAX_COLUMNS=2500
@@ -699,7 +734,7 @@ function initCoupon(){
  }
  function quick(){
   const rows=optionsByCost.filter(r=>r.s===+single.value)
-  const best=rows.at(-1)
+  const best=rows[rows.length-1]
   choices(double,rows.map(r=>r.d),best.d)
   choices(triple,rows.map(r=>r.t),best.t)
   totals()
@@ -766,7 +801,7 @@ function initCoupon(){
   $('applyCounts').disabled=!w.games.every(g=>validP(g.p))
  }
 }
-const setCouponWeek=initCoupon()
+const setCouponWeek=optionalTool(initCoupon,'calculator')
 
 // A fixed choice count is best served by the highest-probability outcomes.
 // For each price, retain every non-dominated CDF of misses up to the chosen limit.
@@ -825,7 +860,7 @@ function planCoupon(games,budget,manual={},exactColumns=null,target=15){
 function readFunds(raw){
  const s=raw.trim().replace(/\s*(tl|₺)$/i,'').trim()
  if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(s))return null
- const n=Number(s.replaceAll('.',''))
+ const n=Number(s.replace(/\./g,''))
  return Number.isSafeInteger(n)&&n>=10&&n<=999999999?n:null
 }
 function budgetView(){
@@ -907,7 +942,7 @@ function budgetView(){
   if(offline())notes.push('Program doğrulanamadı. Bu liste yalnızca örnektir.')
   if(needs.length)notes.push(needs.length+' seçim size ait. Bu maçların olasılıkları bilinmiyor.')
   if(week.games.some(g=>g.p&&!pick(g.p)))notes.push('Eşit ilk tercihlerde 1, X, 2 sırası kullanıldı.')
-  const highest=optionsByCost.at(-1)
+  const highest=optionsByCost[optionsByCost.length-1]
   if(budget>highest.total)notes.unshift('Tek kupon için en büyük tam kombinasyon '+number(highest.columns)+' kolon ('+money(highest.total)+'). Kullanılmayan tutar bakiyede kalır.')
   if(week.games.some(g=>g.cached))notes.unshift('Bazı maçlarda son geçerli hesap kullanıldı.')
   if(Date.now()>=Date.parse(week.close))notes.unshift('Kapanmış program · Yalnızca örnek hesap.')
@@ -947,9 +982,9 @@ function budgetView(){
  input.oninput=clear
  return configure
 }
-const useBudgetWeek=budgetView()
+const useBudgetWeek=optionalTool(budgetView,'budgetPanel')
 if(location.hash==='#sonuclar')selectView($('resultsTab'))
 if(location.hash==='#piyasa')selectView($('marketTab'))
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='4.1'
+document.documentElement.dataset.totoVersion='4.1.1'

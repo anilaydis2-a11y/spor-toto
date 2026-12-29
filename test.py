@@ -274,6 +274,43 @@ class Market(unittest.TestCase):
             self.assertFalse(self.market.oley_extra(self.week,now+timedelta(hours=3)))
             self.assertFalse(self.market.oley_extra(dict(self.week,id=78),now))
 
+class Page411(unittest.TestCase):
+    def setUp(self):
+        self.tpl=Path('index.html').read_text()
+        self.js=Path('app.js').read_text()
+        self.w=dict(id=1,name='Kontrol haftası 77123',close='2026-12-29T22:25:00+03:00',
+                    games=[dict(fixture(),id=i,p=[.42,.33,.25]) for i in range(15)])
+        self.info=dict(roundId=1,version=u.VERSION)
+    def page(self):
+        return u.build_page(self.tpl,self.js,[self.w],self.info)
+    def test_no_secondary_request_required(self):
+        self.assertNotIn('<script src=',self.page())
+        self.assertIn('id="release"',self.page())
+        self.assertEqual(self.page().count('class="plainRow"'),16)
+    def test_embedded_data_matches(self):
+        data=self.page().split('id="release">',1)[1].split('</script>')[0]
+        self.assertEqual(json.loads(data),[[self.w],self.info])
+    def test_escaped_club(self):
+        self.w['games'][0]['home']='</script><img src=x>'
+        self.assertNotIn('<img src=x>',self.page())
+    def test_page_regeneration(self):
+        self.tpl=self.page()
+        self.w['name']='Yeni program'
+        self.assertNotIn('Kontrol haftası 77123',self.page())
+        self.assertEqual(self.page().count('id="release"'),1)
+    def test_legacy_browser(self):
+        for feature in ['.at(-1)','Object.hasOwn(','.replaceAll(','??=']:
+            self.assertNotIn(feature,self.js)
+    def test_plain_market(self):
+        import piyasa
+        self.info['market']=dict(roundId=1,close=self.w['close'],fixtures=piyasa.identity(self.w),
+            sources={'Bilyoner':dict(at='2026-12-29T09:00:00+03:00',games={'0':[40,30,30]})})
+        self.assertEqual(self.page().count('class="plainRow plainShare"'),1)
+        self.info['market']['roundId']=2
+        self.assertNotIn('id="plainMarket"',self.page())
+    def test_bad_template(self):
+        with self.assertRaises(ValueError):u.build_page('',self.js,[self.w],self.info)
+
 class Interface(unittest.TestCase):
     def report(self,code):
         subprocess.run(['node','-e',"""

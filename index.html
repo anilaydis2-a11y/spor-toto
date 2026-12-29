@@ -244,9 +244,16 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 #scoreStrip{gap:2px}#scoreHero{padding:14px 10px}
 .filters button{font-size:12px}
 }
+#plain:not([hidden])+#interactive{display:none}
+#plain{margin:20px 0;padding:12px}#plain h2{margin:5px 0}
+#plainMarket summary{background:#103e34;color:white;padding:10px;margin:12px 0;border-radius:7px;font-weight:600}#plainMarket h3{font-size:14px}#plain p{font-size:14px}
+.plainRow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,clamp(47px,13vw,76px));align-items:center;gap:4px;padding:10px 0;border-top:1px solid #dfebe4;font-size:14px;text-align:center}
+.plainRow strong{text-align:left;overflow-wrap:anywhere}
+.plainRow span{border-radius:6px;padding:7px 0}
+@media(max-width:480px){.plainRow{font-size:12px}#plain{padding:9px}}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.1</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
-<main><section id="forecastHero"><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.1.1</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
+<main><!--static-list--><!--/static-list--><div id="interactive"><section id="forecastHero"><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <section id="scoreHero" hidden>
 <div class="scoreTop"><div><div id="scoreRound"></div><h1>Haftanın sonuçları</h1></div>
@@ -280,7 +287,7 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V4.1 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V4.1.1 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
@@ -376,13 +383,13 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <article class="scoreDetail"><h2>Haftalık arşiv</h2><div id="historyList"></div>
 <p id="scoreStamp"></p></article>
 </div></div>
-<footer>Saatler Türkiye saatidir. Tahminler kapanışta sabitlenir. Yüzdeler yuvarlama nedeniyle tam 100 etmeyebilir. 18+</footer></main>
-<script src="app.js?v=4.1"></script>
+</div><footer>Saatler Türkiye saatidir. Tahminler kapanışta sabitlenir. Yüzdeler yuvarlama nedeniyle tam 100 etmeyebilir. 18+</footer></main>
+<!--release--><script src="app.js?v=4.1.1"></script><!--/release-->
 <script>
-if(document.documentElement.dataset.totoVersion!=='4.1'){
+if(document.documentElement.dataset.totoVersion!=='4.1.1'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V4.1 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
- document.getElementById('budgetForm').replaceWith(message)
+ message.textContent="V4.1.1 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ if(!document.getElementById('plain'))document.querySelector('main').prepend(message)
 }
 </script></html>
