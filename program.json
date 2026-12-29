@@ -16,7 +16,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     0,
+     5
+    ],
     "resultKind": "pending",
     "p": [
      0.42507263750420915,
@@ -119,7 +122,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     1,
+     1
+    ],
     "resultKind": "pending",
     "p": [
      0.22246574508423003,
@@ -222,7 +228,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     0,
+     0
+    ],
     "resultKind": "pending",
     "p": [
      0.21319742175249634,
@@ -1046,7 +1055,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     2,
+     1
+    ],
     "resultKind": "pending",
     "p": [
      0.4884262656223475,
@@ -1149,7 +1161,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     2,
+     2
+    ],
     "resultKind": "pending",
     "p": [
      0.47207858883569637,
@@ -1252,7 +1267,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     0,
+     0
+    ],
     "resultKind": "pending",
     "p": [
      0.23660804335547436,
@@ -1355,7 +1373,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     3,
+     4
+    ],
     "resultKind": "pending",
     "p": [
      0.5048098846301656,
@@ -1458,7 +1479,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     0,
+     3
+    ],
     "resultKind": "pending",
     "p": [
      0.41416923929415805,
