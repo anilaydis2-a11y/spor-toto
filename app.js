@@ -39,7 +39,7 @@ function statusLine(w){
  $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tahmin ve kuponlarda ortak model')+'  |  '+parts.join('  |  ')
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='4.2.1')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='4.2.2')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -55,7 +55,7 @@ function statusLine(w){
  if(at)add(el,'span','Son hesap · '+fmt(at))
  else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().slice(-1)[0]))
 }
-const offline=()=>!health||health.version!=='4.2.1'||health.mode==='offline'
+const offline=()=>!health||health.version!=='4.2.2'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
@@ -453,7 +453,7 @@ function renderReport(){
  $('scoreAll').textContent='Tüm arşiv · '+summaryText(all)
  const delayed=health?.resultDelays?.includes(w.id)
  const stamp=health?.resultsCheckedAt||health?.checkedAt
- const note=!health||health.version!=='4.2.1'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
+ const note=!health||health.version!=='4.2.2'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
  $('scoreStamp').textContent=[note,stamp?'Son kontrol · '+fmt(stamp):''].filter(Boolean).join(' ')
  const filters=$('scoreFilters'),box=$('scoreRows')
  filters.replaceChildren()
@@ -652,7 +652,7 @@ async function loadRelease(){
  if(block){
   try{
    const pair=JSON.parse(block.textContent)
-   if(pair[0][0].id===pair[1].roundId&&pair[1].version==='4.2.1')return pair
+   if(pair[0][0].id===pair[1].roundId&&pair[1].version==='4.2.2')return pair
   }catch(e){console.error(e)}
  }
  return Promise.all([loadJson('program.json'),loadJson('status.json').catch(()=>null)])
@@ -687,7 +687,7 @@ function reviewSummary(marks){
  try{return {...couponPrice(...counts),counts}}catch{return null}
 }
 function reviewAllowed(w,info,now){
- return !!w&&info?.roundId===w.id&&info.version==='4.2.1'&&['ok','partial','cached'].includes(info.mode)&&
+ return !!w&&info?.roundId===w.id&&info.version==='4.2.2'&&['ok','partial','cached'].includes(info.mode)&&
   Number.isFinite(Date.parse(w.close))&&now<Date.parse(w.close)&&w.games?.length===15
 }
 const reviewButtons=new Map()
@@ -737,7 +737,7 @@ function openReview(data){
  $('rvInfo').textContent=source+' · '+price
  $('rvNote').textContent=Date.now()-Date.parse(health.checkedAt)>7200000?'Son kontrol iki saatten eski. Bilyoner’de programı ve kapanış saatini doğrulayın.':''
  const link=$('rvOpen')
- link.href='https://www.bilyoner.com/spor-toto'
+ link.href='https://www.bilyoner.com/'
  link.removeAttribute('aria-disabled')
  link.onclick=e=>{
   if(!reviewAllowed(w,health,Date.now())){e.preventDefault();expireReview()}
@@ -1122,4 +1122,4 @@ if(location.hash==='#piyasa')selectView($('marketTab'))
 if(location.hash==='#kupon')selectView($('couponTab'))
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='4.2.1'
+document.documentElement.dataset.totoVersion='4.2.2'

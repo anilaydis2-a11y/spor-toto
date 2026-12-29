@@ -327,11 +327,18 @@ const w={id:1,close:'2030-01-01T12:00:00+03:00',games:Array(15).fill({})},m=Arra
         self.js("assert(!allowed({...w,id:2},info,0));assert(!allowed({...w,games:[]},info,0));assert(!allowed(w,{...info,version:'0'},0))")
     def test_unverified(self):
         self.js("for(const mode of ['offline','archive','empty',null])assert(!allowed(w,{...info,mode},0));assert(!allowed(w,null,0))")
+    def test_homepage_in_review(self):
+        html=Path('index.html').read_text()
+        link=html.split('<a id="rvOpen"',1)[1].split('>',1)[0]
+        self.assertIn('href="https://www.bilyoner.com/"',link)
+        self.assertIn('target="_blank"',link)
+        self.assertNotIn('www.bilyoner.com/'+'spor-toto',html+Path('app.js').read_text())
+
     def test_external_link(self):
         html=Path('index.html').read_text()
         js=Path('app.js').read_text().split('function reviewSummary')[1].split('// Full-cover pricing only')[0]
         self.assertIn('rel="noopener noreferrer" referrerpolicy="no-referrer"',html)
-        self.assertIn("link.href='https://www.bilyoner.com/spor-toto'\n",js)
+        self.assertIn("link.href='https://www.bilyoner.com/'\n",js)
         self.assertNotRegex(js,r'fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|\.cookie|postMessage')
         self.assertNotIn('type="password"',html)
 

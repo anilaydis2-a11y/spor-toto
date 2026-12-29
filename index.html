@@ -298,7 +298,7 @@ body.reviewOpen{overflow:hidden}
 .reviewBar .reviewBtn:disabled{background:#edf4ef;border-color:#ccded4;color:#4f685f;opacity:1;cursor:not-allowed}
 @media(max-width:520px){.reviewBar{flex-direction:column;align-items:stretch;gap:8px}.reviewBar span{text-align:center;text-wrap:balance}}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.2.1</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.2.2</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
 <main><!--static-list--><!--/static-list--><div id="interactive"><section id="forecastHero"><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <section id="scoreHero" hidden>
@@ -333,7 +333,7 @@ body.reviewOpen{overflow:hidden}
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V4.2.1 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V4.2.2 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
@@ -450,15 +450,15 @@ body.reviewOpen{overflow:hidden}
 <div id="rvList" aria-label="Kupon seçimleri" tabindex="0"></div>
 <div class="rvBottom">
 <div id="rvNote" role="status"></div>
-<div class="rvButtons"><button type="button" id="rvSave">Listeyi indir</button><a id="rvOpen" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.bilyoner.com/spor-toto">Bilyoner’i aç</a></div>
-<small>www.bilyoner.com · Yeni sekme · 18+ · Tutarı onaylamadan önce kontrol edin.</small>
+<div class="rvButtons"><button type="button" id="rvSave">Listeyi indir</button><a id="rvOpen" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.bilyoner.com/">Bilyoner’i aç</a></div>
+<small>Bilyoner ana sayfası · Yeni sekme · 18+ · Tutarı onaylamadan önce kontrol edin.</small>
 </div></dialog>
-<!--release--><script src="app.js?v=4.2.1"></script><!--/release-->
+<!--release--><script src="app.js?v=4.2.2"></script><!--/release-->
 <script>
-if(document.documentElement.dataset.totoVersion!=='4.2.1'){
+if(document.documentElement.dataset.totoVersion!=='4.2.2'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V4.2.1 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ message.textContent="V4.2.2 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
  if(!document.getElementById('plain'))document.querySelector('main').prepend(message)
 }
 </script></html>
