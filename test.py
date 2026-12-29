@@ -274,6 +274,36 @@ class Market(unittest.TestCase):
             self.assertFalse(self.market.oley_extra(self.week,now+timedelta(hours=3)))
             self.assertFalse(self.market.oley_extra(dict(self.week,id=78),now))
 
+class Review42(unittest.TestCase):
+    def js(self,body):
+        subprocess.run(['node','-e',"""
+const s=require('fs').readFileSync('app.js','utf8'),assert=require('assert/strict')
+const {summary,allowed}=Function(s.slice(s.indexOf('function reviewSummary'),s.indexOf('const reviewButtons='))+s.slice(s.indexOf('const MAX_COLUMNS='),s.indexOf('function distributions('))+';return {summary:reviewSummary,allowed:reviewAllowed}')()
+const w={id:1,close:'2030-01-01T12:00:00+03:00',games:Array(15).fill({})},m=Array(15).fill('1'),info={version:s.match(/dataset.totoVersion='([^']+)'/)[1],roundId:1,mode:'ok'},end=Date.parse(w.close)
+""" +body],check=True)
+    def test_singles(self):
+        self.js("assert.deepEqual(summary(m),{counts:[15,0,0],columns:1,total:10})")
+    def test_combinations(self):
+        self.js("for(const pair of ['1X','12','X2']){m[0]=pair;m[1]='1X2';assert.deepEqual(summary(m),{counts:[13,1,1],columns:6,total:60})}")
+    def test_limit(self):
+        self.js("m.fill('1X',0,11);assert.equal(summary(m).total,20480);m[11]='12';assert.equal(summary(m),null)")
+    def test_invalid(self):
+        self.js("for(const a of [[],m.slice(1),m.concat('2'),Array(15),...['-','',null,'XX','1 X','x','<b>'].map(x=>[x,...m.slice(1)])])assert.equal(summary(a),null)")
+    def test_expiration(self):
+        self.js("assert(allowed(w,info,end-1));assert(!allowed(w,info,end));assert(!allowed(w,info,end+1));assert(!allowed({...w,close:'bad'},info,0))")
+    def test_week(self):
+        self.js("assert(!allowed({...w,id:2},info,0));assert(!allowed({...w,games:[]},info,0));assert(!allowed(w,{...info,version:'0'},0))")
+    def test_unverified(self):
+        self.js("for(const mode of ['offline','archive','empty',null])assert(!allowed(w,{...info,mode},0));assert(!allowed(w,null,0))")
+    def test_external_link(self):
+        html=Path('index.html').read_text()
+        js=Path('app.js').read_text().split('function reviewSummary')[1].split('// Full-cover pricing only')[0]
+        self.assertIn('rel="noopener noreferrer" referrerpolicy="no-referrer"',html)
+        self.assertIn("link.href='https://www.bilyoner.com/spor-toto'\n",js)
+        self.assertNotRegex(js,r'fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|\.cookie|postMessage')
+        self.assertNotIn('type="password"',html)
+
+
 class Page411(unittest.TestCase):
     def setUp(self):
         self.tpl=Path('index.html').read_text()

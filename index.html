@@ -251,8 +251,48 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 .plainRow strong{text-align:left;overflow-wrap:anywhere}
 .plainRow span{border-radius:6px;padding:7px 0}
 @media(max-width:480px){.plainRow{font-size:12px}#plain{padding:9px}}
+.reviewStart{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.reviewStart button,.reviewBtn{color:#114936;border:1px solid #99c9ac;font-weight:650;background:#edf8ef;font-size:14px}
+#review{width:min(94vw,620px);height:min(92vh,890px);height:min(92dvh,890px);max-height:96vh;max-width:96vw;box-sizing:border-box;margin:auto;border:none;padding:0;border-radius:18px;color:#143b2f;background:white;overflow:hidden;box-shadow:0 18px 80px #102a2460}
+#review:not([open]){display:none}
+#review[open]{display:flex;flex-direction:column}
+#review::backdrop{background:#08231ec2}
+body.reviewOpen{overflow:hidden}
+.rvTop,.rvBottom{padding:16px 21px;flex:none}
+.rvTop{background:#f2f8f4;border-bottom:1px solid #dbe9df}
+.rvLine,.rvButtons{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#rvWeek,#review small{font-size:12px;color:#416658}
+#review h2{font-size:clamp(18px,4vw,23px);line-height:1.18;margin:3px 0 0;letter-spacing:-.55px}
+#rvClose,#rvReset{font-size:13px;padding:6px 10px}
+#rvInfo{font-weight:700;margin-top:9px;font-size:15px}
+#reviewHelp{font-size:14px;color:#37594f;margin:7px 0}
+#rvReset{background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;padding-right:0}
+#rvProgress{font-size:14px}#rvMeter{width:100%;height:7px;display:block;margin-top:6px;accent-color:#128060}
+#rvList{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+.reviewRow{display:grid;grid-template-columns:21px 21px minmax(0,1fr) auto;align-items:center;gap:9px;padding:12px 20px;border-bottom:1px solid #e3ede6;cursor:pointer;font-size:14px}
+.reviewRow input{margin:0;width:18px;height:18px;accent-color:#0b6046}
+.reviewRow.checked{background:#edf8ef}
+.reviewRow strong{overflow-wrap:anywhere;font-weight:600}
+.reviewRow span{display:flex;gap:3px}
+.reviewRow i{font-style:normal;font-weight:600;width:33px;text-align:center;border-radius:6px;line-height:32px;background:#eff3f1;color:#5b716a}
+.reviewRow .chosen{background:#104e3e;color:#c5ff88;font-weight:800}
+.rvBottom{border-top:1px solid #dbe9df}
+.rvButtons>*{flex:1;padding:10px 3px;font-size:15px;text-align:center;border-radius:9px;font-weight:650;line-height:1.4}
+#rvOpen{background:#104e3e;color:white;border:1px solid #104e3e;text-decoration:none}
+#rvOpen[aria-disabled=true]{opacity:.55;cursor:default}
+#review small{display:block;margin-top:7px;text-align:center}
+#rvNote:not(:empty){font-size:14px;margin-bottom:8px;color:#875114}
+@media(max-width:520px){
+.rvTop,.rvBottom{padding:11px 12px}
+.reviewRow{padding:10px;grid-template-columns:18px 17px minmax(0,1fr) auto;gap:6px;font-size:13px}
+.reviewRow i{width:25px;line-height:29px}
+#rvClose{padding:5px 8px}
+#rvInfo,#rvProgress,#rvReset,#reviewHelp{font-size:13px}
+.reviewStart{width:100%}.reviewStart button{flex:1;font-size:13px;padding:9px 5px}
+}
+@media(max-height:570px){#review[open]{display:block;overflow-y:auto}#rvList{overflow:visible}}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.1.1</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.2</small></div><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a></nav></header>
 <main><!--static-list--><!--/static-list--><div id="interactive"><section id="forecastHero"><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <section id="scoreHero" hidden>
@@ -261,7 +301,7 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <div id="scoreStrip" aria-hidden="true"></div><div id="scoreLine"></div>
 </section>
 <div class="tools" id="scoreTools" hidden><select id="resultsWeek" aria-label="Sonuçları gösterilecek program"></select><strong id="scoreAll"></strong></div>
-<div class="tools" id="forecastTools"><select id="weeks" aria-label="Haftalık program"></select><button disabled id="copy">Tahminleri kopyala</button></div>
+<div class="tools" id="forecastTools"><select id="weeks" aria-label="Haftalık program"></select><div class="reviewStart"><button disabled id="copy">Tahminleri kopyala</button><button id="rvMain" type="button" class="reviewBtn" hidden>Bilyoner listesi</button></div></div>
 <div id="health" role="status"></div>
 <div id="modelLine"></div>
 <div id="notice" role="status"></div>
@@ -287,7 +327,7 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V4.1.1 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V4.2 tüm sekmelerde aynı maç tahminini kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
@@ -312,7 +352,7 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <div id="quickApply"><button type="button" id="applyCounts" disabled>Dağılımı maçlara uygula</button><p>Seçtiğiniz sayılara göre Tümü tahminlerinden bir liste oluşturur. Mevcut maç seçimleriniz değişir. Eksik tahminde yalnızca fiyat hesaplanır.</p></div>
 <div class="calc-actions"><span>Her kolonda 15 maç · Tam kombinasyon</span><button type="button" id="calcReset">Sıfırla</button></div>
 <div id="customPanel" hidden>
-<div id="limitText" role="status"></div>
+<button id="rvManual" type="button" class="reviewBtn" hidden>Bilyoner listesi</button><div id="limitText" role="status"></div>
 <div id="gameList"></div>
 </div>
 <details id="examples"><summary>Geçerli tüm dağılımlar <span>▾</span></summary>
@@ -347,7 +387,7 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <div id="comboTypes"></div>
 </div>
 <div class="tip" id="budgetMessage"></div>
-<div class="flex"><strong id="planWeek"></strong><button id="planCopy" type="button">Listeyi kopyala</button></div>
+<div class="flex"><strong id="planWeek"></strong><div class="reviewStart"><button id="planCopy" type="button">Listeyi kopyala</button><button id="rvBudget" type="button" class="reviewBtn" hidden>Bilyoner listesi</button></div></div>
 <article>
 <div class="budgetGrid head"><span>#</span><span>Karşılaşma</span><span>Seçim ve olasılık</span><span>Tür</span></div>
 <div id="planGames"></div>
@@ -384,12 +424,27 @@ button.drawGrid:hover,button.drawGrid:focus-visible{background:#f3f8f4}
 <p id="scoreStamp"></p></article>
 </div></div>
 </div><footer>Saatler Türkiye saatidir. Tahminler kapanışta sabitlenir. Yüzdeler yuvarlama nedeniyle tam 100 etmeyebilir. 18+</footer></main>
-<!--release--><script src="app.js?v=4.1.1"></script><!--/release-->
+<dialog id="review" aria-labelledby="reviewTitle" aria-describedby="reviewHelp">
+<div class="rvTop">
+<div class="rvLine"><div><div id="rvWeek"></div><h2 id="reviewTitle">Bilyoner kontrol listesi</h2></div>
+<button type="button" id="rvClose" aria-label="Listeyi kapat" autofocus>Kapat</button></div>
+<div id="rvInfo"></div>
+<p id="reviewHelp">Bilyoner’de oturum açıp seçimleri elle girin. Karşılaştırdığınız maçları burada işaretleyin. Bu liste bahis göndermez.</p>
+<div class="rvLine"><strong id="rvProgress" aria-live="polite"></strong><button type="button" id="rvReset">İşaretleri temizle</button></div>
+<progress max="15" value="0" id="rvMeter" aria-label="Kontrol edilen maçlar"></progress>
+</div>
+<div id="rvList" aria-label="Kupon seçimleri" tabindex="0"></div>
+<div class="rvBottom">
+<div id="rvNote" role="status"></div>
+<div class="rvButtons"><button type="button" id="rvSave">Listeyi indir</button><a id="rvOpen" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.bilyoner.com/spor-toto">Bilyoner’i aç</a></div>
+<small>www.bilyoner.com · Yeni sekme · 18+ · Tutarı onaylamadan önce kontrol edin.</small>
+</div></dialog>
+<!--release--><script src="app.js?v=4.2"></script><!--/release-->
 <script>
-if(document.documentElement.dataset.totoVersion!=='4.1.1'){
+if(document.documentElement.dataset.totoVersion!=='4.2'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V4.1.1 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ message.textContent="V4.2 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
  if(!document.getElementById('plain'))document.querySelector('main').prepend(message)
 }
 </script></html>
