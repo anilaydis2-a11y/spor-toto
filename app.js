@@ -17,7 +17,9 @@ const regular=g=>g.resultKind==='regular' && g.result && !g.noterFlag && Array.i
 const validP=p=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&Math.abs(p[0]+p[1]+p[2]-1)<.001
 // All user-facing picks and odds read the same published vector, including archives.
 const odds=(g,j)=>validP(g?.p)?pct(g.p[j]):'—'
+const provisionalScore=g=>g.resultKind==='pending'&&!g.noterFlag&&!g.result&&Date.parse(g.time)<=Date.now()&&Array.isArray(g.score)&&g.score.length===2&&g.score.every(n=>Number.isInteger(n)&&n>=0)
 const resultText=g=>{
+ if(provisionalScore(g))return g.score.join('–')+' · Resmî onay bekleniyor'
  if(regular(g))return g.score.join('–')+' · Sonuç '+g.result
  if(g.resultKind==='special')return 'Özel karar'+(g.decisionCode?' · Kod '+g.decisionCode:'')
  if(g.resultKind==='conflict')return 'Skor uyuşmazlığı'
@@ -39,7 +41,7 @@ function statusLine(w){
  $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tahmin ve kuponlarda ortak model')+'  |  '+parts.join('  |  ')
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='4.3.0')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='4.4.0')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -55,7 +57,7 @@ function statusLine(w){
  if(at)add(el,'span','Son hesap · '+fmt(at))
  else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().slice(-1)[0]))
 }
-const offline=()=>!health||health.version!=='4.3.0'||health.mode==='offline'
+const offline=()=>!health||health.version!=='4.4.0'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
@@ -131,7 +133,7 @@ function insight(parent,g){
  add(box,'p','Son lig maçları soldan sağa eskiden yeniye sıralanır. G galibiyet, B beraberlik, M mağlubiyettir. Gol beklentisi hücum ve savunma modelinden hesaplanır.')
  add(box,'p','Bu sezon ligde '+m.leagueGames+' maçta '+m.leagueDraws+' beraberlik var. '+(g.models?.Draw35?'X 3.5 ligdeki '+m.trained+' geçmiş örnekle eğitildi.':'X 3.5 için yeterli eğitim verisi yok.'))
 }
-function performance(data){
+function renderPerformance(data){
  const groups=[]
  for(const w of data)for(const g of w.games){
   if(Date.now()>=Date.parse(w.close)&&regular(g)&&pick(g.p)&&g.models&&Object.keys(names).slice(1).every(k=>pick(g.models[k])))groups.push(g)
@@ -214,7 +216,7 @@ let marketContext=null
 const cacheKey='onbes.market.v1'
 function marketSetup(w){
  marketContext?.abort?.abort()
- const m=health?.market,end=Date.parse(w.close)
+ const m=w.marketArchive||health?.market,end=Date.parse(w.close)
  const active=(health?health.roundId===w.id:archive[0]===w)&&health?.mode!=='offline'&&health?.mode!=='archive'&&Date.now()<end
  const validRound=m?.roundId===w.id&&m?.close===w.close&&(!m.fixtures||
   w.games.every(g=>JSON.stringify(m.fixtures[g.id])===JSON.stringify([g.time,g.home,g.away])))
@@ -228,13 +230,13 @@ function marketSetup(w){
  function merge(source,cached){
   for(const name of marketSites){
    const rec=source?.[name],at=Date.parse(rec?.at)
-   if(!Number.isFinite(at)||at>=end||at>Date.now()+300000||Date.now()-at>48*3600000)continue
+   if(!Number.isFinite(at)||at>=end||at>Date.now()+300000||(!w.marketArchive&&active&&Date.now()-at>48*3600000))continue
    if(!w.games.some(g=>shareOK(rec.games?.[g.id])))continue
    if(!state.sources[name]||at>Date.parse(state.sources[name].at))state.sources[name]={...rec,backup:cached||rec.backup}
   }
  }
+ if(validRound)merge(m.sources,false)
  if(active){
-  if(validRound)merge(m.sources,false)
   try{
    const cache=JSON.parse(localStorage.getItem(cacheKey))
    if(cache?.id===w.id&&cache.close===w.close&&JSON.stringify(cache.fixtures)===JSON.stringify(fixtures))merge(cache.sources,true)
@@ -245,7 +247,7 @@ function marketSetup(w){
 }
 function showMarket(state){
  const {w,sources}=state
- marketView(w,state.active?{roundId:w.id,close:w.close,sources}:null)
+ marketView(w,Object.keys(sources).length?{roundId:w.id,close:w.close,sources}:null)
  if(!state.active)return
  try{
   const save=Object.fromEntries(Object.entries(sources).filter(([,v])=>v.source==='SporTotoHedef15'))
@@ -304,7 +306,7 @@ function marketView(w,m){
  picker.disabled=true
  picker.onchange=null
  const end=Date.parse(w.close)
- if(!m||health?.mode==='offline'||m.roundId!==w.id||m.close!==w.close){
+ if(!m||m.roundId!==w.id||m.close!==w.close){
   summary.textContent=Date.now()>=end?'Bu arşiv için kayıtlı oynanma yüzdesi yok.':'Bu program için oynanma yüzdeleri henüz doğrulanamadı.'
   return
  }
@@ -326,7 +328,7 @@ function marketView(w,m){
   notes.replaceChildren()
   const names=picker.value?[picker.value]:platforms
   const found=w.games.filter(g=>names.every(p=>valid(sources[p].games[g.id]))).length
-  summary.textContent=names.length+' platform · '+found+'/'+w.games.length+' maçta tam veri'
+  summary.textContent=(Date.now()>=end?'Kapanış öncesi arşiv · ':health?.mode==='offline'?'Son kayıt · ':'')+names.length+' platform · '+found+'/'+w.games.length+' maçta tam veri'
   const bySource=new Map()
   for(const name of names){
    const src=sources[name]
@@ -361,7 +363,10 @@ function marketView(w,m){
    const body=add(table,'tbody','')
    for(const p of names){
     const row=add(body,'tr','')
-    add(row,'th',p).scope='row'
+    const cellName=add(row,'th',p)
+    cellName.scope='row'
+    const rec=sources[p],seen=rec.times?.[g.id],origin=rec.origins?.[g.id]
+    if(seen&&(seen!==rec.at||origin!==rec.source))add(cellName,'small',' · '+fmt(seen)+' · '+origin)
     const v=sources[p].games[g.id]
     const ok=valid(v)
     for(let j=0;j<3;j++){
@@ -376,15 +381,20 @@ function marketView(w,m){
  render()
 }
 // Never recalculate a forecast here. Read only the saved main probabilities.
-function assess(g,close){
+function assess(g,close,forTicket=false){
  const choice=validP(g.p)?pick(g.p):null
  const sc=g.score
  const code=Array.isArray(sc)&&sc.length===2&&sc.every(v=>Number.isInteger(v)&&v>=0)
   ?(sc[0]>sc[1]?'1':sc[0]<sc[1]?'2':'X'):null
  const verified=regular(g)&&code!==null&&code===g.result
  const row={g,choice,code:verified?code:null,kind:'wait',label:'Bekliyor'}
+ if(g.resultKind==='pending'&&!g.noterFlag){
+  if(provisionalScore(g))return {...row,provisional:true,label:'Onay bekliyor'}
+  if(Date.parse(g.time)>Date.now())return {...row,future:true,label:'Başlamadı'}
+ }
  if(g.resultKind==='special'||g.noterFlag)return {...row,kind:'skip',label:'Özel karar'}
  if(!verified)return {...row,label:g.resultKind==='conflict'?'Uyuşmazlık':g.resultKind==='pending'?'Bekliyor':'Teyit yok'}
+ if(forTicket)return row
  if(!choice)return {...row,kind:'skip',label:validP(g.p)?'Eşit tercih':'Tahmin yok'}
  if(g.computedAt&&!(Date.parse(g.computedAt)<Date.parse(close)))return {...row,choice:null,kind:'skip',label:'Geçersiz kayıt'}
  return choice===code?{...row,kind:'hit',label:'Doğru'}:{...row,kind:'miss',label:'Yanlış'}
@@ -418,8 +428,8 @@ function updateResultLink(recent){
 }
 function prepareReports(){
  reports=completedWeeks(archive,Date.now())
- const recent=reports.find(x=>x.s.total)||reports[0]
- resultWeek=reports.find(x=>x.w.id===resultWeek?.w.id)||recent||null
+ const recent=reports.find(x=>x.w.id===archive[+$('weeks').value]?.id)||reports[0]
+ resultWeek=recent||null
  updateResultLink(recent)
  const selector=$('resultsWeek')
  selector.replaceChildren()
@@ -443,6 +453,8 @@ function renderReport(){
  $('scoreCount').textContent=s.total?s.hit+' / '+s.total:'—'
  $('scorePct').textContent=s.rate
  $('scoreLine').textContent=s.hit+' doğru · '+s.miss+' yanlış · '+s.wait+' bekleyen · '+s.skip+' hariç'
+ const pending=rows.filter(a=>a.provisional).length,future=rows.filter(a=>a.future).length
+ $('scoreNote').textContent=[pending?pending+' skor resmî onay bekliyor. Bu maçlar isabete katılmadı.':'',future?future+' maç henüz başlamadı.':''].filter(Boolean).join(' ')
  const strip=$('scoreStrip')
  strip.replaceChildren()
  for(const a of rows){
@@ -453,7 +465,7 @@ function renderReport(){
  $('scoreAll').textContent='Tüm arşiv · '+summaryText(all)
  const delayed=health?.resultDelays?.includes(w.id)
  const stamp=health?.resultsCheckedAt||health?.checkedAt
- const note=!health||health.version!=='4.3.0'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
+ const note=!health||health.version!=='4.4.0'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
  $('scoreStamp').textContent=[note,stamp?'Son kontrol · '+fmt(stamp):''].filter(Boolean).join(' ')
  const filters=$('scoreFilters'),box=$('scoreRows')
  filters.replaceChildren()
@@ -471,7 +483,7 @@ function renderReport(){
    const prediction=add(row,'div','','scorePick')
    add(prediction,'b',choice||'—')
    add(prediction,'small',choice?odds(g,'1X2'.indexOf(choice)):'')
-   add(row,'strong',code?g.score.join('–'):'—','scoreValue')
+   add(row,'strong',code||a.provisional?g.score.join('–'):'—',a.provisional?'scoreValue pending':'scoreValue')
    add(row,'b',code||'—','scoreCode')
    add(row,'span',a.label,'scoreMark '+a.kind)
   }
@@ -567,7 +579,108 @@ function showPress(w){
  filter.value='all';filter.onchange=render;render()
 }
 
-const viewTabs=[$('allTab'),$('couponTab'),$('budgetTab'),$('marketTab'),$('mediaTab'),$('resultsTab')]
+// Local copies only. A draft can be incomplete. A saved list must be playable at save time.
+const ticketKey='onbes.slips.v1'
+const draftKey=w=>'onbes.draft.v1.'+w.id
+function ticketIdentity(w){
+ return JSON.stringify([w.id,w.close,w.games.map(g=>[g.id,g.time,g.home,g.away])])
+}
+function draftFor(w){
+ const tip=$('draftTip')
+ tip.textContent='Elle yaptığınız seçimler bu cihazda saklanır.'
+ try{
+  const entry=JSON.parse(localStorage.getItem(draftKey(w)))
+  if(!entry)return null
+  if(entry.identity!==ticketIdentity(w)){
+   tip.textContent='Program değiştiği için önceki taslak uygulanmadı.'
+   return null
+  }
+  if(!Array.isArray(entry.marks)||!reviewSummary(entry.marks.map(v=>v==='-'?'1':v)))throw Error()
+  tip.textContent='Bu cihazdaki taslak geri yüklendi.'
+  return entry.marks
+ }catch{tip.textContent='Cihazdaki taslak okunamadı.';return null}
+}
+function storeDraft(w,marks){
+ if(!w)return
+ try{
+  if(marks)localStorage.setItem(draftKey(w),JSON.stringify({identity:ticketIdentity(w),marks}))
+  else localStorage.removeItem(draftKey(w))
+  $('draftTip').textContent=marks?'Taslak bu cihazda saklandı.':'Taslak temizlendi.'
+ }catch{$('draftTip').textContent='Taslak kaydedilemedi. Cihaz depolamasını kontrol edin.'}
+}
+function readTickets(){
+ const tickets=JSON.parse(localStorage.getItem(ticketKey)||'[]')
+ if(!Array.isArray(tickets))throw Error()
+ return tickets
+}
+function saveTicket(id){
+ const data=reviewButtons.get(id),button=$(id+'Keep')
+ if(!data||!reviewAllowed(data.w,health,Date.now())){button.textContent='Program kapandı';button.disabled=true;return}
+ try{
+  const tickets=readTickets(),{w,marks,source}=data,identity=ticketIdentity(w)
+  if(tickets.some(t=>t?.identity===identity&&t.marks?.join(' ')===marks.join(' '))){
+   button.textContent='Zaten kayıtlı'
+  }else{
+   tickets.unshift({identity,week:w.id,at:new Date().toISOString(),source,marks})
+   localStorage.setItem(ticketKey,JSON.stringify(tickets))
+   button.textContent='Kaydedildi ✓'
+  }
+ }catch{button.textContent='Kaydedilemedi'}
+}
+function renderTickets(){
+ const box=$('savedRows')
+ box.replaceChildren()
+ let tickets
+ try{tickets=readTickets()}catch{add(box,'p','Kayıtlar okunamadı. Tarayıcı depolamasını kontrol edin.');return}
+ if(!tickets.length)add(box,'p','Henüz kupon yok. Açık programda Tümü, Kupon Hesapla veya Bakiyeli Kupon bölümünden “Kuponu kaydet”i seçin.')
+ for(const t of tickets){
+  const card=add(box,'details','','savedCard')
+  const heading=add(card,'summary','')
+  const remove=add(card,'button','Kaydı sil','deleteTicket')
+  remove.type='button'
+  remove.onclick=()=>{
+   if(!confirm('Bu kupon bu cihazdan silinsin mi?'))return
+   try{
+    const fresh=readTickets()
+    const idx=fresh.findIndex(item=>JSON.stringify(item)===JSON.stringify(t))
+    if(idx>=0){fresh.splice(idx,1);localStorage.setItem(ticketKey,JSON.stringify(fresh))}
+    renderTickets()
+   }catch{remove.textContent='Silinemedi'}
+  }
+  const w=archive.find(item=>item.id===t?.week),summary=reviewSummary(t?.marks)
+  if(!w||!summary||typeof t.source!=='string'||ticketIdentity(w)!==t.identity||!(Date.parse(t.at)<Date.parse(w.close))){
+   heading.textContent='Program eşleşmedi · Değerlendirme yapılamıyor'
+   continue
+  }
+  add(heading,'b',w.name+' · '+t.source.replace('Bakiyeli Kupon · ','Bakiyeli Kupon · Hedef '))
+  add(heading,'small',fmt(t.at)+' · '+reviewPrice(summary))
+  const closed=Date.now()>=Date.parse(w.close)
+  let hits=0,total=0,skip=0
+  const list=add(card,'div','','savedGames')
+  card.append(remove)
+  w.games.forEach((g,i)=>{
+   const mark=t.marks[i]
+   const row=add(list,'div','','savedMatch')
+   add(row,'span',(i+1)+'. '+g.home+' – '+g.away)
+   add(row,'b',mark)
+   if(!closed)return
+   // A saved choice is scorable even if the model itself had no single pick.
+   const a=assess(g,w.close,true)
+   if(a.code){
+    total++
+    const hit=mark.includes(a.code)
+    if(hit)hits++
+    add(row,'small',g.score.join('–')+' · '+(hit?'Doğru':'Yanlış'),hit?'win':'lost')
+   }else{
+    if(a.kind==='skip')skip++
+    add(row,'small',(a.provisional?g.score.join('–')+' · ':'')+a.label)
+   }
+  })
+  add(heading,'strong',closed?(total?hits+' / '+total+' doğru · ':'')+(15-total-skip)+' bekleyen · '+skip+' hariç':'Sonuçlar bekleniyor')
+ }
+}
+
+const viewTabs=[$('allTab'),$('couponTab'),$('budgetTab'),$('marketTab'),$('mediaTab'),$('resultsTab'),$('savedTab')]
 function selectView(active){
  for(const tab of viewTabs){
   const selected=tab===active
@@ -575,8 +688,10 @@ function selectView(active){
   tab.tabIndex=selected?0:-1
   $(tab.getAttribute('aria-controls')).hidden=!selected
  }
+ const saved=active===$('savedTab')
+ if(saved)renderTickets()
  const results=active===$('resultsTab')
- for(const id of ['forecastHero','forecastTools','health'])$(id).hidden=results
+ for(const id of ['forecastHero','forecastTools','health'])$(id).hidden=results||saved
  if(results){
   renderReport()
  }else{
@@ -585,7 +700,7 @@ function selectView(active){
  }
  $('copy').parentElement.hidden=active!==$('allTab')
  if(active===$('marketTab'))checkMarket()
- for(const id of ['modelLine','summary','notice'])$(id).hidden=results||active===$('marketTab')||active===$('mediaTab')
+ for(const id of ['modelLine','summary','notice'])$(id).hidden=results||saved||active===$('marketTab')||active===$('mediaTab')
 }
 for(const tab of viewTabs){
  tab.onclick=()=>selectView(tab)
@@ -666,7 +781,7 @@ function show(w){
    }
    add(body,'p','Karşılaştırma modelleri ana seçimi değiştirmez.')
  }
- if(g.dataThrough)add(body,'p',({E0:'Premier League',E1:'Championship',P1:'Portekiz Liga Portugal'}[g.league]||g.league)+' · Ligde son skor '+day(g.dataThrough)+(g.sample?' · Ev sahibi '+g.sample[0]+', deplasman '+g.sample[1]+' geçmiş maç':''))
+ if(g.dataThrough)add(body,'p',({E0:'Premier League',E1:'Championship',P1:'Portekiz Liga Portugal',SP1:'İspanya La Liga',I1:'İtalya Serie A'}[g.league]||g.league)+' · Ligde son skor '+day(g.dataThrough)+(g.sample?' · Ev sahibi '+g.sample[0]+', deplasman '+g.sample[1]+' geçmiş maç':''))
  if(g.audit?.added)add(body,'p','Ana veri '+day(g.audit.primaryThrough)+(g.audit.status==='snapshot'?' · Football-Data kaydından ':' · Football-Data ile ')+g.audit.added+' ek maç sonucu kullanıldı.')
  if(g.audit?.status==='snapshot')add(body,'p','Yeni skorlar çevrimiçi doğrulanamadı. Aynı sezonun daha önce doğrulanan skorları kullanıldı.')
  if(g.audit?.status==='conflict')add(body,'p','Kaynaklar uyuşmadığı için ek skorlar alınmadı.')
@@ -718,7 +833,7 @@ async function loadRelease(){
  if(block){
   try{
    const pair=JSON.parse(block.textContent)
-   if(pair[0][0].id===pair[1].roundId&&pair[1].version==='4.3.0')return pair
+   if(pair[0][0].id===pair[1].roundId&&pair[1].version==='4.4.0')return pair
   }catch(e){console.error(e)}
  }
  return Promise.all([loadJson('program.json'),loadJson('status.json').catch(()=>null)])
@@ -731,7 +846,7 @@ loadRelease().then(([data,info])=>{
  $('weeks').onchange=()=>{
   const w=data[$('weeks').value]
   show(w)
-  resultWeek=reports.find(r=>r.w.id===w.id)||reports.find(r=>r.s.total)||reports[0]||null
+  resultWeek=reports.find(r=>r.w.id===w.id)||reports[0]||null
   updateResultLink(resultWeek)
  }
  archive=data
@@ -739,7 +854,7 @@ loadRelease().then(([data,info])=>{
  const plain=document.getElementById('plain')
  if(plain)plain.hidden=true
  try{prepareReports()}catch(e){console.error(e)}
- try{performance(data)}catch(e){console.error(e)}
+ try{renderPerformance(data)}catch(e){console.error(e)}
 }).catch(error=>{
  console.error('Program yüklenemedi',error)
  $('dates').textContent='Program yüklenemedi. Sayfayı yenileyin.'
@@ -754,12 +869,18 @@ function reviewSummary(marks){
  try{return {...couponPrice(...counts),counts}}catch{return null}
 }
 function reviewAllowed(w,info,now){
- return !!w&&info?.roundId===w.id&&info.version==='4.3.0'&&['ok','partial','cached'].includes(info.mode)&&
+ return !!w&&info?.roundId===w.id&&info.version==='4.4.0'&&['ok','partial','cached'].includes(info.mode)&&
   Number.isFinite(Date.parse(w.close))&&now<Date.parse(w.close)&&w.games?.length===15
 }
 const reviewButtons=new Map()
 let reviewActive=null
 function reviewState(id,ready,message){
+ const keep=$(id+'Keep')
+ if(keep){
+  keep.hidden=!ready;keep.disabled=!ready
+  keep.textContent='Kuponu kaydet'
+  keep.onclick=ready?()=>saveTicket(id):null
+ }
  const button=$(id),hint=$(id+'Hint')
  if(!button)return
  button.hidden=!ready&&!hint
@@ -967,7 +1088,7 @@ function initCoupon(){
     if(!values.includes(sel.value)||marks.reduce((n,m,j)=>n*(i===j?sel.value:m).length,1)>MAX_COLUMNS){
       sel.value=marks[i];return
     }
-    marks[i]=sel.value;totals()
+    marks[i]=sel.value;storeDraft(week,marks);totals()
    }
   })
   totals()
@@ -977,7 +1098,7 @@ function initCoupon(){
   $('byCount').setAttribute('aria-pressed',String(!mode))
   $('byGame').setAttribute('aria-pressed',String(mode))
   $('quickApply').hidden=$('quickPanel').hidden=mode
-  $('manualHint').hidden=$('customPanel').hidden=!mode
+  $('draftTip').hidden=$('manualHint').hidden=$('customPanel').hidden=!mode
   totals()
  }
  single.onchange=quick
@@ -985,19 +1106,19 @@ function initCoupon(){
  triple.onchange=()=>{double.value=String(15-Number(single.value)-Number(triple.value));totals()}
  $('applyCounts').onclick=()=>{
   if(!quickMarks)return
-  marks=quickMarks.slice()
+  marks=quickMarks.slice();storeDraft(week,marks)
   switchTo(true);drawGames()
   $('byGame').focus()
  }
  $('byCount').onclick=()=>switchTo(false)
  $('byGame').onclick=()=>switchTo(true)
  $('calcReset').onclick=()=>{
-  if(manual){marks=defaults();drawGames()}else{single.value='15';quick()}
+  if(manual){marks=defaults();storeDraft(week,null);drawGames()}else{single.value='15';quick()}
  }
  single.value='15'
  quick();drawGames()
  return w=>{
-  week=w;marks=defaults();drawGames()
+  week=w;marks=draftFor(w)||defaults();drawGames()
  }
 }
 const setCouponWeek=optionalTool(initCoupon,'calculator')
@@ -1190,4 +1311,4 @@ if(location.hash==='#piyasa')selectView($('marketTab'))
 if(location.hash==='#kupon')selectView($('couponTab'))
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='4.3.0'
+document.documentElement.dataset.totoVersion='4.4.0'

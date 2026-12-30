@@ -1,6 +1,16 @@
-# On Beş · Spor Toto V4.2.2
+# On Beş · Spor Toto V4.4.0
 
 Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları üretir. Bahis göndermez ve ödeme almaz. Geçmiş performans gelecekteki sonuçları garanti etmez.
+
+## V4.4.0 · Sonuçlar, piyasa arşivi ve Kuponlarım
+
+- Sonuçlar seçilen kapalı haftayı açar. Açık programda son kapanan haftayı gösterir. Skorla sonuç kodu eşleşene kadar geçici skor isabete girmez.
+- Açılışta program.json okunur. GitHub Actions her programın marketArchive alanını aynı dosyada saklar. Kısmi güncellemelerde maç ve platform başına zaman damgası korunur. Takımlar, maç saati, maç kimliği ve kapanış eşleşmelidir. 24. ve 25. hafta için kapanış öncesi kayıtlar piyasa_1552.json ve piyasa_yedek.json içindedir. Bunlar son dakika verisi olmayabilir. Piyasa ve medya ana tahminlere girmez.
+- Açık programda tam seçimli kuponu Tümü, Kupon Hesapla veya Bakiyeli Kupon üzerinden kaydedin. Maç maç seç taslağı haftaya özgüdür. Açık kuponları kaydetmeden önce eksik maçları tamamlayın. Kuponlarım bölümündeki kayıtlar tarayıcı veya uygulama depolamasındadır. İki ortam ayrı çalışır. Verileri temizlemek kayıtları siler. Kayıtlar ödeme veya bahis belgesi değildir.
+- Yeni program biçiminde 129 numaralı turnuva SP1 ile eşleştirildi. Takım adları arasında Malaga CF destekleniyor. Form 3.5 hesaplama yöntemi aynı kaldı.
+- Android 1.4.0, sürüm kodu 5. İndirme bağlantısı sürümün Git kaydına sabitlenmiştir. Uygulama yalnız internet izni kullanır. Küçük pencere korunur. Bilyoner seçimleri elle yapılır.
+- Güncellemede değişen dosyaları kök dizine birlikte ekleyin. Mevcut program.json dosyasını ve .github/workflows/toto.yml akışını koruyun. python3 test.py ile çevrimdışı testleri çalıştırın. Yayındaki index.html dosyasını kaynak şablon yerine kullanmayın.
+- Aşağıdaki sürüm notları geçmişe aittir.
 
 ## V4.2.2 · Bilyoner kontrol listesi
 

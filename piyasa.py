@@ -207,3 +207,38 @@ def collect(week):
         sources={**backup,**sources}
     if datetime.now(TZ)>=end:return None
     return dict(roundId=week['id'],close=week['close'],fixtures=identity(week),sources=sources)
+
+
+def merge_history(week, now, *snapshots):
+    """Keep each fixture's newest valid pre-close observation, including partial feeds."""
+    end=datetime.fromisoformat(week['close'])
+    fixtures=identity(week)
+    sources={}
+    for item in snapshots:
+        if not isinstance(item,dict) or (item.get('roundId'),item.get('close'),item.get('fixtures'))!=(
+                week['id'],week['close'],fixtures) or not isinstance(item.get('sources'),dict):
+            continue
+        for name,row in item['sources'].items():
+            if name not in PROVIDERS or not isinstance(row,dict):continue
+            origin=row.get('source')
+            if origin!='SporTotoHedef15' and not (name=='Oley' and origin=='Oley · Elle girilen veri'):continue
+            times=row.get('times',{})
+            if not isinstance(times,dict) or not isinstance(row.get('games'),dict):continue
+            for gid,values in row['games'].items():
+                if gid not in fixtures or not valid(values):continue
+                try:
+                    seen=datetime.fromisoformat(times.get(gid,row.get('at')))
+                    if not seen.tzinfo or seen>=end or seen>now:continue
+                except (TypeError,ValueError):continue
+                dst=sources.setdefault(name,dict(source=origin,games={},times={},origins={}))
+                if gid in dst['times'] and datetime.fromisoformat(dst['times'][gid])>=seen:continue
+                dst['games'][gid]=values[:]
+                dst['times'][gid]=seen.astimezone(TZ).isoformat()
+                old=row.get('origins')
+                per_game=old.get(gid) if isinstance(old,dict) else None
+                dst['origins'][gid]=per_game if name=='Oley' and per_game in ('SporTotoHedef15','Oley · Elle girilen veri') else origin
+    for row in sources.values():
+        row['at']=max(row['times'].values())
+        row['source']=next(row['origins'][k] for k,t in row['times'].items() if t==row['at'])
+    if sources:
+        return dict(roundId=week['id'],close=week['close'],fixtures=fixtures,sources=sources)

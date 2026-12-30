@@ -562,12 +562,12 @@ class Test31(unittest.TestCase):
 
 class Fix41(unittest.TestCase):
     def test_new_round_ids(self):
-        for code,num in [('E1',52),('P1',566)]:
+        for code,num in [('E1',52),('P1',566),('SP1',129)]:
             self.assertEqual(e.league_code(dict(feed='round',tournament=num)),code)
             self.assertIsNone(e.league_code(dict(feed='legacy',tournament=num)))
 
     def test_official_teams(self):
-        for a,b in [('Swansea City','Swansea'),('Queens Park Rangers','QPR'),('Cardiff City','Cardiff'),
+        for a,b in [('Malaga CF','Malaga'),('Swansea City','Swansea'),('Queens Park Rangers','QPR'),('Cardiff City','Cardiff'),
                     ('Wolverhampton','Wolves'),('Sporting Lizbon','Sp Lisbon'),('Birmingham City','Birmingham')]:
             self.assertEqual(e.key(a),e.key(b))
 
@@ -782,5 +782,49 @@ class Press43(unittest.TestCase):
     def test_medya_tab(self):
         self.assertIn('aria-controls="mediaPanel"',Path('index.html').read_text())
         self.assertIn('#medya',Path('app.js').read_text())
+
+
+class Archive44(unittest.TestCase):
+    def setUp(self):
+        import piyasa
+        self.w=dict(id=8,close='2026-12-01T10:00:00+03:00',games=[
+            dict(id=i,time='2026-12-02T13:00:00+03:00',home='a',away='b') for i in [1,2]])
+        self.end=datetime.fromisoformat(self.w['close'])
+        self.item=dict(roundId=8,close=self.w['close'],fixtures=piyasa.identity(self.w),
+            sources={'Nesine':dict(at=(self.end-timedelta(hours=2)).isoformat(),source='SporTotoHedef15',
+                games={'1':[50,30,20],'2':[30,40,30]})})
+        self.merge=lambda *items:piyasa.merge_history(self.w,self.end+timedelta(days=20),*items)
+    def test_time(self):
+        for bad in [self.w['close'],'2026-12-01T11:00:00+03:00','2026-11-30',None]:
+            self.item['sources']['Nesine']['at']=bad
+            self.assertIsNone(self.merge(self.item))
+    def test_identity(self):
+        for field in ['roundId','close','fixtures']:
+            self.assertIsNone(self.merge(dict(self.item,**{field:None})))
+    def test_partial(self):
+        sample=copy.deepcopy(self.item)
+        sample['sources']['Nesine'].update(at=(self.end-timedelta(minutes=10)).isoformat(),games={'1':[51,29,20],'2':[5,0,0]})
+        saved=self.merge(sample,self.item)
+        self.assertEqual(saved['sources']['Nesine']['games'],{'1':[51,29,20],'2':[30,40,30]})
+        self.assertEqual(len(set(saved['sources']['Nesine']['times'].values())),2)
+        self.assertEqual(saved,self.merge(saved,None))
+    def test_invalid(self):
+        for bad in [None,{},dict(self.item,sources={}),dict(self.item,sources={'Nesine':{'source':'xx'}})]:
+            self.assertIsNone(self.merge(bad))
+    def test_freeze(self):
+        before=copy.deepcopy(self.w)
+        record=self.merge(self.item)
+        self.assertEqual(self.merge(record,self.item),record)
+        self.assertEqual(before,self.w)
+    def test_pending_score(self):
+        s=Path('app.js').read_text()
+        subprocess.run(['node','-e',s[s.index('const pct='):s.index('const resultText=')]+
+          s[s.index('function assess('):s.index('let archive=')]+"""
+const g={resultKind:'pending',time:'2020-01-01',score:[0,0],p:[0.25,0.5,0.25]},a=assess(g,'2019-12-31')
+const assert=require('assert/strict')
+assert(a.provisional&&!a.code&&tally([a]).total===0)
+assert(!assess({...g,resultKind:'conflict'},'2019-12-31').provisional)
+assert(assess({...g,time:'2100-01-01'},'2099-12-31').future)
+"""],check=True)
 
 if __name__=='__main__': unittest.main()

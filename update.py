@@ -1,4 +1,4 @@
-"""Spor Toto V4.3.0. Forecasts freeze at sales close."""
+"""Spor Toto V4.4.0. Forecasts freeze at sales close."""
 import json
 import os
 import csv
@@ -17,7 +17,7 @@ TZ = ZoneInfo('Europe/Istanbul')
 # Also work with the previous workflow during the two-step installation.
 path = Path('program.json') if os.getenv('TOTO_ROOT')=='1' or not Path('docs/program.json').exists() else Path('docs/program.json')
 STATUS = Path('status.json')
-VERSION = '4.3.0'
+VERSION = '4.4.0'
 ENGINE = 'V3-AD180-R8'
 DATA_ERRORS = (ValueError, TypeError, KeyError, AttributeError, subprocess.CalledProcessError, csv.Error)
 
@@ -352,6 +352,8 @@ def update():
         previous={g['id']:g for g in (old or {}).get('games',[])}
         for g in games: predict(g,previous.get(g['id'],{}),fits,now)
         week=dict(id=i,name=current['name'],close=close.isoformat(),games=games)
+        if old and old.get('marketArchive'):
+            week['marketArchive']=old['marketArchive']
         state=[week]+[r for r in state if r['id']!=i]
     elif state and now<stamp(state[0]['close']):
         raise ValueError('Açık program kaynaktan doğrulanamadı')
@@ -368,6 +370,27 @@ def update():
     write_json(path,state)
     return dict(mode=mode,formCount=sum(g.get('engine')=='Form35' for g in active['games']),checkedAt=end.isoformat(timespec='seconds'),missing=missing,
                 cached=cached,resultDelays=late,roundId=active['id'],version=VERSION)
+
+def save_markets(info):
+    # GitHub Actions already persists program.json. Keep market data outside games.
+    from piyasa import merge_history
+    state=read_state()
+    now=datetime.now(TZ)
+    changed=False
+    for w in state:
+        old=w.get('marketArchive')
+        seed=Path('piyasa_'+str(w['id'])+'.json') if w['id']==1552 else Path('piyasa_yedek.json')
+        records=[old,info.get('market')]
+        if w['id'] in (1552,1553) and seed.is_file():
+            try:records.append(json.loads(seed.read_text(encoding='utf-8-sig')))
+            except (OSError,ValueError):pass
+        merged=merge_history(w,now,*records)
+        if merged!=old:
+            if merged:w['marketArchive']=merged
+            else:w.pop('marketArchive',None)
+            changed=True
+    if changed:write_json(path,validate(state))
+
 
 def run():
     try:
@@ -402,6 +425,9 @@ def run():
                 info['market']=market
         except Exception as exc:
             print('Piyasa bilgisi alınamadı',type(exc).__name__)
+    try:save_markets(info)
+    except Exception as exc:
+        print('::warning::Piyasa arşivi güncellenemedi',type(exc).__name__)
     # Isolate media after the forecast is saved. Pass only schedule fields.
     try:
         from medya import collect as collect_media
@@ -428,13 +454,13 @@ def run():
     if path.parent==Path('docs'):write_json(path.parent/'status.json',info)
     count=sum(g['p'] is not None for g in read_state()[0]['games'])
     analysed=sum(g.get('engine')=='Form35' for g in read_state()[0]['games'])
-    print('V4.3.0 • Ana model Form 3.5',analysed,'/ 15')
-    print('V4.3.0',info['mode'],count,'/ 15',{k:v for k,v in info.items() if k not in ('market','media')})
+    print('V4.4.0 • Ana model Form 3.5',analysed,'/ 15')
+    print('V4.4.0',info['mode'],count,'/ 15',{k:v for k,v in info.items() if k not in ('market','media')})
     if info['mode'] in ('empty','offline','partial','cached') or info.get('resultDelays'):
         print('::warning::Veri kontrolü gerekli. Durum',info['mode'],'Eksik maçlar',info.get('missing',[]))
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as f:
-            f.write(f"### Spor Toto V4.3.0 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 Form 3.5 · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
+            f.write(f"### Spor Toto V4.4.0 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 Form 3.5 · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
             if info.get('media'):
                 f.write(f"\nMedya Tahminleri · {ready}/15 maçta en az iki yayın.\n")
             if report:f.write('\nSonuçlar · '+report+'\n')
@@ -457,7 +483,7 @@ def plain_report(week,info):
          '<div class="plainRow"><strong>Karşılaşma</strong><b>1</b><b>X</b><b>2</b></div>']
     for i,g in enumerate(week['games'],1):
         out.append('<div class="plainRow"><strong>'+str(i)+'. '+escape(g['home'])+' – '+escape(g['away'])+'</strong>'+cells(g)+'</div>')
-    market=info.get('market') or {}
+    market=info.get('market') or week.get('marketArchive') or {}
     if market.get('roundId')==week['id'] and market.get('close')==week['close'] and market.get('sources'):
         from piyasa import valid as valid_share, identity
         if market.get('fixtures')==identity(week):

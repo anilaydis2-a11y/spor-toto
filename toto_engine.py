@@ -9,7 +9,7 @@ from collections import defaultdict, Counter
 # The two Sportoto response formats do not share a tournament ID space.
 LEAGUES = {
     'legacy': {70:'T1',36:'E0',80:'B1',6:'D1',44:'SP1',56:'I1',26:'F1',165:'N1',95:'P1'},
-    'round': {1:'T1',43:'E0',52:'E1',566:'P1',148:'B1',45:'D1',143:'I1',381:'F1'},
+    'round': {1:'T1',43:'E0',52:'E1',566:'P1',148:'B1',45:'D1',143:'I1',129:'SP1',381:'F1'},
 }
 
 def league_code(game):
@@ -36,7 +36,7 @@ ALIASES=dict(
  westhamunited='westham',wolverhampton='wolves',athleticbilbao='athbilbao',
  atleticomadrid='athmadrid',celtavigo='celta',deportivoalaves='alaves',espanyol='espanol',
  racingsantander='santander',rayovallecano='vallecano',realbetis='betis',realoviedo='oviedo',
- realsociedad='sociedad',acmilan='milan',asroma='roma',como1907='como')
+ malagacf='malaga',realsociedad='sociedad',acmilan='milan',asroma='roma',como1907='como')
 def key(s):
     s=''.join(c for c in unicodedata.normalize('NFD',s.lower().replace('ı','i')) if c.isalnum())
     return ALIASES.get(s,s)

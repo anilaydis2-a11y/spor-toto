@@ -329,17 +329,37 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 .pressLink span{color:#3c6055}.pressEmpty{padding:16px;color:#526e63}
 @media(max-width:860px){.flex:has(.filters){flex-wrap:wrap}.filters{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.filters button{padding:8px 3px;min-height:39px;white-space:normal}#resultsTab{grid-column:auto}}
 @media(max-width:610px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.pressRow summary{grid-template-columns:21px minmax(0,1fr) 18px;gap:6px;padding:12px}.pressRow summary::after{grid-area:1/3}.pressOdds{display:contents}.pressOdd{grid-row:2}.pressRow summary{grid-template-columns:repeat(3,minmax(0,1fr))}.pressRow summary::after{justify-self:end}.pressRow .num{grid-area:1/1;align-self:start}.pressFixture{grid-area:1/1/2/4;margin:0 19px 4px 27px;font-size:14px}.pressIntro,.pressEvidence{padding:13px}.pressLink{gap:6px}.pressLink span{width:100%}#pressFilter{width:100%}.pressIntro h2{font-size:17px}.pressRow small{font-size:12px}}
+#savedPanel{margin:16px 0;padding:18px;background:#fff;border:1px solid #d3e2da;border-radius:16px}
+#savedPanel h2{font-size:20px;margin:0}
+#savedPanel p,#draftTip,.savedCard small{color:#476459;font-size:14px}
+.savedCard{background:#f6faf7;border:1px solid #dae8df;border-radius:12px;margin-top:12px;padding:14px;overflow-wrap:anywhere}
+.savedCard summary{cursor:pointer;line-height:1.55;position:relative;padding-right:24px;background:none}
+.savedCard summary::after{content:'＋';position:absolute;right:0;top:0;color:#135742;font-size:20px}
+.savedCard[open] summary::after{content:'−'}
+.savedCard summary small,.savedCard summary strong{display:block}
+.savedCard summary strong,.savedMatch .win{color:#116146}
+.savedGames{margin-top:12px}
+.savedMatch{display:grid;grid-template-columns:1fr 44px minmax(72px,26%);align-items:center;gap:6px;padding:10px 0;border-top:1px solid #dce7e2;font-size:14px}
+.savedMatch small{text-align:right}
+.savedMatch .lost,.deleteTicket{color:#923f28}
+.deleteTicket{margin-top:10px;font-size:13px}
+.keepTicket{font-weight:650;color:#0a513f;background:#edf8e0;border-color:#badba4}
+.reviewStart,.filters{flex-wrap:wrap}
+#scoreNote{font-size:13px;margin-top:6px;line-height:1.45;color:#ddf4e6}
+.scoreMark{overflow-wrap:anywhere}
+.scoreValue.pending{color:#8d5505}
+@media(max-width:860px){#savedTab{grid-column:1/-1}.reviewStart .keepTicket{width:100%}}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.3.0</small></div><div class="webLinks"><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a><a id="androidApk" href="https://raw.githubusercontent.com/anilaydis2-a11y/spor-toto/f8cb2ab929f3696c5d6b16cda2e9914070541e18/OnBes-1.3.apk" download="OnBes-1.3.apk" type="application/vnd.android.package-archive" aria-label="On Beş Android 1.3 APK indir" title="On Beş 1.3 · Android 9 ve üzeri" referrerpolicy="no-referrer">APK indir</a></div></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.4.0</small></div><div class="webLinks"><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a><a id="androidApk" href="https://raw.githubusercontent.com/anilaydis2-a11y/spor-toto/a02323fb6851f41b4785a25926ac4b83dc390a75/OnBes-1.4.apk" download="OnBes-1.4.apk" type="application/vnd.android.package-archive" aria-label="On Beş Android 1.4 APK indir" title="On Beş 1.4 · Android 9 ve üzeri" referrerpolicy="no-referrer">APK 1.4 indir</a></div></nav></header>
 <main><!--static-list--><!--/static-list--><div id="interactive"><section id="forecastHero"><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <section id="scoreHero" hidden>
 <div class="scoreTop"><div><div id="scoreRound"></div><h1>Haftanın sonuçları</h1></div>
 <div id="scoreNumbers" aria-live="polite"><div><span>Doğru tahmin</span><strong id="scoreCount"></strong></div><div><span>İsabet oranı</span><strong id="scorePct"></strong></div></div></div>
-<div id="scoreStrip" aria-hidden="true"></div><div id="scoreLine"></div>
+<div id="scoreStrip" aria-hidden="true"></div><div id="scoreLine"></div><div id="scoreNote"></div>
 </section>
 <div class="tools" id="scoreTools" hidden><select id="resultsWeek" aria-label="Sonuçları gösterilecek program"></select><strong id="scoreAll"></strong></div>
-<div class="tools" id="forecastTools"><select id="weeks" aria-label="Haftalık program"></select><div class="reviewStart"><button disabled id="copy">Tahminleri kopyala</button><button id="rvMain" type="button" class="reviewBtn" hidden>Bilyoner Listesi</button></div></div>
+<div class="tools" id="forecastTools"><select id="weeks" aria-label="Haftalık program"></select><div class="reviewStart"><button disabled id="copy">Tahminleri kopyala</button><button id="rvMain" type="button" class="reviewBtn" hidden>Bilyoner Listesi</button><button type="button" class="keepTicket" id="rvMainKeep" hidden>Kuponu kaydet</button></div></div>
 <div id="health" role="status"></div>
 <div id="modelLine"></div>
 <div id="notice" role="status"></div>
@@ -351,6 +371,7 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <button role="tab" id="marketTab" aria-selected="false" aria-controls="marketPanel" tabindex="-1">Piyasa Tahminleri</button>
 <button role="tab" id="mediaTab" aria-selected="false" aria-controls="mediaPanel" tabindex="-1">Medya Tahminleri</button>
 <button role="tab" id="resultsTab" aria-selected="false" aria-controls="resultsPanel" tabindex="-1">Sonuçlar</button>
+<button role="tab" id="savedTab" aria-selected="false" aria-controls="savedPanel" tabindex="-1">Kuponlarım</button>
 </div><strong id="summary" aria-live="polite"></strong></div>
 <div id="matchesPanel" role="tabpanel" aria-labelledby="allTab">
 <button id="lastResult" type="button" hidden></button>
@@ -366,14 +387,14 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V4.3.0 ana tahmin ve kuponlarda aynı modeli kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V4.4.0 ana tahmin ve kuponlarda aynı modeli kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
 <div class="calc-body">
 <div class="reviewBar">
 <span role="status" id="rvManualHint">Program yükleniyor…</span>
-<button id="rvManual" type="button" class="reviewBtn" aria-describedby="rvManualHint" aria-haspopup="dialog" disabled>Bilyoner Listesi</button>
+<button id="rvManual" type="button" class="reviewBtn" aria-describedby="rvManualHint" aria-haspopup="dialog" disabled>Bilyoner Listesi</button><button type="button" class="keepTicket" id="rvManualKeep" disabled>Kuponu kaydet</button>
 </div>
 <div class="capNote"><strong>Tek kupon · En fazla 2.500 kolon</strong><span>4 tekli ve 11 çiftli 2.048 kolon oluşturur. 3 tekliyle en az 4.096 kolon gerekir.</span></div>
 <div id="calc-tabs"><button type="button" id="byCount" aria-pressed="true">Hızlı hesap</button><button type="button" id="byGame" aria-pressed="false">Maç maç seç</button></div>
@@ -385,7 +406,7 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <label>Üçlü<select id="triples" aria-label="Üçlü maç sayısı"></select></label>
 </div>
 </div>
-<p id="manualHint" hidden>Yeşil yüzde, Tümü sekmesinin ilk tercihidir. İsterseniz seçimleri değiştirin. Sıfırla, her maç için ana tahmini geri getirir. Eşitlik veya eksik tahminde “Seçin” yalnızca fiyat hesabında tekli sayılır.</p>
+<div id="draftTip" role="status" hidden></div><p id="manualHint" hidden>Yeşil yüzde, Tümü sekmesinin ilk tercihidir. İsterseniz seçimleri değiştirin. Sıfırla, her maç için ana tahmini geri getirir. Eşitlik veya eksik tahminde “Seçin” yalnızca fiyat hesabında tekli sayılır.</p>
 <div class="totalBox" aria-live="polite" aria-atomic="true">
 <div class="priceGrid"><div>Kolon sayısı<strong id="columns"></strong></div><div>Toplam tutar<strong id="cost"></strong></div></div>
 <div id="breakdown"></div>
@@ -408,7 +429,7 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <form id="budgetForm" novalidate>
 <div class="reviewBar">
 <span role="status" id="rvBudgetHint">Program yükleniyor…</span>
-<button id="rvBudget" type="button" class="reviewBtn" aria-describedby="rvBudgetHint" aria-haspopup="dialog" disabled>Bilyoner Listesi</button>
+<button id="rvBudget" type="button" class="reviewBtn" aria-describedby="rvBudgetHint" aria-haspopup="dialog" disabled>Bilyoner Listesi</button><button type="button" class="keepTicket" id="rvBudgetKeep" disabled>Kuponu kaydet</button>
 </div>
 <fieldset id="strategy" aria-describedby="strategyHint">
 <legend>Kupon stratejisi</legend>
@@ -466,6 +487,9 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
  </article>
  <div id="pressRows"></div>
 </div>
+<div id="savedPanel" role="tabpanel" aria-labelledby="savedTab" hidden>
+<h2>Kuponlarım</h2><p>Bu cihazdaki tüm haftalar · Yalnızca kesinleşen normal süre sonuçları sayılır. Kayıtlar bu tarayıcıda veya uygulamada saklanır. Verileri temizlerseniz silinir. Kaydetmek bahis oynatmaz.</p>
+<div id="savedRows"></div></div>
 <div id="resultsPanel" role="tabpanel" aria-labelledby="resultsTab" hidden>
 <article id="noResults">Henüz kapanmış program yok. İlk programın sonuçları doğrulandıkça burada görünecek.</article>
 <div id="scoreContent" hidden>
@@ -499,12 +523,12 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <div class="rvButtons"><button type="button" id="rvSave">Listeyi indir</button><a id="rvOpen" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.bilyoner.com/">Bilyoner’i aç</a></div>
 <small>Bilyoner ana sayfası · Yeni sekme · 18+ · Tutarı onaylamadan önce kontrol edin.</small>
 </div></dialog>
-<!--release--><script src="app.js?v=4.3.0"></script><!--/release-->
+<!--release--><script src="app.js?v=4.4.0"></script><!--/release-->
 <script>
-if(document.documentElement.dataset.totoVersion!=='4.3.0'){
+if(document.documentElement.dataset.totoVersion!=='4.4.0'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V4.3.0 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ message.textContent="V4.4.0 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
  if(!document.getElementById('plain'))document.querySelector('main').prepend(message)
 }
 </script></html>
