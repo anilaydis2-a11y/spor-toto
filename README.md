@@ -1,6 +1,16 @@
-# On Beş · Spor Toto V4.4.0
+# On Beş · Spor Toto V4.5.0
 
 Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları üretir. Bahis göndermez ve ödeme almaz. Geçmiş performans gelecekteki sonuçları garanti etmez.
+
+## V4.5.0 · Performans
+
+[Performans ekranı](https://anilaydis2-a11y.github.io/spor-toto/#performans) · [Android 1.5.0](https://raw.githubusercontent.com/anilaydis2-a11y/spor-toto/8657efdd999c3d257fda6ef9412e34d95783de4a/OnBes-1.5.apk)
+
+- Dönem listesinden arşivi, 1 Temmuz’da başlayan sezonu veya kapalı bir programı seçin. Karşılaştırma listesinde mevcut kaynakların tamamı, piyasa platformları veya motorla tek bir kaynak karşılaştırılabilir.
+- Ortak maçlar, her seçili kaynakta tek ilk tercihi olan aynı maçları sayar. Kaynak bazında görünüm her kaynağın geçerli tüm tercihlerini sayar. Farklı sayıda maçın oranlarını doğrudan sıralamak yanıltıcı olabilir.
+- Yalnızca doğrulanmış normal skorlar ve kapanış öncesi tahminler kullanılır. Maç bazında seçim, ilgili kaynakta en yüksek yüzdeyi alan 1, X veya 2’dir. Eşit ilk tercihler ve eksik kayıtlar isabetten hariç tutulur. Medya için en az iki ayrı yayın gerekir.
+- Her karşılaştırma salt okunurdur. Tahmin motoru, kupon hesapları ve cihazdaki kayıtlar aynı kaldı. Arşiv, mevcut program.json içinde marketArchive ve mediaArchive alanlarını kullanır. Eski haftalarda kapanış öncesi kaydedilmeyen veriler sonradan üretilmez.
+- Android 1.5.0 sürüm kodu 6. Yalnızca internet izni kullanılır. APK ve SHA-256 dosyası kök dizindedir.
 
 ## V4.4.0 · Sonuçlar, piyasa arşivi ve Kuponlarım
 

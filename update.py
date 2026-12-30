@@ -1,4 +1,4 @@
-"""Spor Toto V4.4.0. Forecasts freeze at sales close."""
+"""Spor Toto V4.5.0. Forecasts freeze at sales close."""
 import json
 import os
 import csv
@@ -17,7 +17,7 @@ TZ = ZoneInfo('Europe/Istanbul')
 # Also work with the previous workflow during the two-step installation.
 path = Path('program.json') if os.getenv('TOTO_ROOT')=='1' or not Path('docs/program.json').exists() else Path('docs/program.json')
 STATUS = Path('status.json')
-VERSION = '4.4.0'
+VERSION = '4.5.0'
 ENGINE = 'V3-AD180-R8'
 DATA_ERRORS = (ValueError, TypeError, KeyError, AttributeError, subprocess.CalledProcessError, csv.Error)
 
@@ -352,8 +352,9 @@ def update():
         previous={g['id']:g for g in (old or {}).get('games',[])}
         for g in games: predict(g,previous.get(g['id'],{}),fits,now)
         week=dict(id=i,name=current['name'],close=close.isoformat(),games=games)
-        if old and old.get('marketArchive'):
-            week['marketArchive']=old['marketArchive']
+        for key_name in ('marketArchive','mediaArchive'):
+            if old and old.get(key_name) and old['close']==week['close']:
+                week[key_name]=old[key_name]
         state=[week]+[r for r in state if r['id']!=i]
     elif state and now<stamp(state[0]['close']):
         raise ValueError('Açık program kaynaktan doğrulanamadı')
@@ -389,6 +390,34 @@ def save_markets(info):
             if merged:w['marketArchive']=merged
             else:w.pop('marketArchive',None)
             changed=True
+    if changed:write_json(path,validate(state))
+
+
+def save_media(records):
+    """Persist only validated pre-close evidence, never pass forecasts to collectors."""
+    from medya import identity, valid
+    state=read_state()
+    changed=False
+    now=datetime.now(TZ)
+    for w in state[:6]:
+        snap=records.get(str(w['id']))
+        if not snap or snap.get('close')!=w['close']:continue
+        end=stamp(w['close'])
+        checked=stamp(snap['checked'])
+        if checked>=end or checked>now:continue
+        entries={}
+        for g in w['games']:
+            row=snap['entries'].get(str(g['id']))
+            if not row or row.get('identity')!=identity(g):continue
+            sources={k:v for k,v in row['sources'].items()
+                     if v.get('source')==k and valid(g,v,checked,end)}
+            if sources:
+                entries[str(g['id'])]=dict(identity=identity(g),country=row.get('country'),sources=sources)
+        if entries:
+            record=dict(close=w['close'],checked=snap['checked'],entries=entries)
+            if w.get('mediaArchive')!=record:
+                w['mediaArchive']=record
+                changed=True
     if changed:write_json(path,validate(state))
 
 
@@ -431,10 +460,11 @@ def run():
     # Isolate media after the forecast is saved. Pass only schedule fields.
     try:
         from medya import collect as collect_media
-        weeks=[dict(id=w['id'],close=w['close'],games=[
+        weeks=[dict(id=w['id'],close=w['close'],mediaArchive=w.get('mediaArchive'),games=[
             {k:g.get(k) for k in ('id','home','away','time','feed','tournament')}
             for g in w['games']]) for w in read_state()[:6]]
         info['media']=collect_media(weeks,online=info['mode'] not in ('offline','archive'))
+        save_media(info['media'])
         press=info['media'].get(str(info['roundId']),{})
         ready=sum(len(x['sources'])>=2 for x in press.get('entries',{}).values())
         print('Medya Tahminleri',ready,'/15',press.get('errors',[]))
@@ -454,13 +484,13 @@ def run():
     if path.parent==Path('docs'):write_json(path.parent/'status.json',info)
     count=sum(g['p'] is not None for g in read_state()[0]['games'])
     analysed=sum(g.get('engine')=='Form35' for g in read_state()[0]['games'])
-    print('V4.4.0 • Ana model Form 3.5',analysed,'/ 15')
-    print('V4.4.0',info['mode'],count,'/ 15',{k:v for k,v in info.items() if k not in ('market','media')})
+    print('V4.5.0 • Ana model Form 3.5',analysed,'/ 15')
+    print('V4.5.0',info['mode'],count,'/ 15',{k:v for k,v in info.items() if k not in ('market','media')})
     if info['mode'] in ('empty','offline','partial','cached') or info.get('resultDelays'):
         print('::warning::Veri kontrolü gerekli. Durum',info['mode'],'Eksik maçlar',info.get('missing',[]))
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as f:
-            f.write(f"### Spor Toto V4.4.0 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 Form 3.5 · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
+            f.write(f"### Spor Toto V4.5.0 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 Form 3.5 · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
             if info.get('media'):
                 f.write(f"\nMedya Tahminleri · {ready}/15 maçta en az iki yayın.\n")
             if report:f.write('\nSonuçlar · '+report+'\n')

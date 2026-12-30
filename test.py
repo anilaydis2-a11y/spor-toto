@@ -408,7 +408,13 @@ const check=over=>assess({...g,...over},close)
     def test_versions(self):
         h=Path('index.html').read_text()
         j=Path('app.js').read_text()
-        self.assertIn('app.js?v='+u.VERSION,h)
+        if 'id="release"' in h:
+            # The built page embeds a single script instead of a versioned script URL.
+            payload=h.split('id="release">',1)[1].split('</script>',1)[0]
+            self.assertEqual(json.loads(payload)[1]['version'],u.VERSION)
+            self.assertIn('<script>\n'+j+'\n</script>',h)
+        else:
+            self.assertIn('app.js?v='+u.VERSION,h)
         self.assertIn("dataset.totoVersion='"+u.VERSION+"'",j)
         self.assertIn('V'+u.VERSION+'</small>',h)
         self.assertNotIn('riskLine',h)
@@ -826,5 +832,69 @@ assert(a.provisional&&!a.code&&tally([a]).total===0)
 assert(!assess({...g,resultKind:'conflict'},'2019-12-31').provisional)
 assert(assess({...g,time:'2100-01-01'},'2099-12-31').future)
 """],check=True)
+
+
+class Performance45(unittest.TestCase):
+    def js(self,checks):
+        subprocess.run(['node','-e',"""
+const src=require('fs').readFileSync('app.js','utf8'),assert=require('assert/strict')
+const piece=(start,end)=>src.slice(src.indexOf(start),src.indexOf(end,src.indexOf(start)))
+const {comparisonRows,compareSources,seasonOf}=Function(
+ piece('const pct=','const resultText=')+piece('function assess(','function tally(')+
+ piece('const marketSites=','const marketKeys=')+piece('const shareOK=','function teamToken(')+
+ piece('function pressSources(','function showPress(')+piece('function comparisonPick(','function renderComparison(')+
+ ';return {comparisonRows,compareSources,seasonOf}')()
+const at='2026-12-26T11:00:00+03:00',close='2026-12-26T15:25:00+03:00',time='2026-12-26T15:30:00+03:00'
+const g={id:7,home:'A',away:'B',feed:'round',tournament:43,p:[.45,.3,.25],result:'X',score:[1,1],resultKind:'regular',computedAt:at,time}
+const rec={source:'SporTotoHedef15',at,games:{7:[45,45,10]}}
+const pub=(source,votes)=>({source,url:'https://www.bbc.com/sport/football/articles/abc',votes,at,seen:at})
+const media={close,checked:at,entries:{7:{identity:[time,'A','B','round',43],sources:{a:pub('BBC Sport',['1','X']),b:pub('Sports Mole',['X'])}}}}
+const w={id:1,close,games:[g],marketArchive:{roundId:1,close,fixtures:{7:[time,'A','B']},sources:{Nesine:rec}},mediaArchive:media}
+const rows=()=>comparisonRows([w],{},Date.parse(time)+36000000)
+const choices=()=>rows()[0].choices
+"""+checks],check=True)
+    def test_matches_only(self):
+        self.js("""assert.equal(rows().length,1)
+for(const resultKind of ['special','conflict','pending','unverified']){g.resultKind=resultKind;assert.equal(rows().length,0)}
+g.resultKind='regular';g.score=[2,1];assert.equal(rows().length,0)
+g.score=[1,1];assert.equal(comparisonRows([w],{},Date.parse(at)).length,0)""")
+    def test_media(self):
+        self.js("""assert.equal(choices().press,'X')
+media.entries[7].sources.a.votes=['1'];assert.equal(choices().press,'=')
+media.entries[7].sources.b.seen=close;assert.equal(choices().press,null)""")
+    def test_dates(self):
+        self.js("""g.computedAt=close;rec.times={7:close};media.checked=close
+for(const key of ['model','Nesine','press'])assert.equal(choices()[key],null)""")
+    def test_identity(self):
+        self.js("""g.home='C';assert.equal(choices().press,null);assert.equal(choices().Nesine,null)""")
+    def test_shared(self):
+        self.js("""const ids=['model','Nesine','press']
+assert.equal(compareSources(rows(),ids,true).included.length,0)
+assert.equal(compareSources(rows(),ids,false).stats[1].ties,1)
+rec.games[7]=[33,34,33];const result=compareSources(rows(),ids,true)
+assert.deepEqual(result.stats.map(r=>r.hit),[0,1,1])
+assert.deepEqual(result.stats.map(r=>r.drawHits),[0,1,1])
+assert.equal(result.overlap,1)""")
+    def test_read_only(self):
+        self.js("""const before=JSON.stringify(w);rows();assert.equal(JSON.stringify(w),before)
+assert.equal(seasonOf({close:'2026-06-30T21:00:00Z'}),2026)
+assert.equal(seasonOf({close:'2026-06-30T20:59:59Z'}),2025)""")
+    def test_unequal_coverage(self):
+        self.js("""const list=rows()
+list.push({code:'2',choices:{model:'2',press:null}})
+assert.deepEqual(compareSources(list,['model','press'],true).stats.map(x=>x.total),[1,1])
+assert.deepEqual(compareSources(list,['model','press'],false).stats.map(x=>x.total),[2,1])""")
+    def test_saved_press(self):
+        import medya as m
+        g=dict(fixture(),away='Leeds United',time='2026-12-29T22:30:00+03:00')
+        w=dict(id=4225,close='2026-12-29T22:25:00+03:00',games=[g])
+        now=m.stamp('2026-12-29T12:00:00+03:00')
+        v=m.evidence('Sports Mole','https://www.sportsmole.co.uk/football/hull-city/preview/hull-city-vs-leeds-prediction-example.html',now,['1-1'])
+        with patch('medya.public_records',return_value={}),patch('medya.fresh',return_value=([(g,v)],[])):
+            w['mediaArchive']=m.collect([w],True,lambda:now)['4225']
+            later=lambda:m.collect([w],False,lambda:m.stamp(w['close']))['4225']['entries']['7']['sources']
+            self.assertEqual(len(later()),1)
+            g['home']='Other'
+            self.assertEqual(len(later()),0)
 
 if __name__=='__main__': unittest.main()

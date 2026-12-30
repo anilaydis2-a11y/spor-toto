@@ -41,7 +41,7 @@ function statusLine(w){
  $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tahmin ve kuponlarda ortak model')+'  |  '+parts.join('  |  ')
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='4.4.0')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='4.5.0')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -57,7 +57,7 @@ function statusLine(w){
  if(at)add(el,'span','Son hesap · '+fmt(at))
  else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().slice(-1)[0]))
 }
-const offline=()=>!health||health.version!=='4.4.0'||health.mode==='offline'
+const offline=()=>!health||health.version!=='4.5.0'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
@@ -465,7 +465,7 @@ function renderReport(){
  $('scoreAll').textContent='Tüm arşiv · '+summaryText(all)
  const delayed=health?.resultDelays?.includes(w.id)
  const stamp=health?.resultsCheckedAt||health?.checkedAt
- const note=!health||health.version!=='4.4.0'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
+ const note=!health||health.version!=='4.5.0'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
  $('scoreStamp').textContent=[note,stamp?'Son kontrol · '+fmt(stamp):''].filter(Boolean).join(' ')
  const filters=$('scoreFilters'),box=$('scoreRows')
  filters.replaceChildren()
@@ -536,7 +536,7 @@ function pressEstimate(sources){
  return counts.map(n=>n/(3+sources.length))
 }
 function showPress(w){
- const snap=health?.media?.[w.id],filter=$('pressFilter'),box=$('pressRows')
+ const snap=health?.media?.[w.id]||w.mediaArchive,filter=$('pressFilter'),box=$('pressRows')
  const list=w.games.map((g,i)=>{
   const sources=pressSources(w,g,snap),p=pressEstimate(sources)
   const type=!p?'empty':new Set(sources.flatMap(s=>s.votes)).size===1?'agree':'split'
@@ -680,7 +680,141 @@ function renderTickets(){
  }
 }
 
-const viewTabs=[$('allTab'),$('couponTab'),$('budgetTab'),$('marketTab'),$('mediaTab'),$('resultsTab'),$('savedTab')]
+// Read-only comparison of archived, timestamped choices. No live market or device cache.
+function comparisonPick(values){
+ if(!values)return null
+ const max=Math.max(...values)
+ const leaders=values.map((v,i)=>max-v<1e-10?i:-1).filter(i=>i>=0)
+ return leaders.length===1?'1X2'[leaders[0]]:'='
+}
+function archiveShare(w,g,platform){
+ const m=w.marketArchive,rec=m?.sources?.[platform]
+ if(!rec||m.roundId!==w.id||m.close!==w.close||
+    JSON.stringify(m.fixtures?.[g.id])!==JSON.stringify([g.time,g.home,g.away]))return null
+ const at=rec.times?.[g.id]??rec.at,origin=rec.origins?.[g.id]??rec.source
+ if(origin!=='SporTotoHedef15'&&!(platform==='Oley'&&origin==='Oley · Elle girilen veri'))return null
+ const values=rec.games?.[g.id]
+ return Date.parse(at)<Date.parse(w.close)&&shareOK(values)?values:null
+}
+function seasonOf(w){
+ const d=new Date(Date.parse(w.close)+10800000)
+ return d.getUTCFullYear()-Number(d.getUTCMonth()<6)
+}
+function comparisonRows(weeks,media,now){
+ const rows=[]
+ for(const w of weeks){
+  const end=Date.parse(w.close)
+  if(!(end<=now))continue
+  const snapshot=w.mediaArchive||media?.[w.id]
+  for(const [i,g] of w.games.entries()){
+   const code=assess(g,w.close,true).code
+   if(!code||!(end<=Date.parse(g.time)&&Date.parse(g.time)<=now))continue
+   const editions=Date.parse(snapshot?.checked)<end?pressSources(w,g,snapshot).filter(v=>Date.parse(v.seen)<=Date.parse(snapshot.checked)):[]
+   const choices={
+    model:comparisonPick(validP(g.p)&&Date.parse(g.computedAt)<end?g.p:null),
+    press:comparisonPick(pressEstimate(editions))
+   }
+   for(const site of marketSites)choices[site]=comparisonPick(archiveShare(w,g,site))
+   rows.push({w,g,i,code,choices})
+  }
+ }
+ return rows
+}
+function compareSources(rows,ids,common){
+ const has=(r,id)=>['1','X','2'].includes(r.choices[id])
+ const overlap=rows.filter(r=>ids.every(id=>has(r,id)))
+ const included=common?overlap:rows.filter(r=>ids.some(id=>has(r,id)))
+ const stats=ids.map(id=>{
+  const counted=included.filter(r=>has(r,id))
+  const hit=counted.filter(r=>r.choices[id]===r.code).length
+  const draws=counted.filter(r=>r.code==='X')
+  const ties=rows.filter(r=>r.choices[id]==='=').length
+  const missing=rows.filter(r=>r.choices[id]==null).length
+  return {id,hit,total:counted.length,ties,missing,draws:draws.length,
+   drawHits:draws.filter(r=>r.choices[id]==='X').length}
+ })
+ return {included,stats,overlap:overlap.length}
+}
+function renderComparison(){
+ const period=$('perfPeriod'),scope=$('perfScope'),box=$('perfRows')
+ const closed=archive.filter(w=>Date.parse(w.close)<=Date.now())
+ const lastPeriod=period.value
+ period.replaceChildren(new Option('Tüm arşiv','all'))
+ for(const y of new Set(closed.map(seasonOf)))period.add(new Option(y+' / '+(y+1)+' sezonu','s'+y))
+ for(const w of closed)period.add(new Option(w.name+' · '+fmt(w.close).split(' ')[0],'w'+w.id))
+ if([...period.options].some(o=>o.value===lastPeriod))period.value=lastPeriod
+ const names={model:'On Beş',press:'Medya'}
+ const name=id=>names[id]||id
+ function render(){
+  box.replaceChildren()
+  const weeks=closed.filter(w=>period.value==='all'||period.value==='w'+w.id||period.value==='s'+seasonOf(w))
+  const rows=comparisonRows(weeks,health?.media,Date.now())
+  const available=['model',...marketSites,'press'].filter(id=>id==='model'||rows.some(r=>r.choices[id]!=null))
+  const selected=scope.value
+  scope.replaceChildren(new Option('Tüm kaynaklar','all'))
+  if(available.some(id=>marketSites.includes(id)))scope.add(new Option('On Beş ve piyasa','market'))
+  for(const id of available.slice(1))scope.add(new Option('On Beş ve '+name(id),id))
+  if([...scope.options].some(o=>o.value===selected))scope.value=selected
+  const ids=scope.value==='all'?available:scope.value==='market'?available.filter(id=>id!=='press'):['model',scope.value]
+  const common=$('perfCommon').getAttribute('aria-pressed')==='true'
+  const {included,stats,overlap}=compareSources(rows,ids,common)
+  $('perfCount').textContent=rows.length+' kesinleşmiş maç'
+  $('perfCoverage').textContent=ids.length<2?'Tek kaynak':overlap+' ortak maç'
+  const tips=[]
+  if(!rows.length)tips.push(archive.length?'Bu dönemde doğrulanan normal süre sonucu yok.':'Arşiv verileri bekleniyor.')
+  else{
+   if(!available.includes('press'))tips.push('Bu dönemde sonuçlanmış maçlar için yeterli medya kaydı yok.')
+   if(!available.some(x=>marketSites.includes(x)))tips.push('Bu dönemde kullanılabilir piyasa kaydı yok.')
+   if(common&&ids.length>1&&!overlap)tips.push('Ortak maç yok. Kaynak bazında görünümü veya iki kaynağı seçin.')
+   if(common&&ids.length>1&&overlap)tips.push('Seçilen kaynakların her birinde tek bir ilk tercih bulunan '+overlap+' maç karşılaştırıldı.')
+   if(!common)tips.push('Her kaynak kendi geçerli tercihleriyle ölçülür. Maç sayıları farklı olabilir.')
+   if(stats.some(a=>a.total>0&&a.total<30))tips.push('Az sayıda maçtan kalıcı üstünlük çıkarılamaz.')
+  }
+  $('perfNote').textContent=tips.join(' ')
+  if(!rows.length)return
+  const head=add(box,'div','','cmpLine cmpHead')
+  for(const label of ['Kaynak','Doğru / Maç','İsabet'])add(head,'span',label)
+  for(const a of stats){
+   const row=add(box,'div','','cmpRow')
+   const line=add(row,'div','','cmpLine')
+   add(line,'b',name(a.id))
+   add(line,'span',a.total?a.hit+' / '+a.total:'—')
+   add(line,'strong',a.total?pct(a.hit/a.total):'—')
+   const track=add(row,'div','','cmpTrack')
+   add(track,'div','',a.id==='model'?'primary':a.id==='press'?'press':'').style.width=(a.total?100*a.hit/a.total:0)+'%'
+   add(row,'small','Beraberlik isabeti '+(a.draws?a.drawHits+'/'+a.draws:'—')+' · '+a.ties+' eşit · '+a.missing+' eksik')
+  }
+  const legend=add(box,'details','','cmpMore')
+  add(legend,'summary','Hesaplama ve kapsam')
+  add(legend,'p','İsabet, doğru ilk tercih sayısının değerlendirilen maç sayısına oranıdır. Beraberlik isabeti, berabere biten maçların kaçında X seçildiğini gösterir.')
+  add(legend,'p','Eşit ve eksik sayıları dönemdeki tüm kesinleşmiş maçları kapsar. Eşit liderler, eksik kayıtlar, özel kararlar ve onay bekleyen skorlar isabete girmez. Sezon 1 Temmuz’da başlar.')
+  add(legend,'p','On Beş için kapanıştan önce kaydedilen ana tahmin, piyasa için platformun son kayıtlı kullanıcı tercihi, medya için en az iki yayının ortak dağılımı kullanılır. Her yayın bir oy ağırlığındadır. Piyasa ve medya tahmin motorunu etkilemez.')
+  const detail=add(box,'details','','cmpMore')
+  add(detail,'summary','Maçları incele · '+included.length+' maç')
+  const games=add(detail,'div','')
+  detail.ontoggle=()=>{
+   if(!detail.open||games.childElementCount)return
+   for(const r of included){
+    const item=add(games,'div','','cmpGame')
+    add(item,'small',r.w.name+' · '+(r.i+1)+'. maç')
+    add(item,'b',r.g.home+' – '+r.g.away+'  ·  '+r.g.score.join('–')+' ('+r.code+')')
+    const tags=add(item,'div','','cmpTags')
+    for(const id of ids){
+     const choice=r.choices[id],hit=choice===r.code,missing=choice==null||choice==='='
+     add(tags,'span',name(id)+' '+(choice==='='?'Eşit':choice||'—')+(missing?'':hit?' ✓':' ✕'),missing?'':hit?'correct':'wrong')
+    }
+   }
+  }
+ }
+ period.onchange=scope.onchange=render
+ for(const id of ['perfCommon','perfEach'])$(id).onclick=()=>{
+  for(const key of ['perfCommon','perfEach'])$(key).setAttribute('aria-pressed',String(key===id))
+  render()
+ }
+ render()
+}
+
+const viewTabs=[$('allTab'),$('couponTab'),$('budgetTab'),$('marketTab'),$('mediaTab'),$('resultsTab'),$('perfTab'),$('savedTab')]
 function selectView(active){
  for(const tab of viewTabs){
   const selected=tab===active
@@ -688,10 +822,12 @@ function selectView(active){
   tab.tabIndex=selected?0:-1
   $(tab.getAttribute('aria-controls')).hidden=!selected
  }
+ const performanceView=active===$('perfTab')
+ if(performanceView)renderComparison()
  const saved=active===$('savedTab')
  if(saved)renderTickets()
  const results=active===$('resultsTab')
- for(const id of ['forecastHero','forecastTools','health'])$(id).hidden=results||saved
+ for(const id of ['forecastHero','forecastTools','health'])$(id).hidden=results||saved||performanceView
  if(results){
   renderReport()
  }else{
@@ -700,7 +836,7 @@ function selectView(active){
  }
  $('copy').parentElement.hidden=active!==$('allTab')
  if(active===$('marketTab'))checkMarket()
- for(const id of ['modelLine','summary','notice'])$(id).hidden=results||saved||active===$('marketTab')||active===$('mediaTab')
+ for(const id of ['modelLine','summary','notice'])$(id).hidden=results||saved||performanceView||active===$('marketTab')||active===$('mediaTab')
 }
 for(const tab of viewTabs){
  tab.onclick=()=>selectView(tab)
@@ -833,7 +969,7 @@ async function loadRelease(){
  if(block){
   try{
    const pair=JSON.parse(block.textContent)
-   if(pair[0][0].id===pair[1].roundId&&pair[1].version==='4.4.0')return pair
+   if(pair[0][0].id===pair[1].roundId&&pair[1].version==='4.5.0')return pair
   }catch(e){console.error(e)}
  }
  return Promise.all([loadJson('program.json'),loadJson('status.json').catch(()=>null)])
@@ -854,9 +990,11 @@ loadRelease().then(([data,info])=>{
  const plain=document.getElementById('plain')
  if(plain)plain.hidden=true
  try{prepareReports()}catch(e){console.error(e)}
+ if(!$('perfPanel').hidden)renderComparison()
  try{renderPerformance(data)}catch(e){console.error(e)}
 }).catch(error=>{
  console.error('Program yüklenemedi',error)
+ $('perfNote').textContent='Arşiv alınamadı. Sayfayı yenileyin.'
  $('dates').textContent='Program yüklenemedi. Sayfayı yenileyin.'
  $('pressStatus').textContent='Program yüklenemedi.'
  $('marketStatus').textContent='Program yüklenemediği için eşleştirme yapılamadı.'
@@ -869,7 +1007,7 @@ function reviewSummary(marks){
  try{return {...couponPrice(...counts),counts}}catch{return null}
 }
 function reviewAllowed(w,info,now){
- return !!w&&info?.roundId===w.id&&info.version==='4.4.0'&&['ok','partial','cached'].includes(info.mode)&&
+ return !!w&&info?.roundId===w.id&&info.version==='4.5.0'&&['ok','partial','cached'].includes(info.mode)&&
   Number.isFinite(Date.parse(w.close))&&now<Date.parse(w.close)&&w.games?.length===15
 }
 const reviewButtons=new Map()
@@ -1305,10 +1443,11 @@ function budgetView(){
  return configure
 }
 const useBudgetWeek=optionalTool(budgetView,'budgetPanel')
+if(location.hash==='#performans')selectView($('perfTab'))
 if(location.hash==='#sonuclar')selectView($('resultsTab'))
 if(location.hash==='#medya')selectView($('mediaTab'))
 if(location.hash==='#piyasa')selectView($('marketTab'))
 if(location.hash==='#kupon')selectView($('couponTab'))
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='4.4.0'
+document.documentElement.dataset.totoVersion='4.5.0'

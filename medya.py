@@ -243,7 +243,9 @@ def collect(weeks,online=True,clock=lambda:datetime.now(TZ)):
             if not valid(g,v,now,close):return
             d=entries[str(g['id'])]['sources']
             if v['source'] not in d or stamp(d[v['source']]['at'])<=stamp(v['at']):d[v['source']]=v
-        for snapshots in stored:
+        # The committed archive survives a Pages outage or a new rolling window.
+        for snapshots in [*stored,{rid:week.get('mediaArchive')}]:
+            if not isinstance(snapshots,dict) or not snapshots.get(rid):continue
             try:
                 snap=snapshots[rid]
                 if snap['close']!=week['close'] or not stamp(snap['checked'])<=now or stamp(snap['checked'])>=close:continue

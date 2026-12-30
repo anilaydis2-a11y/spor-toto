@@ -349,8 +349,43 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 .scoreMark{overflow-wrap:anywhere}
 .scoreValue.pending{color:#8d5505}
 @media(max-width:860px){#savedTab{grid-column:1/-1}.reviewStart .keepTicket{width:100%}}
+#perfPanel{margin:16px 0;border:1px solid #d4e4db;border-radius:17px;background:#fff;overflow:hidden;font-variant-numeric:tabular-nums}
+.cmpHero{background:#104f40;color:#fff;padding:22px 24px}
+.cmpTitle,.cmpTop,.cmpMode{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cmpTitle h1{font-size:24px;line-height:1.18;margin:0;letter-spacing:-.5px}
+#perfCount{font-size:14px;color:#ccff98;font-weight:700}
+.cmpControls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:17px}
+.cmpControls label{font-size:13px;color:#d4e9df;min-width:0}
+.cmpControls select{display:block;width:100%;max-width:100%;margin-top:5px;color:#113d32;font-weight:600;min-height:42px;font-size:15px}
+.cmpBody{padding:18px 24px}
+.cmpMode{padding:4px;background:#edf4ef;border-radius:12px;gap:3px}
+.cmpMode button{border:0;background:transparent;font-weight:650;font-size:14px;color:#265349;min-height:38px}
+.cmpMode button[aria-pressed=true]{color:#0a4134;background:white;box-shadow:0 1px 4px #123d3020}
+#perfCoverage{color:#175e49;font-size:14px}
+#perfNote,.cmpMore p,.cmpRow small,.cmpGame small{font-size:14px;line-height:1.5;color:#476459}
+#perfNote{margin:12px 0 18px}
+.cmpLine{display:grid;grid-template-columns:minmax(0,1fr) 112px 94px;align-items:center;gap:10px}
+.cmpLine>*:not(:first-child){text-align:right}
+.cmpLine strong{font-size:19px;color:#104e3d}
+.cmpHead{padding:9px 12px;font-size:13px;background:#edf4ef;border-radius:7px;font-weight:650}
+.cmpRow{padding:12px;border-bottom:1px solid #e1ebe5}
+.cmpTrack,.cmpTrack div{height:7px;border-radius:8px;background:#edf2ef}
+.cmpTrack{margin:8px 0}
+.cmpTrack div{background:#4775a6}.cmpTrack .primary{background:#168357}.cmpTrack .press{background:#8b5aaf}
+.cmpRow small{display:block;font-size:13px}
+.cmpMore{border:1px solid #d7e6dc;border-radius:10px;margin-top:12px;overflow:hidden}
+.cmpMore summary{cursor:pointer;font-weight:650;display:flex;align-items:center;justify-content:space-between;padding:13px}
+.cmpMore summary:after{content:'＋'}.cmpMore[open] summary:after{content:'−'}
+.cmpMore p{padding:0 13px}
+.cmpGame{padding:12px;border-top:1px solid #e1ebe5}
+.cmpGame b{display:block;margin:3px 0 8px}
+.cmpTags{display:flex;flex-wrap:wrap;gap:6px}
+.cmpTags span{background:#ebefed;font-size:13px;padding:5px 8px;border-radius:6px;font-weight:600}
+.cmpTags .correct{background:#ddf4e6;color:#095537}.cmpTags .wrong{background:#fff0e8;color:#8d401f}
+@media(max-width:980px){.flex:has(.filters){flex-wrap:wrap}.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:5px}.filters button{white-space:normal;padding:8px 2px;min-height:40px;font-size:14px}#savedTab,#resultsTab{grid-column:auto}}
+@media(max-width:620px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters button{font-size:13px}.cmpHero,.cmpBody{padding:16px 13px}.cmpTitle h1{font-size:21px}.cmpTitle{gap:6px}.cmpControls{grid-template-columns:1fr;gap:8px;margin-top:12px}.cmpMode{width:100%;flex-wrap:nowrap}.cmpMode button{flex:1;padding:6px 2px;font-size:13px}.cmpTop{gap:10px}#perfNote{margin:5px 0 14px;font-size:13px}.cmpRow{padding:11px 5px}.cmpLine{grid-template-columns:1fr 86px 66px;gap:5px}.cmpLine strong{font-size:17px}.cmpHead{padding:8px 5px;font-size:12px}.cmpRow small{font-size:12px}}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.4.0</small></div><div class="webLinks"><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a><a id="androidApk" href="https://raw.githubusercontent.com/anilaydis2-a11y/spor-toto/a02323fb6851f41b4785a25926ac4b83dc390a75/OnBes-1.4.apk" download="OnBes-1.4.apk" type="application/vnd.android.package-archive" aria-label="On Beş Android 1.4 APK indir" title="On Beş 1.4 · Android 9 ve üzeri" referrerpolicy="no-referrer">APK 1.4 indir</a></div></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.5.0</small></div><div class="webLinks"><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a><a id="androidApk" href="https://raw.githubusercontent.com/anilaydis2-a11y/spor-toto/8657efdd999c3d257fda6ef9412e34d95783de4a/OnBes-1.5.apk" download="OnBes-1.5.apk" type="application/vnd.android.package-archive" aria-label="On Beş Android 1.5 APK indir" title="On Beş 1.5 · Android 9 ve üzeri" referrerpolicy="no-referrer">APK 1.5 indir</a></div></nav></header>
 <main><!--static-list--><!--/static-list--><div id="interactive"><section id="forecastHero"><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <section id="scoreHero" hidden>
@@ -371,6 +406,7 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <button role="tab" id="marketTab" aria-selected="false" aria-controls="marketPanel" tabindex="-1">Piyasa Tahminleri</button>
 <button role="tab" id="mediaTab" aria-selected="false" aria-controls="mediaPanel" tabindex="-1">Medya Tahminleri</button>
 <button role="tab" id="resultsTab" aria-selected="false" aria-controls="resultsPanel" tabindex="-1">Sonuçlar</button>
+<button role="tab" id="perfTab" aria-selected="false" aria-controls="perfPanel" tabindex="-1">Performans</button>
 <button role="tab" id="savedTab" aria-selected="false" aria-controls="savedPanel" tabindex="-1">Kuponlarım</button>
 </div><strong id="summary" aria-live="polite"></strong></div>
 <div id="matchesPanel" role="tabpanel" aria-labelledby="allTab">
@@ -387,7 +423,7 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V4.4.0 ana tahmin ve kuponlarda aynı modeli kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V4.5.0 ana tahmin ve kuponlarda aynı modeli kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
@@ -487,6 +523,22 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
  </article>
  <div id="pressRows"></div>
 </div>
+<div id="perfPanel" role="tabpanel" aria-labelledby="perfTab" hidden>
+<div class="cmpHero">
+<div class="cmpTitle"><h1>Tahmin performansı</h1><span id="perfCount"></span></div>
+<div class="cmpControls">
+<label>Dönem<select id="perfPeriod"></select></label>
+<label>Karşılaştırma<select id="perfScope"></select></label>
+</div></div>
+<div class="cmpBody">
+<div class="cmpTop"><div class="cmpMode" role="group" aria-label="Hesaplama kapsamı">
+<button id="perfCommon" type="button" aria-pressed="true">Ortak maçlar</button>
+<button id="perfEach" type="button" aria-pressed="false">Kaynak bazında</button>
+</div><strong id="perfCoverage"></strong></div>
+<p role="status" id="perfNote">Kayıtlar yükleniyor…</p>
+<div id="perfRows"></div>
+</div>
+</div>
 <div id="savedPanel" role="tabpanel" aria-labelledby="savedTab" hidden>
 <h2>Kuponlarım</h2><p>Bu cihazdaki tüm haftalar · Yalnızca kesinleşen normal süre sonuçları sayılır. Kayıtlar bu tarayıcıda veya uygulamada saklanır. Verileri temizlerseniz silinir. Kaydetmek bahis oynatmaz.</p>
 <div id="savedRows"></div></div>
@@ -523,12 +575,12 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <div class="rvButtons"><button type="button" id="rvSave">Listeyi indir</button><a id="rvOpen" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.bilyoner.com/">Bilyoner’i aç</a></div>
 <small>Bilyoner ana sayfası · Yeni sekme · 18+ · Tutarı onaylamadan önce kontrol edin.</small>
 </div></dialog>
-<!--release--><script src="app.js?v=4.4.0"></script><!--/release-->
+<!--release--><script src="app.js?v=4.5.0"></script><!--/release-->
 <script>
-if(document.documentElement.dataset.totoVersion!=='4.4.0'){
+if(document.documentElement.dataset.totoVersion!=='4.5.0'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V4.4.0 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ message.textContent="V4.5.0 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
  if(!document.getElementById('plain'))document.querySelector('main').prepend(message)
 }
 </script></html>
