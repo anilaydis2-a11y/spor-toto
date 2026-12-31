@@ -1981,7 +1981,7 @@
   },
   "mediaArchive": {
    "close": "2027-01-01T22:55:00+03:00",
-   "checked": "2026-12-31T17:54:27+03:00",
+   "checked": "2026-12-31T18:50:23+03:00",
    "entries": {
     "3420677": {
      "identity": [
@@ -2003,7 +2003,43 @@
        "scores": [
         "2-1"
        ],
-       "seen": "2026-12-31T17:54:27+03:00"
+       "seen": "2026-12-31T18:50:23+03:00"
+      },
+      "BBC Sport": {
+       "source": "BBC Sport",
+       "url": "https://www.bbc.com/sport/football/articles/cmx22eqvyr2do",
+       "at": "2026-12-31T18:32:45.359000+03:00",
+       "votes": [
+        "1"
+       ],
+       "scores": [
+        "1-0"
+       ],
+       "seen": "2026-12-31T18:50:23+03:00"
+      }
+     }
+    },
+    "3423252": {
+     "identity": [
+      "2027-01-02T15:30:00+03:00",
+      "Brighton",
+      "Manchester United",
+      "round",
+      43
+     ],
+     "country": "İngiltere",
+     "sources": {
+      "BBC Sport": {
+       "source": "BBC Sport",
+       "url": "https://www.bbc.com/sport/football/articles/cmx22eqvyr2do",
+       "at": "2026-12-31T18:32:45.359000+03:00",
+       "votes": [
+        "1"
+       ],
+       "scores": [
+        "2-1"
+       ],
+       "seen": "2026-12-31T18:50:23+03:00"
       }
      }
     },
@@ -2027,7 +2063,91 @@
        "scores": [
         "2-0"
        ],
-       "seen": "2026-12-31T17:54:27+03:00"
+       "seen": "2026-12-31T18:50:23+03:00"
+      },
+      "BBC Sport": {
+       "source": "BBC Sport",
+       "url": "https://www.bbc.com/sport/football/articles/cmx22eqvyr2do",
+       "at": "2026-12-31T18:32:45.359000+03:00",
+       "votes": [
+        "1"
+       ],
+       "scores": [
+        "2-1"
+       ],
+       "seen": "2026-12-31T18:50:23+03:00"
+      }
+     }
+    },
+    "3423250": {
+     "identity": [
+      "2027-01-02T18:00:00+03:00",
+      "Sunderland",
+      "Hull City",
+      "round",
+      43
+     ],
+     "country": "İngiltere",
+     "sources": {
+      "BBC Sport": {
+       "source": "BBC Sport",
+       "url": "https://www.bbc.com/sport/football/articles/cmx22eqvyr2do",
+       "at": "2026-12-31T18:32:45.359000+03:00",
+       "votes": [
+        "1"
+       ],
+       "scores": [
+        "1-0"
+       ],
+       "seen": "2026-12-31T18:50:23+03:00"
+      }
+     }
+    },
+    "3425882": {
+     "identity": [
+      "2027-01-03T17:00:00+03:00",
+      "Chelsea",
+      "Newcastle United",
+      "round",
+      43
+     ],
+     "country": "İngiltere",
+     "sources": {
+      "BBC Sport": {
+       "source": "BBC Sport",
+       "url": "https://www.bbc.com/sport/football/articles/cmx22eqvyr2do",
+       "at": "2026-12-31T18:32:45.359000+03:00",
+       "votes": [
+        "X"
+       ],
+       "scores": [
+        "2-2"
+       ],
+       "seen": "2026-12-31T18:50:23+03:00"
+      }
+     }
+    },
+    "3425883": {
+     "identity": [
+      "2027-01-03T19:30:00+03:00",
+      "Manchester City",
+      "Tottenham",
+      "round",
+      43
+     ],
+     "country": "İngiltere",
+     "sources": {
+      "BBC Sport": {
+       "source": "BBC Sport",
+       "url": "https://www.bbc.com/sport/football/articles/cmx22eqvyr2do",
+       "at": "2026-12-31T18:32:45.359000+03:00",
+       "votes": [
+        "1"
+       ],
+       "scores": [
+        "2-1"
+       ],
+       "seen": "2026-12-31T18:50:23+03:00"
       }
      }
     }
