@@ -1,4 +1,4 @@
-"""Spor Toto V4.5.0. Forecasts freeze at sales close."""
+"""Spor Toto V4.5.1. Forecasts freeze at sales close."""
 import json
 import os
 import csv
@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from toto_engine import ALIASES, analyze35, league_code, League, clean, filename, key, parse, season, variants
+from toto_engine import neutral_cup, neutral_mix, neutral_form, ALIASES, analyze35, league_code, League, clean, filename, key, parse, season, variants
 
 API = 'https://webapi.sportoto.gov.tr/api/'
 SRC = 'https://raw.githubusercontent.com/anilaydis2-a11y/tahminler/main/'
@@ -17,7 +17,7 @@ TZ = ZoneInfo('Europe/Istanbul')
 # Also work with the previous workflow during the two-step installation.
 path = Path('program.json') if os.getenv('TOTO_ROOT')=='1' or not Path('docs/program.json').exists() else Path('docs/program.json')
 STATUS = Path('status.json')
-VERSION = '4.5.0'
+VERSION = '4.5.1'
 ENGINE = 'V3-AD180-R8'
 DATA_ERRORS = (ValueError, TypeError, KeyError, AttributeError, subprocess.CalledProcessError, csv.Error)
 
@@ -231,10 +231,17 @@ def predict(g,prev,fits,now):
         return
     if not same_game(prev,g) or prev.get('league')!=c or not valid(prev.get('p')):
         prev={}
+    neutral=neutral_cup(g)
+    if neutral:
+        g['venueNote']='Süper Kupa yarı finali · Yeni Adana Stadyumu · Tarafsız saha'
+        if prev.get('venueNote')!=g['venueNote']:prev={}
     fit=fits.get(c)
     h,a=key(g['home']),key(g['away'])
     try:
         options=variants(fit,h,a) if fit and fit.rows and fit.current else {}
+        if neutral and options:
+            forward,reverse=options,variants(fit,a,h)
+            options=neutral_mix(forward,reverse)
     except (ValueError,ArithmeticError):
         options={}
     p=options.get('V3')
@@ -247,20 +254,21 @@ def predict(g,prev,fits,now):
                  audit=fit.audit,computedDay=fit.day.isoformat())
         # Keep the V3 distribution if form training is unavailable.
         try:
-            extra,details=analyze35(fit,h,a,p)
+            extra,details=neutral_form(fit,h,a,forward,reverse) if neutral else analyze35(fit,h,a,p)
             if all(valid(q) for q in extra.values()):
                 g['insight35']=details
                 g['models'].update(extra)
         except (ValueError, ArithmeticError, KeyError) as exc:
             print('::warning::Form analizi eksik',c,type(exc).__name__)
     elif not cached:
-        q=model(g)
+        q=None if neutral else model(g)
         if valid(q):
             g.update(p=q,source='Günlük model',engine='daily',league=c,computedDay=now.date().isoformat())
         elif prev.get('engine')=='daily':
             cached=True
         else:
-            if not fit:g['reason']=c+' lig geçmişi yüklenemedi ve günlük tahmin bulunamadı.'
+            if neutral:g['reason']='Tarafsız saha hesabı için iki takımın güncel Süper Lig geçmişi doğrulanamadı.'
+            elif not fit:g['reason']=c+' lig geçmişi yüklenemedi ve günlük tahmin bulunamadı.'
             elif not {h,a}<=fit.active:g['reason']=c+' liginde bu sezon için takım eşleşmesi doğrulanamadı.'
             else:g['reason']='Geçerli maç geçmişi veya eşleşen günlük tahmin bulunamadı.'
     if cached:
@@ -268,6 +276,7 @@ def predict(g,prev,fits,now):
             if k in prev:g[k]=prev[k]
         g['cached']=True
     select_primary(g)
+    if neutral and g['p']:g['source']+=' · Tarafsız saha'
     if not cached and g['p']:
         unchanged=all(g.get(k)==prev.get(k) for k in ('p','engine','dataThrough','computedDay','models','sample','insight35'))
         g['computedAt']=(prev.get('computedAt') if unchanged else None) or now.isoformat(timespec='seconds')
@@ -380,9 +389,9 @@ def save_markets(info):
     changed=False
     for w in state:
         old=w.get('marketArchive')
-        seed=Path('piyasa_'+str(w['id'])+'.json') if w['id']==1552 else Path('piyasa_yedek.json')
+        seed=Path('piyasa_'+str(w['id'])+'.json') if w['id']!=1553 else Path('piyasa_yedek.json')
         records=[old,info.get('market')]
-        if w['id'] in (1552,1553) and seed.is_file():
+        if seed.is_file():
             try:records.append(json.loads(seed.read_text(encoding='utf-8-sig')))
             except (OSError,ValueError):pass
         merged=merge_history(w,now,*records)
@@ -467,9 +476,12 @@ def run():
         save_media(info['media'])
         press=info['media'].get(str(info['roundId']),{})
         ready=sum(len(x['sources'])>=2 for x in press.get('entries',{}).values())
+        info['mediaReady']=ready
+        info['mediaSingle']=sum(len(x['sources'])==1 for x in press.get('entries',{}).values())
         print('Medya Tahminleri',ready,'/15',press.get('errors',[]))
     except Exception as exc:
-        print('Medya bilgisi alınamadı',type(exc).__name__)
+        info['mediaError']=type(exc).__name__
+        print('::warning::Medya bilgisi alınamadı',type(exc).__name__)
     closed=[w for w in read_state() if stamp(w['close'])<=datetime.now(TZ)]
     report=''
     if closed:
@@ -484,17 +496,24 @@ def run():
     if path.parent==Path('docs'):write_json(path.parent/'status.json',info)
     count=sum(g['p'] is not None for g in read_state()[0]['games'])
     analysed=sum(g.get('engine')=='Form35' for g in read_state()[0]['games'])
-    print('V4.5.0 • Ana model Form 3.5',analysed,'/ 15')
-    print('V4.5.0',info['mode'],count,'/ 15',{k:v for k,v in info.items() if k not in ('market','media')})
+    print('V4.5.1 • Ana model Form 3.5',analysed,'/ 15')
+    print('V4.5.1',info['mode'],count,'/ 15',{k:v for k,v in info.items() if k not in ('market','media')})
     if info['mode'] in ('empty','offline','partial','cached') or info.get('resultDelays'):
         print('::warning::Veri kontrolü gerekli. Durum',info['mode'],'Eksik maçlar',info.get('missing',[]))
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as f:
-            f.write(f"### Spor Toto V4.5.0 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 Form 3.5 · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
-            if info.get('media'):
+            f.write(f"### Spor Toto V4.5.1 · {info['mode']}\n\n{count}/15 tahmin · {analysed}/15 Form 3.5 · Eksik maçlar {info.get('missing',[])} · Son kayıt {info.get('cached',[])} · Bekleyen programlar {info.get('resultDelays',[])}\n")
+            for i,g in enumerate(read_state()[0]['games'],1):
+                if not g['p']:f.write(f"\n- Maç {i} · {g.get('reason','Tahmin bekleniyor')}\n")
+                if g.get('venueNote'):f.write(f"\n- Maç {i} · {g['venueNote']} · Normal süre\n")
+            if info.get('mediaError'):f.write('\nMedya güncelleme hatası · '+info['mediaError']+'\n')
+            if info.get('media') and 'mediaReady' in info:
+                f.write(f"\nTek yayın bulunan maçlar · {info['mediaSingle']}. Kaynak uyarıları · {', '.join(press.get('errors',[])) or 'Yok'}\n")
                 f.write(f"\nMedya Tahminleri · {ready}/15 maçta en az iki yayın.\n")
             if report:f.write('\nSonuçlar · '+report+'\n')
             if info.get('market'):
+                for item in info['market'].get('checks',[]):
+                    f.write(f"\n- {item['page']} · {item['status']} · {item['count']} kayıt\n")
                 rows=info['market']['sources']
                 summary=' · '.join(f"{p} {len(v['games'])}/15" + (" (son kayıt)" if v.get("backup") else "") for p,v in rows.items())
                 f.write("\nPiyasa · "+(summary or "Kaynak boş. Sekme açıldığında tarayıcıdan tekrar denenecek.")+"\n")

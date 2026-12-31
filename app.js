@@ -41,7 +41,7 @@ function statusLine(w){
  $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tahmin ve kuponlarda ortak model')+'  |  '+parts.join('  |  ')
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='4.5.0')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='4.5.1')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -57,7 +57,7 @@ function statusLine(w){
  if(at)add(el,'span','Son hesap · '+fmt(at))
  else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().slice(-1)[0]))
 }
-const offline=()=>!health||health.version!=='4.5.0'||health.mode==='offline'
+const offline=()=>!health||health.version!=='4.5.1'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
@@ -272,11 +272,21 @@ async function refreshMarket(){
  notice.textContent='Kaynaktaki tercihler kontrol ediliyor…'
  const timeout=setTimeout(()=>s.abort?.abort(),12000)
  try{
-  const res=await fetch('https://www.sportotohedef15.com/',{signal:s.abort.signal,mode:'cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error'})
-  if(!res.ok||Number(res.headers.get('content-length'))>2500000)throw Error()
-  const html=await res.text()
-  if(html.length>2500000||marketContext!==s)throw Error()
-  const sources=readBulletin(html,s.w)
+  const sources={}
+  for(const path of ['','sportoto_gelecek_yorumlar.php']){
+   if(s.abort.signal.aborted||marketContext!==s||Date.now()>=s.end)return
+   try{
+    const res=await fetch('https://www.sportotohedef15.com/'+path,{signal:s.abort.signal,mode:'cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error'})
+    if(!res.ok||Number(res.headers.get('content-length'))>2500000)continue
+    const html=await res.text()
+    if(html.length>2500000||marketContext!==s)continue
+    for(const [name,rec] of Object.entries(readBulletin(html,s.w))){
+     if(!sources[name]||Object.keys(rec.games).length>Object.keys(sources[name].games).length)sources[name]=rec
+    }
+    if(marketSites.slice(0,3).every(n=>Object.keys(sources[n]?.games||{}).length===15))break
+   }catch(err){if(s.abort.signal.aborted)throw err}
+  }
+  if(marketContext!==s)return
   if(!Object.keys(sources).length||Date.now()>=s.end)throw Error()
   let updated=0
   for(const [name,src] of Object.entries(sources)){
@@ -299,6 +309,28 @@ async function refreshMarket(){
 $('marketRefresh').onclick=refreshMarket
 function marketView(w,m){
  const picker=$('marketFilter'),cards=$('marketCards'),summary=$('marketStatus'),notes=$('marketSources')
+ const info=$('marketInfo')
+ info.textContent=''
+ info.classList.remove('delayed')
+ if(health?.roundId===w.id&&Date.now()<Date.parse(w.close)){
+  const checks=health?.market?.checks||[]
+  const matched=checks.filter(c=>c.count>0)
+  const stale=Object.entries(m?.sources||{}).some(([name,rec])=>!rec.browser&&
+    (rec.backup||health?.market?.sources?.[name]?.backup||Date.now()-Date.parse(rec.at)>3600000))
+  if(!Object.values(m?.sources||{}).some(rec=>rec.browser)){
+   if(!matched.length&&checks.length){
+    const blocked=checks.some(c=>c.status.includes('403'))
+    info.textContent=(blocked?'Kaynak erişimi reddetti (403). ':checks.some(c=>c.status==='Kaynak okunamadı')?'Piyasa sayfasına ulaşılamadı. ':'Bu haftayla eşleşen bülten bulunamadı. ')+(m?'Son doğrulanmış kayıt gösteriliyor. Alınma saatini kontrol edin.':'Yeni kontrolde yeniden denenecek.')
+    info.classList.add('delayed')
+   }else if(matched.length){
+    info.textContent='Eşleşen bülten · '+matched.map(c=>c.page).join(' ve ')+(stale?' · Bazı değerler önceki kontrolden alınmıştır.':'')
+    info.classList.toggle('delayed',stale)
+   }else if(m&&stale){
+    info.textContent='Son kaydın alınma saatini kontrol edin.'
+    info.classList.add('delayed')
+   }
+  }
+ }
  const previous=picker.value
  picker.replaceChildren(new Option('Tüm platformlar',''))
  cards.replaceChildren()
@@ -342,7 +374,7 @@ function marketView(w,m){
    add(line,'span',names.join(', ')+' · ')
    if(key.startsWith('SporTotoHedef15')){
     const a=add(line,'a','SporTotoHedef15')
-    a.href='https://www.sportotohedef15.com/'
+    a.href=health?.roundId===w.id&&health?.market?.checks?.some(c=>c.page==='Gelecek hafta'&&c.count>0)?'https://www.sportotohedef15.com/sportoto_gelecek_yorumlar.php':'https://www.sportotohedef15.com/'
     a.target='_blank';a.rel='noopener noreferrer'
    }else add(line,'span','Elle girilen veri')
    add(line,'span',' · '+(key.startsWith('SporToto')?'Alındı ':'Kaydedildi ')+fmt(sources[names[0]].at))
@@ -465,7 +497,7 @@ function renderReport(){
  $('scoreAll').textContent='Tüm arşiv · '+summaryText(all)
  const delayed=health?.resultDelays?.includes(w.id)
  const stamp=health?.resultsCheckedAt||health?.checkedAt
- const note=!health||health.version!=='4.5.0'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
+ const note=!health||health.version!=='4.5.1'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
  $('scoreStamp').textContent=[note,stamp?'Son kontrol · '+fmt(stamp):''].filter(Boolean).join(' ')
  const filters=$('scoreFilters'),box=$('scoreRows')
  filters.replaceChildren()
@@ -546,7 +578,13 @@ function showPress(w){
  let note=n+' / '+list.length+' maçta en az iki yayın'
  if(snap?.checked&&snap.close===w.close)note+=' · '+(closed?'Kapanış öncesi kayıt':'Son kontrol')+' '+fmt(snap.checked)
  if(!n)note=closed?'Bu program için yeterli kapanış öncesi yayın kaydı yok.':'Yeterli sayıda doğrulanmış yayın henüz bulunamadı.'
- if(snap?.errors?.length&&!closed)note+=' · Bazı kaynaklara ulaşılamadı.'
+ const one=list.filter(r=>r.sources.length===1).length
+ if(one)note+=' · '+one+' maçta tek yayın var. Yüzde için en az iki yayın gerekir.'
+ if(health?.mediaError&&!closed)note+=' · Son medya taraması tamamlanamadı.'
+ if(snap?.errors?.length&&!closed){
+  const hosts=snap.errors.filter(v=>v.includes('.'))
+  note+=' · '+(hosts.length?'Erişilemeyen kaynaklar · '+hosts.join(', '):'Bazı kaynaklar okunamadı.')
+ }
  $('pressStatus').textContent=note
  function render(){
   box.replaceChildren()
@@ -556,7 +594,7 @@ function showPress(w){
    add(title,'span',String(i+1).padStart(2,'0'),'num')
    const fixture=add(title,'span',g.home+' – '+g.away,'pressFixture')
    const country=snap?.entries?.[g.id]?.country
-   const label=type==='agree'?'Ortak görüş':type==='split'?'Farklı görüşler':'Yetersiz veri'
+   const label=type==='agree'?'Ortak görüş':type==='split'?'Farklı görüşler':sources.length?'İkinci yayın eksik':'Yayın bulunamadı'
    add(fixture,'small',[country,sources.length+' yayın',label].filter(Boolean).join(' · '))
    for(const [j,mark] of ['1','X','2'].entries()){
     const lead=p&&Math.abs(p[j]-Math.max(...p))<1e-8
@@ -572,7 +610,7 @@ function showPress(w){
     add(line,'strong',picks.join(' / '))
     add(line,'span',fmt(v.at)+(snap.checked!==v.seen?' · Önceki tarama':''))
    }
-   if(!p)add(info,'p',!country&&snap?'Bu turnuva için doğrulanmış yerel kaynak tanımlı değil.':closed?'Kapanıştan önce yeterli veri kaydedilmedi.':'En az iki farklı yayının maç öncesi tahmini bekleniyor.')
+   if(!p)add(info,'p',!country&&snap?'Bu turnuva için doğrulanmış yerel kaynak tanımlı değil.':closed?'Kapanıştan önce yeterli veri kaydedilmedi.':sources.length?'Tek yayın bulundu. İkinci bir bağımsız tahmin bekleniyor.':'Takımlar ve maç tarihiyle eşleşen açık bir 1/X/2 veya skor tahmini henüz doğrulanamadı.')
   }
   if(!box.children.length)add(box,'div','Bu filtreye uygun maç yok.','pressEmpty')
  }
@@ -905,6 +943,7 @@ function show(w){
  if(c)add(body,'strong','Seçim '+c+' · Sürpriz riski '+pct(1-ordered[0])+' · İlk iki seçenek arası '+((ordered[0]-ordered[1])*100).toFixed(1).replace('.',',')+' puan')
  else add(body,'strong',p?'Eşit olasılık, tek seçim yok.':'Bu maç için yeterli veri bulunamadı.')
  if(g.reason)add(body,'p',g.reason,'warn')
+ if(g.venueNote)add(body,'p',g.venueNote+'. Süper Lig verileriyle iki takımın saha sırası değiştirilerek iki hesap yapıldı. 1 ve 2 aynı takım sırasına çevrilip ortalamaları alındı. Yalnızca normal süre değerlendirilir.','cupInfo')
  if(g.computedAt)add(body,'p','Tahmin zamanı · '+fmt(g.computedAt))
  if(g.resultKind==='special')add(body,'p','Özel karar kodu normal süre sonucu sayılmaz.')
  insight(body,g)
@@ -917,7 +956,7 @@ function show(w){
    }
    add(body,'p','Karşılaştırma modelleri ana seçimi değiştirmez.')
  }
- if(g.dataThrough)add(body,'p',({E0:'Premier League',E1:'Championship',P1:'Portekiz Liga Portugal',SP1:'İspanya La Liga',I1:'İtalya Serie A'}[g.league]||g.league)+' · Ligde son skor '+day(g.dataThrough)+(g.sample?' · Ev sahibi '+g.sample[0]+', deplasman '+g.sample[1]+' geçmiş maç':''))
+ if(g.dataThrough)add(body,'p',({E0:'Premier League',E1:'Championship',P1:'Portekiz Liga Portugal',SP1:'İspanya La Liga',I1:'İtalya Serie A',T1:'Türkiye Süper Lig'}[g.league]||g.league)+' · Ligde son skor '+day(g.dataThrough)+(g.sample?' · Ev sahibi '+g.sample[0]+', deplasman '+g.sample[1]+' geçmiş maç':''))
  if(g.audit?.added)add(body,'p','Ana veri '+day(g.audit.primaryThrough)+(g.audit.status==='snapshot'?' · Football-Data kaydından ':' · Football-Data ile ')+g.audit.added+' ek maç sonucu kullanıldı.')
  if(g.audit?.status==='snapshot')add(body,'p','Yeni skorlar çevrimiçi doğrulanamadı. Aynı sezonun daha önce doğrulanan skorları kullanıldı.')
  if(g.audit?.status==='conflict')add(body,'p','Kaynaklar uyuşmadığı için ek skorlar alınmadı.')
@@ -969,7 +1008,7 @@ async function loadRelease(){
  if(block){
   try{
    const pair=JSON.parse(block.textContent)
-   if(pair[0][0].id===pair[1].roundId&&pair[1].version==='4.5.0')return pair
+   if(pair[0][0].id===pair[1].roundId&&pair[1].version==='4.5.1')return pair
   }catch(e){console.error(e)}
  }
  return Promise.all([loadJson('program.json'),loadJson('status.json').catch(()=>null)])
@@ -1007,7 +1046,7 @@ function reviewSummary(marks){
  try{return {...couponPrice(...counts),counts}}catch{return null}
 }
 function reviewAllowed(w,info,now){
- return !!w&&info?.roundId===w.id&&info.version==='4.5.0'&&['ok','partial','cached'].includes(info.mode)&&
+ return !!w&&info?.roundId===w.id&&info.version==='4.5.1'&&['ok','partial','cached'].includes(info.mode)&&
   Number.isFinite(Date.parse(w.close))&&now<Date.parse(w.close)&&w.games?.length===15
 }
 const reviewButtons=new Map()
@@ -1450,4 +1489,4 @@ if(location.hash==='#piyasa')selectView($('marketTab'))
 if(location.hash==='#kupon')selectView($('couponTab'))
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='4.5.0'
+document.documentElement.dataset.totoVersion='4.5.1'

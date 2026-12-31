@@ -119,11 +119,13 @@ def parse_page(page,week):
                 result.setdefault(name,{})[str(g['id'])]=values
     return result
 
-def fetch():
+UPCOMING=URL+'sportoto_gelecek_yorumlar.php'
+
+def fetch(url=URL):
     # Keep TLS verification enabled. Retry transient failures only.
     r=subprocess.run(['curl','-sSL','--proto','=https','--http1.1','--compressed',
                       '--connect-timeout','5','--max-time','12','--retry','1','--retry-delay','1',
-                      '--max-filesize','2500000','--write-out','\n%{http_code}',URL],
+                      '--max-filesize','2500000','--write-out','\n%{http_code}',url],
                      capture_output=True,timeout=29)
     data,_,code=r.stdout.rpartition(b'\n')
     http=code.decode('ascii','ignore') if code.isdigit() and len(code)==3 else '000'
@@ -146,7 +148,13 @@ def checked_snapshot(week,now,record):
         seen=datetime.fromisoformat(src['at'])
         if not timedelta(0)<=now-seen<=timedelta(hours=48):continue
         rows={i:v for i,v in src['games'].items() if i in record['fixtures'] and valid(v)}
-        if rows:out[p]=dict(source='SporTotoHedef15',at=src['at'],games=rows,backup=True)
+        if rows:
+            times=src.get('times',{})
+            if times:
+                rows={i:v for i,v in rows.items() if timedelta(0)<=now-datetime.fromisoformat(times.get(i,src['at']))<=timedelta(hours=48)}
+            if rows:
+                out[p]=dict(source='SporTotoHedef15',at=src['at'],games=rows,backup=True)
+                if times:out[p]['times']={i:times[i] for i in rows if i in times}
     return out
 
 def published():
@@ -162,7 +170,8 @@ def published():
 def fallback(week,now):
     records={}
     snapshot=Path('piyasa_yedek.json')
-    for load in (published,lambda:json.loads(snapshot.read_text(encoding='utf-8-sig')) if snapshot.is_file() else {}):
+    specific=Path('piyasa_'+str(week['id'])+'.json')
+    for load in (published,lambda:json.loads(specific.read_text(encoding='utf-8-sig')) if specific.is_file() else {},lambda:json.loads(snapshot.read_text(encoding='utf-8-sig')) if snapshot.is_file() else {}):
         try:
             for p,rec in checked_snapshot(week,now,load()).items():
                 if p not in records or datetime.fromisoformat(rec['at'])>datetime.fromisoformat(records[p]['at']):
@@ -184,12 +193,22 @@ def oley_extra(week,now):
 def collect(week):
     end=datetime.fromisoformat(week['close'])
     if datetime.now(TZ)>=end:return None
-    try:
-        values=parse_page(fetch(),week)
-        if not values:print('::warning::Piyasa sayfasında eşleşen veri yok.')
-    except Exception as ex:
-        print('::warning::Piyasa kaynağı okunamadı',type(ex).__name__)
-        values={}
+    values,checks={},[]
+    for label,url in [('Ana bülten',URL),('Gelecek hafta',UPCOMING)]:
+        if datetime.now(TZ)>=end:return None
+        count=0
+        try:
+            matched=parse_page(fetch(url),week)
+            count=sum(len(rows) for rows in matched.values())
+            for name,rows in matched.items():
+                for gid,shares in rows.items():
+                    values.setdefault(name,{}).setdefault(gid,shares)
+            status='Eşleşti' if count else 'Eşleşen kayıt yok'
+        except Exception as ex:
+            status='Erişim reddedildi (403)' if 'HTTP 403' in str(ex) else 'Kaynak okunamadı'
+        checks.append(dict(page=label,status=status,count=count))
+        print('Piyasa',label,status,count)
+        if all(len(values.get(n,{}))==len(week['games']) for n in ('Bilyoner','Nesine','Misli')):break
     now=datetime.now(TZ)
     if now>=end:return None
     sources={p:dict(source='SporTotoHedef15',at=now.isoformat(timespec='seconds'),games=values[p])
@@ -200,13 +219,20 @@ def collect(week):
             if extra:sources['Oley']=extra
         except Exception as ex:
             print('Oley verisi doğrulanamadı',type(ex).__name__)
-    if not values:
-        print('Piyasa için tarayıcı güncellemesi etkin')
+    if not all(len(values.get(n,{}))==len(week['games']) for n in ('Bilyoner','Nesine','Misli')):
+        print('Piyasa yedekleri kontrol ediliyor')
         backup=fallback(week,now)
         if backup:print('Piyasa · Son kayıt',[(p,r['at']) for p,r in backup.items()])
-        sources={**backup,**sources}
+        for name,rec in backup.items():
+            if name not in sources:sources[name]=rec
+            else:
+                target=sources[name]
+                for gid,row in rec['games'].items():
+                    if gid not in target['games']:
+                        target['games'][gid]=row
+                        target.setdefault('times',{})[gid]=rec.get('times',{}).get(gid,rec['at'])
     if datetime.now(TZ)>=end:return None
-    return dict(roundId=week['id'],close=week['close'],fixtures=identity(week),sources=sources)
+    return dict(roundId=week['id'],close=week['close'],fixtures=identity(week),sources=sources,checks=checks)
 
 
 def merge_history(week, now, *snapshots):

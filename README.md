@@ -1,6 +1,15 @@
-# On Beş · Spor Toto V4.5.0
+# On Beş · Spor Toto V4.5.1
 
 Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları üretir. Bahis göndermez ve ödeme almaz. Geçmiş performans gelecekteki sonuçları garanti etmez.
+
+## V4.5.1 · Kaynak denetimi ve tarafsız saha
+
+[Web](https://anilaydis2-a11y.github.io/spor-toto/) · [Android 1.5.1](https://raw.githubusercontent.com/anilaydis2-a11y/spor-toto/89651f944470515c3da820f90f91c543de69726c/OnBes-1.5.1.apk)
+
+- 26. programdaki Galatasaray – Tümosan Konyaspor için [TFF duyurusu](https://www.tff.org/default.aspx?pageID=267&ftxtID=52255) ve [kulüp duyurusu](https://www.galatasaray.org/haber/futbol/super-kupa-yari-final-maci-biletleri-satisa-cikti/61728) esas alındı. Bu tek karşılaşmada Form 3.5 iki saha sırasıyla çalışır. Tahminler aynı takım sırasına çevrilip ortalaması alınır. Süper Lig geçmişiyle normal süre için yapılan bu yaklaşımın doğruluğu kupalarda ayrıca ölçülmedi.
+- Piyasa sekmesi SporTotoHedef15 ana bültenini ve gerekirse [gelecek hafta bültenini](https://www.sportotohedef15.com/sportoto_gelecek_yorumlar.php) tarar. İkisi de aynı aracıya aittir. Platform tercihleri doğrudan API verisi değildir. 26. program için piyasa_1554.json tarihli bir yedektir. Yedek aktarımında program, kapanış, maç saatleri ve kimlikler kontrol edilir. Kapanıştan önce en fazla 48 saatlik yedek alınır. Kapanış öncesi kayıtlar arşivde korunur.
+- Medya için Sky Sports, AS, Sky Sport Italia ve Fotomaç taramaları eklendi. Yalnızca açık tahminler değerlendirilir. Yüzde için iki ayrı yayın gerekir. Tek yayın ve erişim sorunları ayrıca gösterilir. Piyasa ve medya, motoru veya kupon seçimlerini etkilemez.
+- Android 1.5.1 yeni kaynak bağlantılarını ve uyarıları içerir. Bilyoner küçük penceresi ve elle işaretleme korunur.
 
 ## V4.5.0 · Performans
 
