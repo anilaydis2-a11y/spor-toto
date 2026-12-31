@@ -1551,36 +1551,6 @@
     "computedAt": "2026-12-31T00:42:29+03:00"
    }
   ],
-  "mediaArchive": {
-   "close": "2027-01-01T22:55:00+03:00",
-   "checked": "2026-12-31T09:32:05+03:00",
-   "entries": {
-    "3420677": {
-     "identity": [
-      "2027-01-01T23:00:00+03:00",
-      "Leeds United",
-      "Everton",
-      "round",
-      43
-     ],
-     "country": "İngiltere",
-     "sources": {
-      "Sports Mole": {
-       "source": "Sports Mole",
-       "url": "https://www.sportsmole.co.uk/football/leeds-united/top-four-race/preview/leeds-vs-everton-prediction-team-news-lineups_612101.html",
-       "at": "2026-12-30T18:10:00+03:00",
-       "votes": [
-        "1"
-       ],
-       "scores": [
-        "2-1"
-       ],
-       "seen": "2026-12-31T09:32:05+03:00"
-      }
-     }
-    }
-   }
-  },
   "marketArchive": {
    "roundId": 1554,
    "close": "2027-01-01T22:55:00+03:00",
@@ -2008,6 +1978,36 @@
      "at": "2026-12-31T09:22:41+03:00"
     }
    }
+  },
+  "mediaArchive": {
+   "close": "2027-01-01T22:55:00+03:00",
+   "checked": "2026-12-31T10:49:39+03:00",
+   "entries": {
+    "3420677": {
+     "identity": [
+      "2027-01-01T23:00:00+03:00",
+      "Leeds United",
+      "Everton",
+      "round",
+      43
+     ],
+     "country": "İngiltere",
+     "sources": {
+      "Sports Mole": {
+       "source": "Sports Mole",
+       "url": "https://www.sportsmole.co.uk/football/leeds-united/top-four-race/preview/leeds-vs-everton-prediction-team-news-lineups_612101.html",
+       "at": "2026-12-30T18:10:00+03:00",
+       "votes": [
+        "1"
+       ],
+       "scores": [
+        "2-1"
+       ],
+       "seen": "2026-12-31T10:49:39+03:00"
+      }
+     }
+    }
+   }
   }
  },
  {
@@ -2342,14 +2342,14 @@
     "homeId": 128,
     "awayId": 340,
     "tournament": 43,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "2",
+    "decisionCode": "2",
+    "noterFlag": 0,
     "score": [
      1,
      3
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.17847323015112518,
      0.24438052880974673,
@@ -2448,14 +2448,14 @@
     "homeId": 220,
     "awayId": 214,
     "tournament": 43,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "2",
+    "decisionCode": "2",
+    "noterFlag": 0,
     "score": [
      0,
      2
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.336434015409942,
      0.27845316138375814,
@@ -2554,14 +2554,14 @@
     "homeId": 346,
     "awayId": 229,
     "tournament": 43,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "2",
+    "decisionCode": "2",
+    "noterFlag": 0,
     "score": [
      1,
      2
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.1600681418115847,
      0.2833109079113792,
@@ -2660,14 +2660,14 @@
     "homeId": 232,
     "awayId": 118,
     "tournament": 43,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "1",
+    "decisionCode": "1",
+    "noterFlag": 0,
     "score": [
      2,
      0
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.47645472941244066,
      0.2586358484888845,
@@ -2766,14 +2766,14 @@
     "homeId": 228,
     "awayId": 356,
     "tournament": 43,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "X",
+    "decisionCode": "X",
+    "noterFlag": 0,
     "score": [
      2,
      2
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.48463397652713625,
      0.27652122460645534,
@@ -2872,14 +2872,14 @@
     "homeId": 227,
     "awayId": 224,
     "tournament": 43,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "2",
+    "decisionCode": "2",
+    "noterFlag": 0,
     "score": [
      2,
      5
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.46125548585732534,
      0.2644563655266092,
@@ -2978,14 +2978,14 @@
     "homeId": 117,
     "awayId": 233,
     "tournament": 43,
-    "result": null,
-    "decisionCode": null,
-    "noterFlag": null,
+    "result": "2",
+    "decisionCode": "2",
+    "noterFlag": 0,
     "score": [
      0,
      4
     ],
-    "resultKind": "pending",
+    "resultKind": "regular",
     "p": [
      0.20855011823166764,
      0.2315727888980801,
