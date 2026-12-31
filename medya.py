@@ -18,7 +18,12 @@ BBC='https://feeds.bbci.co.uk/sport/football/rss.xml'
 T72='https://the72.co.uk/category/predictions/'
 OBS='https://observador.pt/seccao/prognosticos/'
 REC='https://www.record.pt/casas-de-apostas/'
-SOURCES={'Sports Mole':'www.sportsmole.co.uk','BBC Sport':'www.bbc.com','The72':'the72.co.uk',
+SKY='https://www.skysports.com/football/news'
+LOCAL_RSS={
+    'SP1':('https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/subsection/primera/','AS','as.com'),
+    'I1':('https://sport.sky.it/rss/sport_calcio_serie-a.xml','Sky Sport Italia','sport.sky.it'),
+    'T1':('https://www.fotomac.com.tr/rss/anasayfa.xml','Fotomaç','www.fotomac.com.tr')}
+SOURCES={'Sky Sports':'www.skysports.com','Sports Mole':'www.sportsmole.co.uk','BBC Sport':'www.bbc.com','The72':'the72.co.uk',
          'Observador':'observador.pt','Record':'www.record.pt'}
 COUNTRIES={'E0':'İngiltere','E1':'İngiltere','P1':'Portekiz','T1':'Türkiye','D1':'Almanya','F1':'Fransa','I1':'İtalya','SP1':'İspanya','N1':'Hollanda','B1':'Belçika'}
 # For other competitions accept only explicit score predictions in local newspaper headlines.
@@ -121,23 +126,48 @@ def sutton(g,url,doc):
         line=re.search(r"(?m)^Sutton['’]s prediction:\s*(\d{1,2})[-–](\d{1,2})\s*$",t)
         if line:return evidence('BBC Sport',url,dt,[line[1]+'-'+line[2]])
 
+def sky_prediction(g,url,doc):
+    if league_code(g)!='E0' or not url_ok(url,'www.skysports.com'):return
+    if not urlsplit(url).path.startswith('/football/news/') or 'premier-league-predictions' not in url:return
+    dt=published(doc)
+    day=stamp(g['time']).astimezone(UK)
+    if not 0<(day-dt).total_seconds()<=6*86400:return
+    hour=day.strftime('%I').lstrip('0')
+    clock=hour+('.'+day.strftime('%M') if day.minute else '')+day.strftime('%p').lower()
+    wanted=day.strftime('%A')+' '+clock
+    headings=[plain(k) for k in re.findall(r'(?is)<h2\b[^>]*>(.*?)</h2>',doc)]
+    scores=[]
+    for title,following in zip(headings,headings[1:]):
+        pair=re.match(r'^(.{2,40}?) vs (.{2,40}?), ([A-Za-z]+ \d{1,2}(?:[.:]\d{2})?[ap]m)\b',title,re.I)
+        result=re.match(r'^SCORE PREDICTION:\s*(\d{1,2})[-–](\d{1,2})(?:\s*\||$)',following,re.I)
+        if not pair or not result:continue
+        if pair[3].replace(':','.').lower()!=wanted.lower():continue
+        if (club(pair[1]),club(pair[2]))!=(club(g['home']),club(g['away'])):continue
+        scores.append(result[1]+'-'+result[2])
+    if len(scores)==1:return evidence('Sky Sports',url,dt,scores)
+
 def domains(code):
     if code in LOCAL:return {v:'news.google.com' for v in LOCAL[code][3].values()}
-    names={'E0':['Sports Mole','BBC Sport'],'E1':['Sports Mole','The72'],'P1':['Observador','Record']}.get(code,[])
+    names={'E0':['Sports Mole','BBC Sport','Sky Sports'],'E1':['Sports Mole','The72'],'P1':['Observador','Record']}.get(code,[])
     return {n:SOURCES[n] for n in names}
 def rss_url(g):
     lang,region,term,_=LOCAL[league_code(g)]
     query='"'+g['home']+'" "'+g['away']+'" '+term+' when:5d'
     return f'https://news.google.com/rss/search?q={quote(query)}&hl={lang}&gl={region}&ceid={region}:{lang}'
-def headlines(g,doc):
+def headlines(g,doc,direct=False):
     lang,region,term,hosts=LOCAL[league_code(g)]
     for item in ET.fromstring(doc).iter('item'):
         try:
-            host=urlsplit(item.find('source').attrib['url']).hostname.removeprefix('www.')
-            if host not in hosts:continue
             t=item.findtext('title').removesuffix(' - '+(item.findtext('source') or ''))
             u=item.findtext('link')
-            if not url_ok(u,'news.google.com') or not u.startswith('https://news.google.com/rss/articles/'):continue
+            if direct:
+                _,name,domain=LOCAL_RSS[league_code(g)]
+                if not url_ok(u,domain):continue
+            else:
+                host=urlsplit(item.find('source').attrib['url']).hostname.removeprefix('www.')
+                if host not in hosts:continue
+                name=hosts[host]
+                if not url_ok(u,'news.google.com') or not u.startswith('https://news.google.com/rss/articles/'):continue
             t=t.replace('İDDAA','iddaa')
             if not re.search(re.escape(term),t,re.I):continue
             if re.search(r'(?i)canlı|sonuç|maç sonucu|misli|oranlar|iddaa|basket|kadın|women|u-?\d\d|femminile|femenin|féminin|odds|quoten|\blive\b|highlights|résultat',t):continue
@@ -153,14 +183,28 @@ def headlines(g,doc):
                 h,a,x,y=m.groups()
             else:h,x,y,a=m.groups()
             if (club(h),club(a))!=(club(g['home']),club(g['away'])):continue
-            at=parsedate_to_datetime(item.findtext('pubDate')).astimezone(TZ)
-            yield evidence(hosts[host],u,at,[x+'-'+y])
+            date=item.findtext('pubDate')
+            if direct and lang=='it':
+                date=date.split(',')[-1].strip()
+                for left,right in zip('gen feb mar apr mag giu lug ago set ott nov dic'.split(),'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()):
+                    date=date.replace(' '+left+' ',' '+right+' ')
+            at=parsedate_to_datetime(date)
+            if at.tzinfo:yield evidence(name,u,at.astimezone(TZ),[x+'-'+y])
         except (KeyError,TypeError,ValueError,AttributeError):continue
 
 def valid(g,v,now,close):
     try:
-        host=domains(league_code(g))[v['source']]
+        code=league_code(g)
+        host=domains(code).get(v['source'])
+        feed=LOCAL_RSS.get(code)
+        if feed and v['source']==feed[1] and url_ok(v['url'],feed[2]):host=feed[2]
+        if not host:return False
         if not url_ok(v['url'],host):return False
+        path=urlsplit(v['url']).path
+        if host=='www.skysports.com' and (not path.startswith('/football/news/') or 'premier-league-predictions' not in path):return False
+        if host=='as.com' and not path.startswith('/futbol/'):return False
+        if host=='sport.sky.it' and not path.startswith('/calcio/serie-a/'):return False
+        if host=='www.fotomac.com.tr' and len(path)<=2:return False
         if host=='news.google.com' and not v['url'].startswith('https://news.google.com/rss/articles/'):return False
         votes,scores=v['votes'],v['scores']
         if not isinstance(votes,list) or not 1<=len(votes)<=12 or not all(q in ('1','X','2') for q in votes):return False
@@ -176,7 +220,8 @@ def fresh(week,now):
     codes={league_code(g) for g in games}
     urls=[]
     if codes & {'E0','E1'}:urls.append(SM)
-    if 'E0' in codes:urls.append(BBC)
+    if 'E0' in codes:urls.extend([BBC,SKY])
+    urls.extend(feed[0] for code,feed in LOCAL_RSS.items() if code in codes)
     if 'E1' in codes:urls.extend([T72,T72+'page/2/'])
     if 'P1' in codes:urls.extend([OBS,REC])
     urls.extend(rss_url(g) for g in games if league_code(g) in LOCAL)
@@ -202,9 +247,17 @@ def fresh(week,now):
                         tasks['https://www.bbc.com'+link.path]=[('BBC Sport',g) for g in games if league_code(g)=='E0']
                     if len(tasks)>=2:break
             except ET.ParseError:errors.append('BBC RSS')
+        if docs.get(SKY):
+            sky=[u for u in links(docs[SKY],SKY) if '/football/news/' in u and 'premier-league-predictions' in u]
+            for url in sky[:2]:tasks[url]=[('Sky Sports',g) for g in games if league_code(g)=='E0']
         for g in games:
             c=league_code(g)
-            if c in LOCAL:
+            if c in LOCAL_RSS:
+                address=LOCAL_RSS[c][0]
+                if docs.get(address):
+                    try:out.extend((g,v) for v in headlines(g,docs[address],True))
+                    except ET.ParseError:errors.append(urlsplit(address).netloc)
+            if c in LOCAL and docs.get(rss_url(g)):
                 try:out.extend((g,v) for v in headlines(g,docs[rss_url(g)]))
                 except ET.ParseError:errors.append(c)
             for base,name,marker in { 'E0':[(SM,'Sports Mole','/preview/')],
@@ -218,7 +271,7 @@ def fresh(week,now):
             if not doc:continue
             for name,g in tasks[u]:
                 try:
-                    v=sutton(g,u,doc) if name=='BBC Sport' else article(name,g,u,doc)
+                    v=sky_prediction(g,u,doc) if name=='Sky Sports' else sutton(g,u,doc) if name=='BBC Sport' else article(name,g,u,doc)
                     if v:out.append((g,v))
                 except Exception:errors.append(name)
     return out,sorted(set(errors))

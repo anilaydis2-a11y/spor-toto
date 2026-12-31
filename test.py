@@ -897,4 +897,60 @@ assert.deepEqual(compareSources(list,['model','press'],false).stats.map(x=>x.tot
             g['home']='Other'
             self.assertEqual(len(later()),0)
 
+class Coverage451(unittest.TestCase):
+    def test_cup_mapping_is_fixture_specific(self):
+        g=dict(feed='round',tournament=81,id=3464404,homeId=1,awayId=101,
+               home='Galatasaray',away='Tümosan Konyaspor',time='2027-01-04T20:30:00+03:00')
+        self.assertEqual(e.league_code(g),'T1')
+        for k,v in dict(id=1,homeId=2,awayId=3,away='Other',time='2027-01-03T20:30:00+03:00',feed='legacy').items():
+            self.assertIsNone(e.league_code(dict(g,**{k:v})))
+    def test_neutral_order(self):
+        a,b=dict(Form35=[.6,.3,.1]),dict(Form35=[.3,.2,.5])
+        v=e.neutral_mix(a,b)['Form35']
+        self.assertEqual(v,e.neutral_mix(b,a)['Form35'][::-1])
+        for x,y in zip(v,[.55,.25,.2]):self.assertAlmostEqual(x,y)
+    def test_next_week(self):
+        import piyasa as p
+        w=dict(id=42,close=(datetime.now(p.TZ)+timedelta(hours=1)).isoformat(),games=[fixture()])
+        source={name:{'7':[40,30,30]} for name in ('Bilyoner','Nesine','Misli')}
+        with patch.object(p,'fetch',return_value=''),patch.object(p,'parse_page',side_effect=[{},source]):
+            got=p.collect(w)
+        self.assertEqual([c['count'] for c in got['checks']],[0,3])
+        self.assertEqual(set(got['sources']),set(source))
+    def test_backup_on_403(self):
+        import piyasa as p
+        obj=json.loads(Path('piyasa_1554.json').read_text())
+        w=dict(id=1554,close=obj['close'],games=[dict(id=int(i),time=t,home=h,away=a) for i,(t,h,a) in obj['fixtures'].items()])
+        now=datetime.fromisoformat(obj['sources']['Misli']['at'])+timedelta(minutes=3)
+        class Clock(datetime):
+            @classmethod
+            def now(cls,tz=None):return now
+        with patch.object(p,'published',return_value={}),patch.object(p,'datetime',Clock),patch.object(p,'fetch',side_effect=OSError('HTTP 403')):
+            data=p.collect(w)
+        self.assertEqual(sum(len(s['games']) for s in data['sources'].values()),45)
+        self.assertTrue(all(s['backup'] for s in data['sources'].values()))
+        self.assertTrue(all('403' in q['status'] for q in data['checks']))
+        self.assertFalse(p.checked_snapshot(w,datetime.fromisoformat(w['close']),obj))
+        w['games'][0]['away']='Other'
+        self.assertFalse(p.checked_snapshot(w,now,obj))
+    def test_sky_exact(self):
+        import medya as m
+        g=dict(home='Coventry',away='Brentford',feed='round',tournament=43,time='2026-12-30T22:30:00+03:00')
+        link='https://www.skysports.com/football/news/123/premier-league-predictions'
+        doc='<script>{"datePublished":"2026-12-28T18:00:00+0000"}</script><h2>Coventry vs Brentford, Wednesday 7.30pm, live</h2><h2>SCORE PREDICTION: 1-1</h2>'
+        self.assertEqual(m.sky_prediction(g,link,doc)['votes'],['X'])
+        for v in [doc.replace('7.30','7.45'),doc.replace('Wednesday','Friday'),doc.replace('Coventry','Leeds'),doc+doc]:
+            self.assertIsNone(m.sky_prediction(g,link,v))
+    def test_direct_press(self):
+        import medya as m
+        g=dict(home='Villarreal',away='Sevilla',feed='round',tournament=129,time='2026-12-30T22:30:00+03:00')
+        doc='<rss><item><title>Pronóstico: Villarreal 2-1 Sevilla</title><link>https://as.com/futbol/primera/abc</link><pubDate>Mon, 28 Dec 2026 18:00:00 GMT</pubDate></item></rss>'
+        row,=m.headlines(g,doc,True)
+        self.assertEqual((row['votes'],row['source']),(['1'],'AS'))
+        now=datetime.fromisoformat('2026-12-29T18:00:00+03:00')
+        row['seen']=now.isoformat()
+        self.assertTrue(m.valid(g,row,now,now+timedelta(hours=1)))
+        row['url']='https://as.com/other'
+        self.assertFalse(m.valid(g,row,now,now+timedelta(hours=1)))
+        self.assertFalse(list(m.headlines(g,doc.replace('Pronóstico','Resultado'),True)))
 if __name__=='__main__': unittest.main()

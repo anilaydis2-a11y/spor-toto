@@ -12,7 +12,15 @@ LEAGUES = {
     'round': {1:'T1',43:'E0',52:'E1',566:'P1',148:'B1',45:'D1',143:'I1',129:'SP1',381:'F1'},
 }
 
+# TFF 52255 / Galatasaray 61728. Never treat an entire cup as a league.
+def neutral_cup(game):
+    return (game.get('feed')=='round' and game.get('tournament')==81 and
+            game.get('id')==3464404 and game.get('time')=='2027-01-04T20:30:00+03:00' and
+            key(game.get('home',''))=='galatasaray' and key(game.get('away',''))=='konyaspor' and
+            game.get('homeId') in (None,1) and game.get('awayId') in (None,101))
+
 def league_code(game):
+    if neutral_cup(game):return 'T1'
     return LEAGUES.get(game.get('feed'), {}).get(game.get('tournament'))
 
 ALIASES=dict(
@@ -316,3 +324,15 @@ def analyze35(league,h,a,p):
         return [(1-d)*w,d,(1-d)*(1-w)]
     return {'Draw35':combine(draw,p[0]/(p[0]+p[2])),
             'Form35':combine(draw,home)},info
+
+
+def neutral_mix(first,reverse):
+    # Reorient the second prediction into the official coupon's 1/X/2 order.
+    return {k:[(x+y)/2 for x,y in zip(v,reversed(reverse[k]))]
+            for k,v in first.items() if k in reverse}
+
+def neutral_form(league,h,a,forward,reverse):
+    f,info=analyze35(league,h,a,forward['V3'])
+    b,back=analyze35(league,a,h,reverse['V3'])
+    info['goals']=[round((x+y)/2,4) for x,y in zip(info['goals'],reversed(back['goals']))]
+    return neutral_mix(f,b),info
