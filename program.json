@@ -120,7 +120,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     3,
+     1
+    ],
     "resultKind": "pending",
     "p": [
      0.5485033907681599,
