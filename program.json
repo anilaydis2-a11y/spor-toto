@@ -1595,6 +1595,21 @@
      "lean": null
     }
    ],
+   "3433081": [
+    {
+     "pair": [
+      "Lazio",
+      "Inter",
+      "2027-01-06T22:45:00+03:00"
+     ],
+     "source": "Corriere dello Sport",
+     "url": "https://www.corrieredellosport.it/news/calcio/serie-a/inter/2027/01/02-153628719/chivu_difende_l_inter_non_mi_sembra_una_stagione_fallimentare_poi_la_risposta_sullo_scudetto_e_sulla_lazio",
+     "at": "2027-01-02T16:55:17+03:00",
+     "seen": "2027-01-02T17:38:24+03:00",
+     "note": "Metinde geçen konular · Hedef ve motivasyon",
+     "lean": null
+    }
+   ],
    "3430513": [
     {
      "pair": [
@@ -1850,7 +1865,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     4,
+     2
+    ],
     "resultKind": "pending",
     "p": [
      0.6120060004786437,
@@ -2777,7 +2795,10 @@
     "result": null,
     "decisionCode": null,
     "noterFlag": null,
-    "score": null,
+    "score": [
+     2,
+     1
+    ],
     "resultKind": "pending",
     "p": [
      0.18281893196299756,
