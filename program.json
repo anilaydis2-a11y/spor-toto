@@ -18,10 +18,95 @@
     "noterFlag": null,
     "score": null,
     "resultKind": "pending",
-    "p": null,
-    "source": "Veri yetersiz",
-    "engine": "none",
-    "reason": "Turnuva ve lig eşleşmesi doğrulanamadı."
+    "p": [
+     0.3059814965340053,
+     0.2576409831125407,
+     0.436377520353454
+    ],
+    "source": "Form 3.5 · Tarafsız saha",
+    "engine": "Form35",
+    "venueNote": "Süper Kupa yarı finali · Gürsel Aksel, İzmir · Tarafsız saha",
+    "league": "T1",
+    "dataThrough": "2026-12-21",
+    "sample": [
+     86,
+     86
+    ],
+    "models": {
+     "Elo": [
+      0.3411024685166565,
+      0.24753694581280788,
+      0.4113605856705357
+     ],
+     "Mix": [
+      0.33389924704537466,
+      0.24132073778222105,
+      0.42478001517240427
+     ],
+     "DC": [
+      0.32025955498902936,
+      0.2479774709217612,
+      0.4317629740892094
+     ],
+     "Lig": [
+      0.32434691445926295,
+      0.2419753824447985,
+      0.43367770309593856
+     ],
+     "X": [
+      0.3219767916817742,
+      0.2454687349269181,
+      0.4325544733913078
+     ],
+     "Draw35": [
+      0.3159142798394088,
+      0.2576409831125407,
+      0.42644473704805064
+     ],
+     "Form35": [
+      0.3059814965340053,
+      0.2576409831125407,
+      0.436377520353454
+     ],
+     "BaseV3": [
+      0.32669602557409283,
+      0.2351045297516342,
+      0.43819944467427285
+     ]
+    },
+    "audit": {
+     "primaryThrough": "2026-12-21",
+     "added": 0,
+     "status": "same"
+    },
+    "computedDay": "2027-01-02",
+    "insight35": {
+     "goals": [
+      1.3958,
+      1.6566
+     ],
+     "home": {
+      "n": 5,
+      "points": 9,
+      "draws": 0,
+      "gf": 6,
+      "ga": 4,
+      "form": "GGGMM"
+     },
+     "away": {
+      "n": 5,
+      "points": 9,
+      "draws": 3,
+      "gf": 10,
+      "ga": 5,
+      "form": "BGBGB"
+     },
+     "trained": 647,
+     "leagueDraws": 27,
+     "leagueGames": 144,
+     "through": "2026-12-21"
+    },
+    "computedAt": "2027-01-02T14:14:35+03:00"
    },
    {
     "home": "Arsenal",
@@ -861,10 +946,94 @@
     "noterFlag": null,
     "score": null,
     "resultKind": "pending",
-    "p": null,
-    "source": "Veri yetersiz",
-    "engine": "none",
-    "reason": "I1 liginde bu sezon için takım eşleşmesi doğrulanamadı."
+    "p": [
+     0.32645946595731584,
+     0.27980637874012637,
+     0.3937341553025578
+    ],
+    "source": "Form 3.5",
+    "engine": "Form35",
+    "league": "I1",
+    "dataThrough": "2026-12-20",
+    "sample": [
+     92,
+     54
+    ],
+    "models": {
+     "Elo": [
+      0.46114086595883885,
+      0.25851063829787235,
+      0.2803484957432888
+     ],
+     "Mix": [
+      0.41567811213006167,
+      0.25441973090606895,
+      0.3299021569638694
+     ],
+     "DC": [
+      0.36945978985363204,
+      0.2518399604095705,
+      0.3787002497367974
+     ],
+     "Lig": [
+      0.3737891824715662,
+      0.2506371249999065,
+      0.3755736925285274
+     ],
+     "X": [
+      0.36161682612428464,
+      0.26774050454975645,
+      0.37064266932595885
+     ],
+     "Draw35": [
+      0.3556582511160443,
+      0.27980637874012637,
+      0.3645353701438293
+     ],
+     "Form35": [
+      0.32645946595731584,
+      0.27980637874012637,
+      0.3937341553025578
+     ],
+     "BaseV3": [
+      0.37021535830128455,
+      0.2503288235142655,
+      0.3794558181844499
+     ]
+    },
+    "audit": {
+     "primaryThrough": "2026-12-20",
+     "added": 0,
+     "status": "same"
+    },
+    "computedDay": "2027-01-02",
+    "insight35": {
+     "goals": [
+      1.4137,
+      1.4343
+     ],
+     "home": {
+      "n": 5,
+      "points": 4,
+      "draws": 1,
+      "gf": 4,
+      "ga": 11,
+      "form": "GMBMM"
+     },
+     "away": {
+      "n": 5,
+      "points": 12,
+      "draws": 0,
+      "gf": 9,
+      "ga": 6,
+      "form": "GMGGG"
+     },
+     "trained": 772,
+     "leagueDraws": 31,
+     "leagueGames": 160,
+     "through": "2026-12-20"
+    },
+    "computedAt": "2027-01-02T14:14:35+03:00"
    },
    {
     "home": "Juventus",
@@ -1292,12 +1461,167 @@
     "noterFlag": null,
     "score": null,
     "resultKind": "pending",
-    "p": null,
-    "source": "Veri yetersiz",
-    "engine": "none",
-    "reason": "Turnuva ve lig eşleşmesi doğrulanamadı."
+    "p": [
+     0.30096961757525015,
+     0.27627174141720856,
+     0.42275864100754124
+    ],
+    "source": "Form 3.5 · Tarafsız saha",
+    "engine": "Form35",
+    "venueNote": "Portekiz Lig Kupası yarı finali · Leiria · Tarafsız saha",
+    "league": "P1",
+    "dataThrough": "2026-12-30",
+    "sample": [
+     84,
+     84
+    ],
+    "models": {
+     "Elo": [
+      0.37342633511117046,
+      0.2613195342820181,
+      0.3652541306068115
+     ],
+     "Mix": [
+      0.3581322337863625,
+      0.24554393934191132,
+      0.3963238268717262
+     ],
+     "DC": [
+      0.343310622762293,
+      0.22882336380032775,
+      0.4278660134373793
+     ],
+     "Lig": [
+      0.3346820725999953,
+      0.24776348272798598,
+      0.41755444467201874
+     ],
+     "X": [
+      0.32737899189191166,
+      0.26373726290921806,
+      0.40888374519887033
+     ],
+     "Draw35": [
+      0.3212069800508923,
+      0.27627174141720856,
+      0.4025212785318991
+     ],
+     "Form35": [
+      0.30096961757525015,
+      0.27627174141720856,
+      0.42275864100754124
+     ],
+     "BaseV3": [
+      0.3428381324615546,
+      0.22976834440180458,
+      0.4273935231366408
+     ]
+    },
+    "audit": {
+     "primaryThrough": "2026-12-30",
+     "added": 0,
+     "status": "same"
+    },
+    "computedDay": "2027-01-02",
+    "insight35": {
+     "goals": [
+      1.5238,
+      1.7248
+     ],
+     "home": {
+      "n": 5,
+      "points": 13,
+      "draws": 1,
+      "gf": 14,
+      "ga": 8,
+      "form": "GBGGG"
+     },
+     "away": {
+      "n": 5,
+      "points": 15,
+      "draws": 0,
+      "gf": 19,
+      "ga": 5,
+      "form": "GGGGG"
+     },
+     "trained": 636,
+     "leagueDraws": 35,
+     "leagueGames": 141,
+     "through": "2026-12-30"
+    },
+    "computedAt": "2027-01-02T14:14:35+03:00"
    }
-  ]
+  ],
+  "pressReview": {
+   "3464396": [
+    {
+     "pair": [
+      "Trabzonspor",
+      "Fenerbahçe",
+      "2027-01-05T20:30:00+03:00"
+     ],
+     "source": "Fotomaç",
+     "url": "https://www.fotomac.com.tr/super-kupa/2027/01/02/turkcell-super-kupa-yari-final-maclarinin-hakemleri-aciklandi",
+     "at": "2027-01-02T12:03:20+03:00",
+     "seen": "2027-01-02T14:10:11+03:00",
+     "note": "Süper Kupa yarı finali için hakem ataması açıklandı. Haberde sonuç tercihi yok."
+    }
+   ],
+   "3432784": [
+    {
+     "pair": [
+      "Juventus",
+      "Torino",
+      "2027-01-06T14:30:00+03:00"
+     ],
+     "source": "TuttoJuve",
+     "url": "https://www.tuttojuve.com/tastiera-velenosa/juventus-torino-derby-senso-ingiustizia-spalletti-dice-806472",
+     "at": "2027-01-02T12:44:14+03:00",
+     "seen": "2027-01-02T14:11:21+03:00",
+     "note": "Metinde geçen konular · Hedef ve motivasyon",
+     "lean": null
+    },
+    {
+     "pair": [
+      "Juventus",
+      "Torino",
+      "2027-01-06T14:30:00+03:00"
+     ],
+     "source": "TuttoMercatoWeb",
+     "url": "https://www.tuttomercatoweb.com/serie-a/torino-2027-apre-botto-derby-juve-casi-vlasic-gineitis-2308825",
+     "at": "2027-01-01T23:00:00+03:00",
+     "seen": "2027-01-02T14:11:21+03:00",
+     "note": "Metinde geçen konular · Hedef ve motivasyon",
+     "lean": null
+    }
+   ],
+   "3430513": [
+    {
+     "pair": [
+      "Porto",
+      "Benfica",
+      "2027-01-05T23:15:00+03:00"
+     ],
+     "source": "A Bola",
+     "url": "https://www.abola.pt/noticias/benfica-reforco-tem-fc-porto-na-mira-mas-depende-da-secretaria-2027010120212313438",
+     "at": "2027-01-02T09:25:00+00:00",
+     "seen": "2027-01-02T14:10:11+03:00",
+     "note": "Benfica’da Ivanovic antrenmanda. Kadroya girmesi için tescil sürecinin tamamlanması gerekiyor."
+    },
+    {
+     "pair": [
+      "Porto",
+      "Benfica",
+      "2027-01-05T23:15:00+03:00"
+     ],
+     "source": "A Bola",
+     "url": "https://www.abola.pt/noticias/fc-porto-benfica-o-classico-do-bluff-2026123020452080938",
+     "at": "2026-12-31T10:10:00+00:00",
+     "seen": "2027-01-02T14:10:11+03:00",
+     "note": "Yazar iki takımın da lig hedefini önceleyip temkinli oynayabileceğini düşünüyor. Açık bir beraberlik seçimi yok."
+    }
+   ]
+  }
  },
  {
   "id": 1554,
@@ -3503,6 +3827,120 @@
      }
     }
    }
+  },
+  "pressReview": {
+   "3425774": [
+    {
+     "pair": [
+      "Real Sociedad",
+      "Osasuna",
+      "2027-01-02T20:30:00+03:00"
+     ],
+     "source": "AS",
+     "url": "https://as.com/futbol/primera/arrasate-se-mide-de-nuevo-con-su-pasado-en-anoeta-f202701-n/",
+     "at": "2027-01-01T23:45:47+01:00",
+     "seen": "2027-01-02T14:10:11+03:00",
+     "note": "Osasuna teknik direktörü Arrasate’nin eski takımı Real Sociedad’a karşı Anoeta’daki deneyimi ele alınıyor."
+    }
+   ],
+   "3425773": [
+    {
+     "pair": [
+      "Villarreal",
+      "Sevilla",
+      "2027-01-03T16:00:00+03:00"
+     ],
+     "source": "Estadio Deportivo",
+     "url": "https://www.estadiodeportivo.com/futbol/sevilla-fc/vuelta-trabajo-buen-humor-pleno-buenas-noticias-pensando-villarreal-20261229-553090.html",
+     "at": "2026-12-29T18:17:12+01:00",
+     "seen": "2027-01-02T14:10:11+03:00",
+     "note": "Sevilla’da Fofana, Marcao ve Miguel Sierra normal çalışmalara döndü. Üç uzun süreli sakatlık sürüyor."
+    }
+   ],
+   "3425771": [
+    {
+     "pair": [
+      "Malaga CF",
+      "Elche",
+      "2027-01-03T20:30:00+03:00"
+     ],
+     "source": "Málaga Hoy",
+     "url": "https://www.malagahoy.es/deportes/coudet-presentado-entrenador-proximo-rival_0_2008847610.html",
+     "at": "2026-12-30T18:52:56+01:00",
+     "seen": "2027-01-02T14:10:11+03:00",
+     "note": "Elche, Málaga maçı öncesinde teknik direktör Coudet’yi tanıttı."
+    }
+   ],
+   "3425765": [
+    {
+     "pair": [
+      "Santander",
+      "Athletic Bilbao",
+      "2027-01-03T20:30:00+03:00"
+     ],
+     "source": "Mundo Deportivo",
+     "url": "https://www.mundodeportivo.com/futbol/athletic-bilbao/20270102/1004268938/ataque-athletic-resiente-santander.html",
+     "at": "2027-01-02T08:00:00+00:00",
+     "seen": "2027-01-02T14:10:11+03:00",
+     "note": "Athletic hücum hattında Iñaki Williams cezalı, Alex Berenguer sakat."
+    }
+   ],
+   "3423119": [
+    {
+     "pair": [
+      "Fiorentina",
+      "Lazio",
+      "2027-01-02T17:00:00+03:00"
+     ],
+     "source": "Sky Sport Italia",
+     "url": "https://sport.sky.it/calcio/serie-a/2026/12/30/vanoli-fiorentina-lazio-mastantuono-video",
+     "at": "2026-12-30T20:01:08.876000+01:00",
+     "seen": "2027-01-02T14:10:11+03:00",
+     "note": "Vanoli, Lazio’nun kupa sonrası artan özgüvenine dikkat çekti. Fiorentina’dan saha içinde tepki bekliyor."
+    }
+   ],
+   "3425687": [
+    {
+     "pair": [
+      "Udinese",
+      "Atalanta",
+      "2027-01-03T17:00:00+03:00"
+     ],
+     "source": "TuttoMercatoWeb",
+     "url": "https://www.tuttomercatoweb.com/serie-a/udinese-atalanta-2308682",
+     "at": "2027-01-02T07:40:00+01:00",
+     "seen": "2027-01-02T14:10:11+03:00",
+     "note": "Atalanta’nın Avrupa kupaları yarışına yeniden katılma hedefi öne çıkıyor."
+    }
+   ],
+   "3425686": [
+    {
+     "pair": [
+      "Parma",
+      "Napoli",
+      "2027-01-03T20:00:00+03:00"
+     ],
+     "source": "TuttoNapoli",
+     "url": "https://www.tuttonapoli.net/zoom/parma-napoli-probabili-formazioni-scelte-allegri-2027-665778",
+     "at": "2027-01-02T08:00:00+01:00",
+     "seen": "2027-01-02T14:10:11+03:00",
+     "note": "Napoli’nin olası 3-4-2-1 dizilişi ve De Bruyne ile Rrahmani’nin yerini kimin alabileceği tartışılıyor."
+    }
+   ],
+   "3425689": [
+    {
+     "pair": [
+      "Bologna",
+      "Juventus",
+      "2027-01-03T22:45:00+03:00"
+     ],
+     "source": "TuttoJuve",
+     "url": "https://www.tuttojuve.com/altre-notizie/bologna-juventus-spalletti-dubbio-conceicao-806496",
+     "at": "2027-01-02T07:33:44+01:00",
+     "seen": "2027-01-02T14:10:11+03:00",
+     "note": "Juventus’ta Conceição ve Nico González arasındaki kadro tercihi inceleniyor."
+    }
+   ]
   }
  },
  {
