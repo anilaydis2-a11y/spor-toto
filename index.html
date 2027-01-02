@@ -387,8 +387,12 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 .sourceDetail:not(:empty),.cupInfo{margin:12px 0;padding:11px 14px;background:#eef7f1;border-left:3px solid #317456;border-radius:6px;color:#1e513f;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
 .sourceDetail.delayed{background:#fff6dc;color:#694705;border-color:#b68427}
 .pressEvidence p{overflow-wrap:anywhere}
+.newsCard{padding:12px 14px;margin:10px 0;background:#f4f8f5;border:1px solid #d0e2d8;border-radius:12px;overflow-wrap:anywhere}
+.newsCard a{font-weight:700;color:#075544;text-decoration:underline}
+.newsCard small{display:block;color:#46635a;line-height:1.55;margin-top:5px}
+.newsCard p{margin:6px 0}.newsLead{display:block;color:#104f3e;line-height:1.5;margin:16px 0 6px}
 </style>
-<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.5.1</small></div><div class="webLinks"><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a><a id="androidApk" href="https://raw.githubusercontent.com/anilaydis2-a11y/spor-toto/89651f944470515c3da820f90f91c543de69726c/OnBes-1.5.1.apk" download="OnBes-1.5.1.apk" type="application/vnd.android.package-archive" aria-label="On Beş Android 1.5.1 APK indir" title="On Beş 1.5.1 · Android 9 ve üzeri" referrerpolicy="no-referrer">APK 1.5.1 indir</a></div></nav></header>
+<header><nav><div class="brand"><b>15</b> ON BEŞ <small>V4.6.0</small></div><div class="webLinks"><a href="https://www.sportoto.gov.tr/spor-toto-listeler">Resmî liste</a><a id="androidApk" href="https://raw.githubusercontent.com/anilaydis2-a11y/spor-toto/55db920b2e748ad9e7f9a66659359da380b488ae/OnBes-1.6.0.apk" download="OnBes-1.6.0.apk" type="application/vnd.android.package-archive" aria-label="On Beş Android 1.6.0 APK indir" title="On Beş 1.6.0 · Android 9 ve üzeri" referrerpolicy="no-referrer">APK 1.6.0 indir</a></div></nav></header>
 <main><!--static-list--><!--/static-list--><div id="interactive"><section id="forecastHero"><svg viewBox="0 0 320 220" fill="none" stroke="#befb82" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="318" height="218" rx="3"/><circle cx="160" cy="110" r="40"/><path d="M160 0V220M0 48H52V172H0M320 48H268V172H320M0 82H21V138H0M320 82H299V138H320"/></svg>
 <div id="badge">SPOR TOTO</div><h1>Haftanın tahminleri</h1><div id="dates">Program yükleniyor…</div><div id="clock"></div></section>
 <section id="scoreHero" hidden>
@@ -426,7 +430,7 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <p>1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir. Koyu kutu ana modelin en yüksek olasılığını gösterir. Tek seçimler kopyalanır. Maç satırını açarak diğer modelleri inceleyebilirsiniz.</p>
 <p>Güven etiketi en yüksek olasılık %45’in altındaysa düşük, %45 ile %60 arasındaysa orta, %60 ve üzerindeyse yüksektir. Bu eşikler yalnızca görünümü düzenler. İlk iki olasılık arasındaki fark 10 puandan azsa seçim yakındır.</p>
 <p>Sürpriz riski seçilen sonucun gerçekleşmeme olasılığıdır. Örneğin %55 ev sahibi seçiminde beraberlik ve deplasmanın toplamı %45’tir. Model tahmini kesinlik taşımaz.</p>
-<p>V4.5.1 ana tahmin ve kuponlarda aynı modeli kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
+<p>V4.6.0 ana tahmin ve kuponlarda aynı modeli kullanır. Form 3.5 lig geçmişini, gol beklentisini ve takımların son beş lig maçını dikkate alır. Form verisi yetersizse V3 veya günlük tahmin kullanılır. Her maçta kaynağı görebilirsiniz. Kapanıştan sonra tahminler sabit kalır. Diğer modeller karşılaştırma amaçlıdır. Son skor tarihi, kullanılan ligdeki en son maç günüdür. Yedi gün veya daha eski bir kayıt lig arasından da kaynaklanabilir.</p>
 </details></aside>
 </div>
 <div id="calculator" role="tabpanel" aria-labelledby="couponTab" hidden>
@@ -517,10 +521,10 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <div id="mediaPanel" role="tabpanel" aria-labelledby="mediaTab" hidden>
  <article class="pressIntro">
   <div class="pressBar"><div><h2>Yerel basının maç tahminleri</h2><div id="pressStatus" role="status">Yayınlar yükleniyor…</div></div>
-  <select id="pressFilter" aria-label="Medya tahminlerini filtrele"><option value="all">Tüm maçlar</option><option value="agree">Ortak görüş</option><option value="split">Farklı görüşler</option><option value="empty">Eksik veri</option></select></div>
-  <p>Yüzdeler yerel spor yayınlarının 1/X/2 eğilimini gösterir. Taraftar anketi veya ölçülmüş kazanma olasılığı değildir. Ana tahmin ve kuponlar değişmez.</p>
+  <select id="pressFilter" aria-label="Medya tahminlerini filtrele"><option value="all">Tüm maçlar</option><option value="agree">Ortak görüş</option><option value="split">Farklı görüşler</option><option value="news">Haber bulunanlar</option><option value="empty">Yetersiz tahmin</option></select></div>
+  <p>Kutularda açık tahminler yer alır. Haberleri ve yorum eğilimini görmek için maçı açın. Taraftar anketi veya ölçülmüş kazanma olasılığı değildir. Ana tahmin ve kuponlar değişmez.</p>
   <details><summary>Yüzdeler nasıl hesaplanıyor?</summary>
-  <p>Bir maç için en az iki farklı yayın gerekir. Her yayın bir oy ağırlığındadır. Aynı yayındaki farklı yazarların seçimleri bu oyu paylaşır. Skor tahmininde 1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir.</p>
+  <p>Yorum eğilimi, açık favori veya beraberlik ifadesi bulunan en az iki farklı yayının dağılımıdır. Her yayın tek oy verir. Çelişkili ifadeler, sakatlıklar ve kadro haberleri oya dönüşmez. Geç bulunan yazılar yalnızca okuma içindir. Yorumlar performans hesabına girmez.</p><p>Skor tahminleri için en az iki farklı yayın gerekir. Her yayın bir oy ağırlığındadır. Aynı yayındaki farklı yazarların seçimleri bu oyu paylaşır. Skor tahmininde 1 ev sahibi, X beraberlik, 2 deplasman galibiyetidir.</p>
   <p>Az sayıda görüşün %100 kesinlik gibi görünmesini önlemek için her seçeneğe birer başlangıç oyu eklenir. İki yayın aynı takımı seçerse dağılım %60, %20, %20 olur. İki farklı seçimde öne çıkan iki sonuç %40’ar alır. Bu düzeltme geçmiş sonuçlarla kalibre edilmedi.</p>
   <p>Kaynak bağlantıları maç satırında açılır. Yalnızca kapanış öncesi açık tahminler sayılır. Bazı yayınların tahmin bölümleri bahis içeriği barındırabilir. Oranlar ve kullanıcı tercihleri hesaba katılmaz.</p>
   </details>
@@ -579,12 +583,12 @@ header nav{height:auto;min-height:66px;flex-wrap:wrap;padding-block:9px}
 <div class="rvButtons"><button type="button" id="rvSave">Listeyi indir</button><a id="rvOpen" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.bilyoner.com/">Bilyoner’i aç</a></div>
 <small>Bilyoner ana sayfası · Yeni sekme · 18+ · Tutarı onaylamadan önce kontrol edin.</small>
 </div></dialog>
-<!--release--><script src="app.js?v=4.5.1"></script><!--/release-->
+<!--release--><script src="app.js?v=4.6.0"></script><!--/release-->
 <script>
-if(document.documentElement.dataset.totoVersion!=='4.5.1'){
+if(document.documentElement.dataset.totoVersion!=='4.6.0'){
  const message=document.createElement('p')
  message.setAttribute('role','alert')
- message.textContent="V4.5.1 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
+ message.textContent="V4.6.0 için gereken app.js yüklenemedi. Sayfayı yenileyin. Sorun sürerse iki dosyanın da aynı sürümden yüklendiğini kontrol edin."
  if(!document.getElementById('plain'))document.querySelector('main').prepend(message)
 }
 </script></html>

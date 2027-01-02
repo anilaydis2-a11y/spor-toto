@@ -1,0 +1,182 @@
+{
+  "3425774": [
+    {
+      "pair": [
+        "Real Sociedad",
+        "Osasuna",
+        "2027-01-02T20:30:00+03:00"
+      ],
+      "source": "AS",
+      "url": "https://as.com/futbol/primera/arrasate-se-mide-de-nuevo-con-su-pasado-en-anoeta-f202701-n/",
+      "at": "2027-01-01T23:45:47+01:00",
+      "seen": "2027-01-02T14:10:11+03:00",
+      "note": "Osasuna teknik direktörü Arrasate’nin eski takımı Real Sociedad’a karşı Anoeta’daki deneyimi ele alınıyor."
+    }
+  ],
+  "3425773": [
+    {
+      "pair": [
+        "Villarreal",
+        "Sevilla",
+        "2027-01-03T16:00:00+03:00"
+      ],
+      "source": "Estadio Deportivo",
+      "url": "https://www.estadiodeportivo.com/futbol/sevilla-fc/vuelta-trabajo-buen-humor-pleno-buenas-noticias-pensando-villarreal-20261229-553090.html",
+      "at": "2026-12-29T18:17:12+01:00",
+      "seen": "2027-01-02T14:10:11+03:00",
+      "note": "Sevilla’da Fofana, Marcao ve Miguel Sierra normal çalışmalara döndü. Üç uzun süreli sakatlık sürüyor."
+    }
+  ],
+  "3425771": [
+    {
+      "pair": [
+        "Malaga CF",
+        "Elche",
+        "2027-01-03T20:30:00+03:00"
+      ],
+      "source": "Málaga Hoy",
+      "url": "https://www.malagahoy.es/deportes/coudet-presentado-entrenador-proximo-rival_0_2008847610.html",
+      "at": "2026-12-30T18:52:56+01:00",
+      "seen": "2027-01-02T14:10:11+03:00",
+      "note": "Elche, Málaga maçı öncesinde teknik direktör Coudet’yi tanıttı."
+    }
+  ],
+  "3425765": [
+    {
+      "pair": [
+        "Santander",
+        "Athletic Bilbao",
+        "2027-01-03T20:30:00+03:00"
+      ],
+      "source": "Mundo Deportivo",
+      "url": "https://www.mundodeportivo.com/futbol/athletic-bilbao/20270102/1004268938/ataque-athletic-resiente-santander.html",
+      "at": "2027-01-02T08:00:00+00:00",
+      "seen": "2027-01-02T14:10:11+03:00",
+      "note": "Athletic hücum hattında Iñaki Williams cezalı, Alex Berenguer sakat."
+    }
+  ],
+  "3423119": [
+    {
+      "pair": [
+        "Fiorentina",
+        "Lazio",
+        "2027-01-02T17:00:00+03:00"
+      ],
+      "source": "Sky Sport Italia",
+      "url": "https://sport.sky.it/calcio/serie-a/2026/12/30/vanoli-fiorentina-lazio-mastantuono-video",
+      "at": "2026-12-30T20:01:08.876000+01:00",
+      "seen": "2027-01-02T14:10:11+03:00",
+      "note": "Vanoli, Lazio’nun kupa sonrası artan özgüvenine dikkat çekti. Fiorentina’dan saha içinde tepki bekliyor."
+    }
+  ],
+  "3425687": [
+    {
+      "pair": [
+        "Udinese",
+        "Atalanta",
+        "2027-01-03T17:00:00+03:00"
+      ],
+      "source": "TuttoMercatoWeb",
+      "url": "https://www.tuttomercatoweb.com/serie-a/udinese-atalanta-2308682",
+      "at": "2027-01-02T07:40:00+01:00",
+      "seen": "2027-01-02T14:10:11+03:00",
+      "note": "Atalanta’nın Avrupa kupaları yarışına yeniden katılma hedefi öne çıkıyor."
+    }
+  ],
+  "3425686": [
+    {
+      "pair": [
+        "Parma",
+        "Napoli",
+        "2027-01-03T20:00:00+03:00"
+      ],
+      "source": "TuttoNapoli",
+      "url": "https://www.tuttonapoli.net/zoom/parma-napoli-probabili-formazioni-scelte-allegri-2027-665778",
+      "at": "2027-01-02T08:00:00+01:00",
+      "seen": "2027-01-02T14:10:11+03:00",
+      "note": "Napoli’nin olası 3-4-2-1 dizilişi ve De Bruyne ile Rrahmani’nin yerini kimin alabileceği tartışılıyor."
+    }
+  ],
+  "3425689": [
+    {
+      "pair": [
+        "Bologna",
+        "Juventus",
+        "2027-01-03T22:45:00+03:00"
+      ],
+      "source": "TuttoJuve",
+      "url": "https://www.tuttojuve.com/altre-notizie/bologna-juventus-spalletti-dubbio-conceicao-806496",
+      "at": "2027-01-02T07:33:44+01:00",
+      "seen": "2027-01-02T14:10:11+03:00",
+      "note": "Juventus’ta Conceição ve Nico González arasındaki kadro tercihi inceleniyor."
+    }
+  ],
+  "3430513": [
+    {
+      "pair": [
+        "Porto",
+        "Benfica",
+        "2027-01-05T23:15:00+03:00"
+      ],
+      "source": "A Bola",
+      "url": "https://www.abola.pt/noticias/benfica-reforco-tem-fc-porto-na-mira-mas-depende-da-secretaria-2027010120212313438",
+      "at": "2027-01-02T09:25:00+00:00",
+      "seen": "2027-01-02T14:10:11+03:00",
+      "note": "Benfica’da Ivanovic antrenmanda. Kadroya girmesi için tescil sürecinin tamamlanması gerekiyor."
+    },
+    {
+      "pair": [
+        "Porto",
+        "Benfica",
+        "2027-01-05T23:15:00+03:00"
+      ],
+      "source": "A Bola",
+      "url": "https://www.abola.pt/noticias/fc-porto-benfica-o-classico-do-bluff-2026123020452080938",
+      "at": "2026-12-31T10:10:00+00:00",
+      "seen": "2027-01-02T14:10:11+03:00",
+      "note": "Yazar iki takımın da lig hedefini önceleyip temkinli oynayabileceğini düşünüyor. Açık bir beraberlik seçimi yok."
+    }
+  ],
+  "3464396": [
+    {
+      "pair": [
+        "Trabzonspor",
+        "Fenerbahçe",
+        "2027-01-05T20:30:00+03:00"
+      ],
+      "source": "Fotomaç",
+      "url": "https://www.fotomac.com.tr/super-kupa/2027/01/02/turkcell-super-kupa-yari-final-maclarinin-hakemleri-aciklandi",
+      "at": "2027-01-02T12:03:20+03:00",
+      "seen": "2027-01-02T14:10:11+03:00",
+      "note": "Süper Kupa yarı finali için hakem ataması açıklandı. Haberde sonuç tercihi yok."
+    }
+  ],
+  "3432784": [
+    {
+      "pair": [
+        "Juventus",
+        "Torino",
+        "2027-01-06T14:30:00+03:00"
+      ],
+      "source": "TuttoJuve",
+      "url": "https://www.tuttojuve.com/tastiera-velenosa/juventus-torino-derby-senso-ingiustizia-spalletti-dice-806472",
+      "at": "2027-01-02T12:44:14+03:00",
+      "seen": "2027-01-02T14:11:21+03:00",
+      "note": "Metinde geçen konular · Hedef ve motivasyon",
+      "lean": null
+    },
+    {
+      "pair": [
+        "Juventus",
+        "Torino",
+        "2027-01-06T14:30:00+03:00"
+      ],
+      "source": "TuttoMercatoWeb",
+      "url": "https://www.tuttomercatoweb.com/serie-a/torino-2027-apre-botto-derby-juve-casi-vlasic-gineitis-2308825",
+      "at": "2027-01-01T23:00:00+03:00",
+      "seen": "2027-01-02T14:11:21+03:00",
+      "note": "Metinde geçen konular · Hedef ve motivasyon",
+      "lean": null
+    }
+  ]
+}

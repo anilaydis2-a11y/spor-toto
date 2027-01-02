@@ -41,7 +41,7 @@ function statusLine(w){
  $('modelLine').textContent=(archived?'Kapanıştaki tahminler':'Tahmin ve kuponlarda ortak model')+'  |  '+parts.join('  |  ')
  const active=health?.roundId===w.id
  const problems=[]
- if(!health||health.version!=='4.5.1')problems.push('Kontrol bilgisi yok')
+ if(!health||health.version!=='4.6.0')problems.push('Kontrol bilgisi yok')
  else if(health.mode==='offline')problems.push('Kaynağa ulaşılamadı · Son kayıt gösteriliyor')
  else if(Date.now()-Date.parse(health.checkedAt)>2*3600000)problems.push('Kontrol gecikti')
  if(health?.resultDelays?.includes(w.id))problems.push('Sonuç güncellemesi bekleniyor')
@@ -57,7 +57,7 @@ function statusLine(w){
  if(at)add(el,'span','Son hesap · '+fmt(at))
  else if(w.games.some(g=>g.computedDay))add(el,'span','Hesap günü · '+day(w.games.map(g=>g.computedDay).filter(Boolean).sort().slice(-1)[0]))
 }
-const offline=()=>!health||health.version!=='4.5.1'||health.mode==='offline'
+const offline=()=>!health||health.version!=='4.6.0'||health.mode==='offline'
 function table(parent,cols){
  const t=add(parent,'table',''),r=add(t,'tr','')
  cols.forEach(k=>add(r,'th',k))
@@ -497,7 +497,7 @@ function renderReport(){
  $('scoreAll').textContent='Tüm arşiv · '+summaryText(all)
  const delayed=health?.resultDelays?.includes(w.id)
  const stamp=health?.resultsCheckedAt||health?.checkedAt
- const note=!health||health.version!=='4.5.1'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
+ const note=!health||health.version!=='4.6.0'||health.mode==='offline'?'Son kayıt gösteriliyor.':(delayed?'Bazı sonuçlar güncellenemedi.':'')
  $('scoreStamp').textContent=[note,stamp?'Son kontrol · '+fmt(stamp):''].filter(Boolean).join(' ')
  const filters=$('scoreFilters'),box=$('scoreRows')
  filters.replaceChildren()
@@ -567,6 +567,43 @@ function pressEstimate(sources){
  const counts=['1','X','2'].map(outcome=>sources.reduce((n,v)=>n+v.votes.filter(t=>t===outcome).length/v.votes.length,1))
  return counts.map(n=>n/(3+sources.length))
 }
+const reviewHosts={"AS": ["as.com", "/futbol/"], "Mundo Deportivo": ["www.mundodeportivo.com", "/futbol/"], "Málaga Hoy": ["www.malagahoy.es", "/"], "Estadio Deportivo": ["www.estadiodeportivo.com", "/futbol/"], "TuttoMercatoWeb": ["www.tuttomercatoweb.com", "/serie-a/"], "TuttoNapoli": ["www.tuttonapoli.net", "/"], "TuttoJuve": ["www.tuttojuve.com", "/"], "Sky Sport Italia": ["sport.sky.it", "/calcio/serie-a/"], "Corriere dello Sport": ["www.corrieredellosport.it", "/news/calcio/serie-a/"], "A Bola": ["www.abola.pt", "/noticias/"], "Fotomaç": ["www.fotomac.com.tr", "/"], "Sky Sports": ["www.skysports.com", "/football/news/"], "Sports Mole": ["www.sportsmole.co.uk", "/football/"]}
+function newsFor(w,g){
+ return (w.pressReview?.[g.id]||[]).filter(v=>{
+  try{
+   const [host,path]=reviewHosts[v.source],u=new URL(v.url)
+   return u.origin==='https://'+host&&u.pathname.startsWith(path)&&!u.username&&!u.password&&
+    JSON.stringify(v.pair)===JSON.stringify([g.home,g.away,g.time])&&
+    Date.parse(v.at)<Date.parse(g.time)&&Date.parse(v.at)<=Date.parse(v.seen)
+  }catch{return false}
+ })
+}
+function newsPanel(info,rows,w){
+ if(!rows.length)return
+ const late=v=>Date.parse(v.seen)>=Date.parse(w.close)
+ const opinions=new Map()
+ for(const v of rows){
+  if(!late(v)&&['1','X','2'].includes(v.lean)){
+   if(!opinions.has(v.source))opinions.set(v.source,new Set())
+   opinions.get(v.source).add(v.lean)
+  }
+ }
+ const votes=[...opinions.values()].filter(a=>a.size===1)
+ const count=new Set(rows.map(v=>v.source)).size
+ add(info,'strong','Yerel basın · '+rows.length+' haber · '+count+' yayın','newsLead')
+ const trend=votes.length<2?'Yorum eğilimi için iki bağımsız görüş yok.':
+  'Yorum eğilimi · '+votes.length+' yayın · '+['1','X','2'].map(m=>m+' '+pct(votes.filter(v=>v.has(m)).length/votes.length)).join('  /  ')
+ add(info,'p',trend)
+ for(const v of rows){
+  const card=add(info,'div','','newsCard')
+  const a=add(card,'a',v.source+' ↗')
+  a.href=v.url;a.rel='noopener noreferrer';a.referrerPolicy='no-referrer'
+  a.target='_blank'
+  add(card,'small',fmt(v.at)+(late(v)?' · Kapanıştan sonra eklendi':' · Kapanış öncesi kaydedildi'))
+  add(card,'p',v.note)
+  if(v.lean&&!late(v))add(card,'small','Metinden çıkarılan tercih · '+v.lean)
+ }
+}
 function showPress(w){
  const snap=health?.media?.[w.id]||w.mediaArchive,filter=$('pressFilter'),box=$('pressRows')
  const list=w.games.map((g,i)=>{
@@ -585,17 +622,24 @@ function showPress(w){
   const hosts=snap.errors.filter(v=>v.includes('.'))
   note+=' · '+(hosts.length?'Erişilemeyen kaynaklar · '+hosts.join(', '):'Bazı kaynaklar okunamadı.')
  }
+ const coverage=list.filter(r=>newsFor(w,r.g).length).length
+ if(!n)note=note.replace('Yeterli sayıda doğrulanmış yayın henüz bulunamadı.','Açık skor tahminleri yetersiz.')
+ if(coverage)note=coverage+' maçta haber var · '+note
+ if(!closed&&health?.review?.checked)note+=' · Haber taraması '+fmt(health.review.checked)
+ if(!closed&&health?.review?.errors?.length)note+=' · Erişilemeyen haber siteleri · '+health.review.errors.join(', ')
+ if(!closed&&health?.reviewError)note+=' · Haber taraması tamamlanamadı.'
  $('pressStatus').textContent=note
  function render(){
   box.replaceChildren()
   for(const {i,g,sources,p,type} of list){
-   if(filter.value!=='all'&&filter.value!==type)continue
+   const news=newsFor(w,g)
+   if(filter.value==='news'?!news.length:(filter.value!=='all'&&filter.value!==type))continue
    const item=add(box,'details','','pressRow'),title=add(item,'summary','')
    add(title,'span',String(i+1).padStart(2,'0'),'num')
    const fixture=add(title,'span',g.home+' – '+g.away,'pressFixture')
    const country=snap?.entries?.[g.id]?.country
-   const label=type==='agree'?'Ortak görüş':type==='split'?'Farklı görüşler':sources.length?'İkinci yayın eksik':'Yayın bulunamadı'
-   add(fixture,'small',[country,sources.length+' yayın',label].filter(Boolean).join(' · '))
+   const label=type==='agree'?'Ortak görüş':type==='split'?'Farklı görüşler':sources.length?'İkinci tahmin eksik':'Açık tahmin yok'
+   add(fixture,'small',[country,news.length?news.length+' haber':'',sources.length?sources.length+' tahmin kaynağı':'',label].filter(Boolean).join(' · '))
    for(const [j,mark] of ['1','X','2'].entries()){
     const lead=p&&Math.abs(p[j]-Math.max(...p))<1e-8
     const cell=add(title,'span','','pressOdd'+(lead?' pressLead':''))
@@ -610,7 +654,8 @@ function showPress(w){
     add(line,'strong',picks.join(' / '))
     add(line,'span',fmt(v.at)+(snap.checked!==v.seen?' · Önceki tarama':''))
    }
-   if(!p)add(info,'p',!country&&snap?'Bu turnuva için doğrulanmış yerel kaynak tanımlı değil.':closed?'Kapanıştan önce yeterli veri kaydedilmedi.':sources.length?'Tek yayın bulundu. İkinci bir bağımsız tahmin bekleniyor.':'Takımlar ve maç tarihiyle eşleşen açık bir 1/X/2 veya skor tahmini henüz doğrulanamadı.')
+   newsPanel(info,news,w)
+   if(!p&&!news.length)add(info,'p',!country&&snap?'Bu turnuva için doğrulanmış yerel kaynak tanımlı değil.':closed?'Kapanıştan önce yeterli veri kaydedilmedi.':sources.length?'Tek yayın bulundu. İkinci bir bağımsız tahmin bekleniyor.':'Takımlar ve maç tarihiyle eşleşen açık bir 1/X/2 veya skor tahmini henüz doğrulanamadı.')
   }
   if(!box.children.length)add(box,'div','Bu filtreye uygun maç yok.','pressEmpty')
  }
@@ -943,7 +988,7 @@ function show(w){
  if(c)add(body,'strong','Seçim '+c+' · Sürpriz riski '+pct(1-ordered[0])+' · İlk iki seçenek arası '+((ordered[0]-ordered[1])*100).toFixed(1).replace('.',',')+' puan')
  else add(body,'strong',p?'Eşit olasılık, tek seçim yok.':'Bu maç için yeterli veri bulunamadı.')
  if(g.reason)add(body,'p',g.reason,'warn')
- if(g.venueNote)add(body,'p',g.venueNote+'. Süper Lig verileriyle iki takımın saha sırası değiştirilerek iki hesap yapıldı. 1 ve 2 aynı takım sırasına çevrilip ortalamaları alındı. Yalnızca normal süre değerlendirilir.','cupInfo')
+ if(g.venueNote)add(body,'p',g.venueNote+'. İlgili lig verileriyle iki takımın saha sırası değiştirilerek iki hesap yapıldı. 1 ve 2 aynı takım sırasına çevrilip ortalamaları alındı. Yalnızca normal süre değerlendirilir.','cupInfo')
  if(g.computedAt)add(body,'p','Tahmin zamanı · '+fmt(g.computedAt))
  if(g.resultKind==='special')add(body,'p','Özel karar kodu normal süre sonucu sayılmaz.')
  insight(body,g)
@@ -1008,7 +1053,7 @@ async function loadRelease(){
  if(block){
   try{
    const pair=JSON.parse(block.textContent)
-   if(pair[0][0].id===pair[1].roundId&&pair[1].version==='4.5.1')return pair
+   if(pair[0][0].id===pair[1].roundId&&pair[1].version==='4.6.0')return pair
   }catch(e){console.error(e)}
  }
  return Promise.all([loadJson('program.json'),loadJson('status.json').catch(()=>null)])
@@ -1046,7 +1091,7 @@ function reviewSummary(marks){
  try{return {...couponPrice(...counts),counts}}catch{return null}
 }
 function reviewAllowed(w,info,now){
- return !!w&&info?.roundId===w.id&&info.version==='4.5.1'&&['ok','partial','cached'].includes(info.mode)&&
+ return !!w&&info?.roundId===w.id&&info.version==='4.6.0'&&['ok','partial','cached'].includes(info.mode)&&
   Number.isFinite(Date.parse(w.close))&&now<Date.parse(w.close)&&w.games?.length===15
 }
 const reviewButtons=new Map()
@@ -1489,4 +1534,4 @@ if(location.hash==='#piyasa')selectView($('marketTab'))
 if(location.hash==='#kupon')selectView($('couponTab'))
 if(location.hash==='#bakiyeli')selectView($('budgetTab'))
 
-document.documentElement.dataset.totoVersion='4.5.1'
+document.documentElement.dataset.totoVersion='4.6.0'

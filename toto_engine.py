@@ -12,18 +12,24 @@ LEAGUES = {
     'round': {1:'T1',43:'E0',52:'E1',566:'P1',148:'B1',45:'D1',143:'I1',129:'SP1',381:'F1'},
 }
 
-# TFF 52255 / Galatasaray 61728. Never treat an entire cup as a league.
+# Match ID, competition, date, official order and names must all agree.
+CUPS={
+ 3464404:(81,'2027-01-04T20:30:00+03:00',1,101,'galatasaray','konyaspor','T1','Süper Kupa yarı finali · Yeni Adana Stadyumu'),
+ 3464396:(81,'2027-01-05T20:30:00+03:00',139,2,'trabzonspor','fenerbahce','T1','Süper Kupa yarı finali · Gürsel Aksel, İzmir'),
+ 3430513:(1898,'2027-01-05T23:15:00+03:00',1148,1139,'porto','benfica','P1','Portekiz Lig Kupası yarı finali · Leiria')}
 def neutral_cup(game):
-    return (game.get('feed')=='round' and game.get('tournament')==81 and
-            game.get('id')==3464404 and game.get('time')=='2027-01-04T20:30:00+03:00' and
-            key(game.get('home',''))=='galatasaray' and key(game.get('away',''))=='konyaspor' and
-            game.get('homeId') in (None,1) and game.get('awayId') in (None,101))
+    row=CUPS.get(game.get('id'))
+    if not row or game.get('feed')!='round':return False
+    c,t,h,a,x,y,_,_=row
+    return (game.get('tournament')==c and game.get('time')==t and
+            game.get('homeId') in (None,h) and game.get('awayId') in (None,a) and
+            key(game.get('home',''))==x and key(game.get('away',''))==y)
 
 def league_code(game):
-    if neutral_cup(game):return 'T1'
+    if neutral_cup(game):return CUPS[game['id']][6]
     return LEAGUES.get(game.get('feed'), {}).get(game.get('tournament'))
 
-ALIASES=dict(
+ALIASES=dict(acmonza='monza',
  swanseacity='swansea',queensparkrangers='qpr',cardiffcity='cardiff',birminghamcity='birmingham',
  braga='spbraga',sportinglizbon='splisbon',sportingcp='splisbon',
  leedsunited='leeds',ipswichtown='ipswich',hullcity='hull',newcastleunited='newcastle',

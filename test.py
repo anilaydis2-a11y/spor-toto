@@ -953,4 +953,33 @@ class Coverage451(unittest.TestCase):
         row['url']='https://as.com/other'
         self.assertFalse(m.valid(g,row,now,now+timedelta(hours=1)))
         self.assertFalse(list(m.headlines(g,doc.replace('Pronóstico','Resultado'),True)))
+class LocalPress46(unittest.TestCase):
+    def test_competitions(self):
+        for i,(c,t,h,a,x,y,code,_) in e.CUPS.items():
+            g=dict(id=i,tournament=c,time=t,homeId=h,awayId=a,home=x,away=y,feed='round')
+            self.assertEqual(e.league_code(g),code)
+            self.assertIsNone(e.league_code(dict(g,awayId=99999)))
+            self.assertIsNone(e.league_code(dict(g,time='2029-01-01')))
+        self.assertEqual(e.key('AC Monza'),e.key('Monza'))
+    def test_editorial(self):
+        import press_review as pr
+        g=dict(home='Juventus',away='Torino',time='2027-01-05T20:00:00+03:00')
+        for text,pick in [('Juventus è favorita','1'),('Torino è favorito','2'),('Prevediamo un pareggio','X'),('Torino non è favorito',None),('Quote Juventus è favorita',None),('Juventus è favorita. Torino è favorito',None)]:
+            self.assertEqual(pr.angle(g,text),pick)
+    def test_articles(self):
+        import press_review as pr
+        g=dict(home='Juventus',away='Torino',time='2027-01-05T20:00:00+03:00',feed='round',tournament=143)
+        doc='''<script>{"datePublished":"2027-01-02T12:00:00+01:00"}</script><h1>Juventus - Torino</h1><article><p>Le formazioni e le ultime notizie sulla partita di martedì. Juventus è favorita.</p></article>'''
+        def run(d=doc,host='www.tuttojuve.com',days=0):
+            return pr.analyze(g,'TuttoJuve','https://'+host+'/news/derby',d,pr.stamp(g['time'])-timedelta(days=1)+timedelta(days=days))
+        self.assertEqual(run()['lean'],'1')
+        self.assertIsNone(run(doc.replace('Torino','Napoli')))
+        self.assertIsNone(run(doc.replace('Torino','Torino Primavera')))
+        self.assertIsNone(run(host='example.org'))
+        self.assertIsNone(run(days=2))
+        self.assertIsNone(run(doc.replace('2027-01','2026-12')))
+    def test_notes_only(self):
+        import press_review as pr
+        g=dict(home='Juventus',away='Torino',time='2027-01-05T20:00:00+03:00')
+        self.assertIsNone(pr.angle(g,'Juventus, tre infortuni. Torino, rientra il capitano.'))
 if __name__=='__main__': unittest.main()

@@ -1,4 +1,14 @@
-# On Beş · Spor Toto V4.5.1
+# On Beş · Spor Toto V4.6.0
+
+[Canlı site](https://anilaydis2-a11y.github.io/spor-toto/) · [Android 1.6.0](https://raw.githubusercontent.com/anilaydis2-a11y/spor-toto/55db920b2e748ad9e7f9a66659359da380b488ae/OnBes-1.6.0.apk)
+
+Medya Tahminleri ekranında Haber bulunanlar filtresini kullanın. Açık skor tahminleri mevcut hesapla gösterilir. Haberler ayrı saklanır. Otomatik tarama, tanımlı yayınların dizinlerindeki maç bağlantılarını seçer ve iki takımı başlıkta doğrular. Son sekiz gündeki maç öncesi yazılarda belirli kelime kalıplarıyla eksikler, taktik, form ve motivasyon konularını işaretler. Türkçe konu etiketleri otomatik, ayrıntılı Türkçe notlar editoryaldir. Bütün interneti veya tüm haberleri kapsamaz.
+
+Yorum eğilimi, açık favori veya beraberlik ifadesi eşleşen ve kapanıştan önce alınmış en az iki farklı yayının oy dağılımıdır. Her yayının tek oyu vardır. Çelişkili tercihler elenir. Bu bir kamuoyu anketi veya sonuç olasılığı değildir. Kapanıştan sonra eklenen kaynaklar yalnızca okunabilir. Hiçbir haber, tercih veya konu etiketi Form 3.5 hesabına veya kuponlara girmez.
+
+press_notes.json ilk kayıtları, press_review.py otomatik taramayı içerir. program.json içindeki pressReview maç kimliği, takım adları ve saat ile korunur. Eski programın kesinleşmiş medya tahminleri ayrı kalır. Ana model AC Monza adını Monza ile eşler. [TFF](https://www.tff.org/default.aspx?pageID=267&ftxtID=52254) ve [Liga Portugal](https://www.ligaportugal.pt/news/29540/final-four-leva-seis-dias-de-festa-ao-coracao-de-leiria) bilgileriyle iki yarı final tarafsız saha listesine eklendi. Yeni kupa maçları için saha ve kimlik ayrıca doğrulanmalıdır.
+
+## Önceki sürümler
 
 Bu depo GitHub Pages için statik 1/X/2 tahminleri ve kupon hesaplayıcıları üretir. Bahis göndermez ve ödeme almaz. Geçmiş performans gelecekteki sonuçları garanti etmez.
 
